@@ -6,8 +6,8 @@ Requisito → referencia → decisión → modelo → implementación → prueba
 |---|---|---|---|---|---|---|---|---|
 | REQ-ALG-01 Q-Learning ε-greedy | REF-U2_3-p6, REF-U1_1-p16 | D-01 | `04_modelado/MDP.md` | `05_simulacion/q_learning.py`; firmware (—) | `test_q_learning.py` (7 pruebas) | Aprende los 4 objetivos en simulación (SIMULADO) | `resumen_simulacion.md` | Parcial (falta firmware) |
 | REQ-ALG-02 Sin cinemática inversa | REF-ENU-p1 | — | `cinematica.md` (—) | `verificar_alcanzabilidad.py` (solo FK) | `test_geometria.py` | 4 pruebas pasan (TEÓRICO) | CI `tests.yml` | En curso |
-| REQ-ALG-03 Memoria | REF-ENU-p2 | D-01 | Cálculo 21 (—) | firmware (—) | `pio run` (—) | — | — | Abierto |
-| REQ-ALG-04 Agente en el ESP32 | REF-ENU-p2 | D-07 | — | firmware (—) | episodio real (—) | — | — | Abierto |
+| REQ-ALG-03 Memoria | REF-ENU-p2 | D-01 | 4×1147×4 float = 71,7 KiB (TEÓRICO) | `06_firmware/BrazoQLearning/agente.h`, LittleFS | `pio run` (CI) + RAM libre en placa (—) | — | `03_electronica/calculos_electronica.py` | En curso |
+| REQ-ALG-04 Agente en el ESP32 | REF-ENU-p2 | D-07 | — | `06_firmware/BrazoQLearning/BrazoQLearning.ino` | paridad C++↔Python (`test_paridad_firmware.py`); episodio real (—) | Paridad OK | — | En curso (falta placa) |
 | REQ-MDP-01 MDP formal | REF-U1_2-p4..p22, REF-U1_4 | D-01..D-04 | `04_modelado/MDP.md` | `05_simulacion/entorno.py` | `test_entorno.py` (9 pruebas) | Retornos del camino más corto +97 a +106 vs fallo −750 (TEÓRICO) | `MDP.md` §6 | En curso (falta auditoría G2) |
 | REQ-MDP-02 Pose inicial fija | REF-ENU-p1 | D-06 | Cálculo 01 | — | PROT-01 (—) | p_FK = (−50,0; 13,4) mm (TEÓRICO, D-05) | `alcanzabilidad_resultado.json` | Provisional |
 | REQ-MDP-03 Objetivo reposicionable | REF-ENU-p1 | D-01 | — | serial (—) | — | — | — | Abierto |

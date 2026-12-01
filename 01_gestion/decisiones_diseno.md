@@ -17,6 +17,7 @@ Estados: **Aprobada** (por la propietaria) · **Propuesta** (recomendación téc
 | D-10 | Visibilidad del repositorio | Aprobada: público | 2026-12-01 |
 | D-11 | Versión de la base (v1 vs v2, eje desplazado 7 mm) | Aprobada: Base_v2 montada | 2026-12-01 |
 | D-12 | Ubicación del sensor: LDR en la punta, LED en el botón | Aprobada (corrección de la propietaria) | 2026-12-01 |
+| D-13 | Arquitectura del firmware: carpeta única Arduino IDE/PlatformIO, LittleFS, medición diferencial de la LDR | Propuesta | 2026-12-01 |
 
 ---
 
@@ -100,3 +101,10 @@ Implicaciones:
 
 ### Aprobación 2026-12-01 (D-01, D-03, D-04, D-07; D-02 parcial)
 La propietaria aprobó la propuesta: tabla Q por objetivo, 4 acciones, recompensa −1/paso + aproximación por potencial + premio de meta + penalización de límite, éxito en el robot por la LDR, y entrenamiento en el robot desde cero (la simulación solo elige hiperparámetros). Formalización: `04_modelado/MDP.md`. La tolerancia de simulación ε_d = 5 mm sigue provisional hasta caracterizar la LDR.
+
+### D-13 Arquitectura del firmware (propuesta)
+- **Carpeta única `06_firmware/BrazoQLearning/`** que abre Arduino IDE (exigido por el enunciado) y compila PlatformIO (`src_dir`). Sustituye la estructura `src/` + `include/` propuesta inicialmente.
+- **Persistencia en LittleFS** y no en NVS: la partición NVS por defecto (~20 KiB) no alcanza para 71,7 KiB de tablas. Se guarda cada 10 episodios y al terminar `entrenar`.
+- **Medición diferencial de la LDR** (LED apagado/encendido) porque la LDR se mueve con el brazo (D-12).
+- **Lógica en C++ puro** (`entorno`, `agente`) para verificar la paridad con Python en el PC.
+- Supuestos de hardware por confirmar (B-06): ESP32 DevKit V1; pines 18/19 (servos), 34 (LDR), 25 (LED).
