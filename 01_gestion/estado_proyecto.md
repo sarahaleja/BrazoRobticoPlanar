@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Última actualización:** 2026-12-01 · **Etapa:** G0 (consolidación), casi cerrada · **Días restantes:** 8 (sustentación el 2026-12-09)
+**Última actualización:** 2026-12-01 · **Etapa:** G2 (modelo): MDP y entorno definidos; siguiente, simulación del agente (G3) · **Días restantes:** 8 (sustentación el 2026-12-09)
 
 ## Hecho
 - Enunciado oficial leído; requisitos consolidados (`requerimientos.md`) con 5 discrepancias registradas.
@@ -8,6 +8,8 @@
 - Verificación geométrica preliminar por cinemática directa (`04_modelado/scripts/verificar_alcanzabilidad.py`, 4 pruebas OK).
 - Infraestructura: CLAUDE.md, 6 agentes, 12 skills, 9 reglas con alcance por ruta, 3 hooks probados, CI, plantillas de GitHub, esqueleto de Pages.
 - Auditoría inicial: `auditorias/AUD-2026-12-01-inicial.md`.
+
+- 2026-12-01: MDP formalizado (`04_modelado/MDP.md`); entorno simulado `05_simulacion/entorno.py` con 13 pruebas OK; corrección D-12 (LDR en la punta, LED en el botón).
 
 ## Bloqueos (requieren a la propietaria)
 - ~~B-01~~ **Resuelto 2026-12-01:** identidad local `Sarah Alejandra Cabeza Longo <scabeza@unicauca.edu.co>` (solo en este repo).
@@ -17,7 +19,7 @@
 - **B-05** Integrantes del equipo (autoría del informe).
 
 ## Decisiones pendientes
-D-01 (estrategia para 4 objetivos), D-02 (criterio de éxito/tolerancia), D-03 (acción «permanecer»), D-04 (recompensa), D-05 (convención de q2), D-07 (entrenamiento físico).
+D-02 (tolerancia definitiva, tras PROT-03), D-05 (convención de q2: medir).
 
 ## Siguiente
 1. Resolver B-03 (archivos de diseño) y B-04/B-05.

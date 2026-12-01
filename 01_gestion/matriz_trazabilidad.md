@@ -8,7 +8,7 @@ Requisito → referencia → decisión → modelo → implementación → prueba
 | REQ-ALG-02 Sin cinemática inversa | REF-ENU-p1 | — | `cinematica.md` (—) | `verificar_alcanzabilidad.py` (solo FK) | `test_geometria.py` | 4 pruebas pasan (TEÓRICO) | CI `tests.yml` | En curso |
 | REQ-ALG-03 Memoria | REF-ENU-p2 | D-01 | Cálculo 21 (—) | firmware (—) | `pio run` (—) | — | — | Abierto |
 | REQ-ALG-04 Agente en el ESP32 | REF-ENU-p2 | D-07 | — | firmware (—) | episodio real (—) | — | — | Abierto |
-| REQ-MDP-01 MDP formal | REF-U1_2-p4..p22, REF-U1_4 | D-01..D-04 | `MDP.md` (—) | — | AUD-G2 (—) | — | — | Abierto |
+| REQ-MDP-01 MDP formal | REF-U1_2-p4..p22, REF-U1_4 | D-01..D-04 | `04_modelado/MDP.md` | `05_simulacion/entorno.py` | `test_entorno.py` (9 pruebas) | Retornos del camino más corto +97 a +106 vs fallo −750 (TEÓRICO) | `MDP.md` §6 | En curso (falta auditoría G2) |
 | REQ-MDP-02 Pose inicial fija | REF-ENU-p1 | D-06 | Cálculo 01 | — | PROT-01 (—) | p_FK = (−50,0; 13,4) mm (TEÓRICO, D-05) | `alcanzabilidad_resultado.json` | Provisional |
 | REQ-MDP-03 Objetivo reposicionable | REF-ENU-p1 | D-01 | — | serial (—) | — | — | — | Abierto |
 | REQ-HW-01 Eslabones 8–12 cm | REF-ENU-p2 | D-11 | Cálculo 01 | `02_mecanica/stl/Eslabon_1.stl` (eslabón 2 no disponible) | `analizar_stl.py` + medición G1 (—) | Eslabón 1: 121,83 mm totales; L1 = 100 mm consistente, no medible desde el STL (TEÓRICO) | `inventario_cad.md` | Provisional |

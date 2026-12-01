@@ -5,13 +5,13 @@ Estados: **Aprobada** (por la propietaria) · **Propuesta** (recomendación téc
 | ID | Tema | Estado | Fecha |
 |---|---|---|---|
 | D-00 | Material académico y hojas de datos fuera de git | Aprobada (instrucción de la propietaria) | 2026-12-01 |
-| D-01 | Estrategia para 4 objetivos | Requiere decisión | 2026-12-01 |
-| D-02 | Criterio de éxito y tolerancia de llegada | Requiere decisión | 2026-12-01 |
-| D-03 | Acción «permanecer» | Requiere decisión | 2026-12-01 |
-| D-04 | Función de recompensa (shaping) | Requiere decisión | 2026-12-01 |
+| D-01 | Estrategia para 4 objetivos | Aprobada: una tabla Q por objetivo | 2026-12-01 |
+| D-02 | Criterio de éxito y tolerancia de llegada | Parcial: robot = LDR; simulación ε_d = 5 mm provisional | 2026-12-01 |
+| D-03 | Acción «permanecer» | Aprobada: eliminada (4 acciones) | 2026-12-01 |
+| D-04 | Función de recompensa (shaping) | Aprobada: potencial γΦ(s′)−Φ(s); valores provisionales | 2026-12-01 |
 | D-05 | Convención del ángulo del codo q2 y mapeo servo↔articulación | Requiere decisión (medición) | 2026-12-01 |
 | D-06 | Posición inicial | Provisional (90°, 150°) | 2026-12-01 |
-| D-07 | Entrenamiento: desde cero en hardware vs inicialización desde simulación | Requiere decisión | 2026-12-01 |
+| D-07 | Entrenamiento: desde cero en hardware vs inicialización desde simulación | Aprobada: (iii) simulación para hiperparámetros, robot desde cero | 2026-12-01 |
 | D-08 | Toolchain del firmware | Propuesta | 2026-12-01 |
 | D-09 | Identidad Git y autoría | Aprobada | 2026-12-01 |
 | D-10 | Visibilidad del repositorio | Aprobada: público | 2026-12-01 |
@@ -97,3 +97,6 @@ Implicaciones:
 2. El cable de la LDR recorre el brazo y cruza el codo (R-11).
 3. La LDR en movimiento ve cambiar la luz ambiente con la pose: el umbral se calibra con el brazo en varias poses (PROT-03).
 4. Criterio físico de llegada sin cambios: la lectura de la LDR supera el umbral.
+
+### Aprobación 2026-12-01 (D-01, D-03, D-04, D-07; D-02 parcial)
+La propietaria aprobó la propuesta: tabla Q por objetivo, 4 acciones, recompensa −1/paso + aproximación por potencial + premio de meta + penalización de límite, éxito en el robot por la LDR, y entrenamiento en el robot desde cero (la simulación solo elige hiperparámetros). Formalización: `04_modelado/MDP.md`. La tolerancia de simulación ε_d = 5 mm sigue provisional hasta caracterizar la LDR.
