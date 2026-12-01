@@ -11,7 +11,7 @@ Requisito → referencia → decisión → modelo → implementación → prueba
 | REQ-MDP-01 MDP formal | REF-U1_2-p4..p22, REF-U1_4 | D-01..D-04 | `MDP.md` (—) | — | AUD-G2 (—) | — | — | Abierto |
 | REQ-MDP-02 Pose inicial fija | REF-ENU-p1 | D-06 | Cálculo 01 | — | PROT-01 (—) | p_FK = (−50,0; 13,4) mm (TEÓRICO, D-05) | `alcanzabilidad_resultado.json` | Provisional |
 | REQ-MDP-03 Objetivo reposicionable | REF-ENU-p1 | D-01 | — | serial (—) | — | — | — | Abierto |
-| REQ-HW-01 Eslabones 8–12 cm | REF-ENU-p2 | — | Cálculo 01 | CAD (no disponible) | medición G1 (—) | — | — | Provisional |
+| REQ-HW-01 Eslabones 8–12 cm | REF-ENU-p2 | D-11 | Cálculo 01 | `02_mecanica/stl/Eslabon_1.stl` (eslabón 2 no disponible) | `analizar_stl.py` + medición G1 (—) | Eslabón 1: 121,83 mm totales; L1 = 100 mm consistente, no medible desde el STL (TEÓRICO) | `inventario_cad.md` | Provisional |
 | REQ-HW-03 LED-LDR | REF-ENU-p2 | D-02 | — | `target_sensor` (—) | PROT-03 (—) | — | — | Abierto |
 | REQ-EVA-01 Curvas | Rúbrica 4 | — | Cálculo 22 | `analizar-resultados` | — | — | — | Abierto |
 | REQ-EVA-02 Demo ≥ 2 posiciones | REF-ENU-p4 | — | — | — | ensayo G6 (—) | — | — | Abierto |

@@ -15,6 +15,7 @@ Estados: **Aprobada** (por la propietaria) · **Propuesta** (recomendación téc
 | D-08 | Toolchain del firmware | Propuesta | 2026-12-01 |
 | D-09 | Identidad Git y autoría | Aprobada | 2026-12-01 |
 | D-10 | Visibilidad del repositorio | Aprobada: público | 2026-12-01 |
+| D-11 | Versión de la base (v1 vs v2, eje desplazado 7 mm) | Requiere decisión | 2026-12-01 |
 
 ---
 
@@ -80,3 +81,6 @@ La identidad global del entorno es `Claude <noreply@anthropic.com>`, que está p
 
 ### D-10 Visibilidad
 La propietaria decidió mantener el repositorio **público**: Pages gratuito y útil como portafolio. Consecuencia: el material del profesor sigue excluido (D-00), y el flujo `seguridad.yml` verifica en cada push que no se versione ni se filtren credenciales.
+
+### D-11 Versión de la base
+`Base.stl` (v1, usada en el 3MF del 2026-11-25) y `Base_v2.stl` («salida cable lado eje») son idénticas salvo por un desplazamiento de **7 mm** de la torre y el servo respecto a los orificios M3 (ver `02_mecanica/inventario_cad.md`). Hay que definir cuál está o estará montada, porque fija la posición del eje del hombro (origen de P1–P4) sobre el tablero y debe coincidir con el DXF. Hasta decidirlo, las coordenadas de los objetivos siguen siendo provisionales.

@@ -12,12 +12,12 @@
 ## Bloqueos (requieren a la propietaria)
 - ~~B-01~~ **Resuelto 2026-12-01:** identidad local `Sarah Alejandra Cabeza Longo <scabeza@unicauca.edu.co>` (solo en este repo).
 - ~~B-02~~ **Resuelto 2026-12-01:** repo `sarahaleja/Brazo-Rob-tico-Planar-de-2-DOF`, **público** por decisión de la propietaria. `gh` sigue sin token: Issues/Projects/Milestones pendientes.
-- **B-03** Archivos de diseño no accesibles: F3D, STL, DXF, scripts de geometría, posiciones objetivo, MDP preliminar, línea de trabajo, componentes.
+- **B-03 (parcial)** Recibidos el 2026-12-01: `Base.stl`, `Base_v2.stl`, `Eslabon_1.stl`, 3MF y G-code (ver `02_mecanica/inventario_cad.md`). **Faltan:** eslabón 2, soporte del LED, botón con LDR, F3D, DXF del tablero, scripts de geometría, posiciones objetivo, MDP preliminar, línea de trabajo, componentes.
 - **B-04** Material faltante: PDF de las unidades 2_2 y 2_4.
 - **B-05** Integrantes del equipo (autoría del informe).
 
 ## Decisiones pendientes
-D-01 (estrategia para 4 objetivos), D-02 (criterio de éxito/tolerancia), D-03 (acción «permanecer»), D-04 (recompensa), D-05 (convención de q2), D-07 (entrenamiento físico).
+D-11 (versión de la base), D-01 (estrategia para 4 objetivos), D-02 (criterio de éxito/tolerancia), D-03 (acción «permanecer»), D-04 (recompensa), D-05 (convención de q2), D-07 (entrenamiento físico).
 
 ## Siguiente
 1. Resolver B-03 (archivos de diseño) y B-04/B-05.
