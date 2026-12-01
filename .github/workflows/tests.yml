@@ -1,7 +1,7 @@
 name: tests
 on:
   push:
-    paths: ["04_modelado/**", "05_simulacion/**", "config/**", ".github/workflows/tests.yml"]
+    paths: ["04_modelado/**", "05_simulacion/**", "06_firmware/**", "config/**", ".github/workflows/tests.yml"]
   pull_request:
 jobs:
   python:
@@ -10,6 +10,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install numpy pytest
+      - run: pip install numpy pytest pandas
       - run: python -m pytest -q 05_simulacion/tests
       - run: python 04_modelado/scripts/verificar_alcanzabilidad.py > /dev/null
