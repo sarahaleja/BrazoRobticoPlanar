@@ -1,0 +1,10 @@
+{
+  "exp_id": "sim_base_2026-12-01",
+  "descripcion": "Línea base: valores iniciales del MDP (04_modelado/MDP.md), 10 semillas por objetivo.",
+  "alpha": 0.3,
+  "eps0": 1.0,
+  "eps_min": 0.05,
+  "eps_decaimiento": 0.98,
+  "episodios": 400,
+  "semillas": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+}
