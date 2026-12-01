@@ -13,7 +13,7 @@ Fuentes: **ENU** = enunciado oficial (`REF-ENU-*`); **PROP** = configuración de
 | REQ-MDP-03 | Objetivo reposicionable; posición comunicada por cualquier medio | ENU p1 | Cambio de objetivo por serial sin reprogramar | Pendiente |
 | REQ-HW-01 | Brazo planar 2GDL, eslabones de 8–12 cm | ENU p2 | L1 = L2 = 100 mm medidos ± tolerancia | Provisional |
 | REQ-HW-02 | 2 servos SG90, alimentación 5 V/2 A | ENU p2 + PROP | Esquema verificado con hojas de datos | Pendiente |
-| REQ-HW-03 | Detección de llegada con LED-LDR (LED en el efector, LDR en el botón) | ENU p2 + PROP | Umbral por caracterización (ROC); tasas FP/FN reportadas | Pendiente |
+| REQ-HW-03 | Detección de llegada con LED-LDR (**LDR en la punta del eslabón 2, LED en el botón**; corrección D-12) | ENU p2 + PROP | Umbral por caracterización (ROC); tasas FP/FN reportadas | Pendiente |
 | REQ-HW-04 | Estabilidad mecánica y acople de servos | Rúbrica 2 (15 pts) | Holgura e histéresis medidas (G1) | Pendiente |
 | REQ-EVA-01 | Curvas de **recompensa acumulada vs episodios** | Rúbrica 4 (15 pts) | Figuras SIMULADO y EXPERIMENTAL trazables | Pendiente |
 | REQ-EVA-02 | Demostración: alcanzar **≥ 2** posiciones distintas del objetivo en 15 min | ENU p4, rúbrica 5 (20 pts) | Ensayo con los 4 objetivos; tasa de éxito medida | Pendiente |

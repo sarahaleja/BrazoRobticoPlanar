@@ -16,6 +16,7 @@ Estados: **Aprobada** (por la propietaria) · **Propuesta** (recomendación téc
 | D-09 | Identidad Git y autoría | Aprobada | 2026-12-01 |
 | D-10 | Visibilidad del repositorio | Aprobada: público | 2026-12-01 |
 | D-11 | Versión de la base (v1 vs v2, eje desplazado 7 mm) | Aprobada: Base_v2 montada | 2026-12-01 |
+| D-12 | Ubicación del sensor: LDR en la punta, LED en el botón | Aprobada (corrección de la propietaria) | 2026-12-01 |
 
 ---
 
@@ -47,7 +48,7 @@ Estados: **Aprobada** (por la propietaria) · **Propuesta** (recomendación téc
 - (b) Éxito solo por la LDR (el agente físico no conoce la cinemática directa como criterio).
 - (c) Éxito = cinemática directa ∧ LDR.
 
-**Recomendación preliminar:** en simulación, (a) con ε_d derivada del tamaño útil de la mancha del LED medido en G1. En hardware, (c) para entrenar y (b) para el registro físico. Sin decisión hasta caracterizar el sistema óptico (PROT-03).
+**Recomendación preliminar:** en simulación, (a) con ε_d derivada del tamaño útil del cono de luz del LED del botón sobre la LDR de la punta medido en G1. En hardware, (c) para entrenar y (b) para el registro físico. Sin decisión hasta caracterizar el sistema óptico (PROT-03).
 
 ### D-03 Acción «permanecer»
 Con penalización por paso y terminación al llegar, «permanecer» nunca mejora el retorno fuera de la meta. Solo agrega una acción (+25 % de tabla) y episodios más largos. Su única utilidad es una tarea **sin** terminación al llegar, donde hay que mantener la pose. Alternativas: eliminarla (4 acciones) o mantenerla y justificarla. Lo decide la propietaria junto con la condición terminal.
@@ -88,3 +89,11 @@ La propietaria decidió mantener el repositorio **público**: Pages gratuito y �
 **Evidencia nueva (DXF del tablero):** el tablero está diseñado para **Base_v2**: la silueta grabada y los orificios coinciden con ella. La Base v1 también encaja en los orificios, pero desplaza el eje del hombro ≈7 mm en +y y produce un error sistemático en todos los objetivos. **Recomendación:** montar Base_v2 (reimprimirla si la instalada es la v1) y medir la posición real del eje respecto al origen del tablero.
 
 **Decisión (2026-12-01):** la propietaria confirma que la **Base_v2** está montada y que el robot está armado (servos, LED, LDR). Pendiente: medir la posición real del eje del hombro respecto al origen del tablero (PROT-01).
+
+### D-12 Ubicación del sensor (corrección)
+**Aprobada (2026-12-01, corrección de la propietaria):** la **LDR va en la punta del eslabón 2**, orientada hacia el tablero, y el **LED va dentro del botón objetivo**, iluminando hacia arriba. Reemplaza la configuración inicial (LED en la punta, LDR en el botón).
+Implicaciones:
+1. El botón necesita alimentación para el LED (cable al botón, controlado por un pin del ESP32); permite medir la LDR con el LED encendido y apagado y restar la luz ambiente.
+2. El cable de la LDR recorre el brazo y cruza el codo (R-11).
+3. La LDR en movimiento ve cambiar la luz ambiente con la pose: el umbral se calibra con el brazo en varias poses (PROT-03).
+4. Criterio físico de llegada sin cambios: la lectura de la LDR supera el umbral.

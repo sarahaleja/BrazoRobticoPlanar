@@ -2,7 +2,7 @@
 
 Repositorio: `sarahaleja/BrazoRobticoPlanar` (público).
 
-Agente de aprendizaje por refuerzo (**Q-Learning tabular**) ejecutado en un **ESP32** que aprende a llevar el efector de un brazo planar de dos grados de libertad (2 × SG90, L1 = L2 = 100 mm) desde una pose inicial fija hasta uno de cuatro objetivos sobre un tablero de 320 × 270 mm. La llegada se confirma ópticamente: un LED en el efector ilumina una LDR GL5528 alojada en un botón reposicionable.
+Agente de aprendizaje por refuerzo (**Q-Learning tabular**) ejecutado en un **ESP32** que aprende a llevar el efector de un brazo planar de dos grados de libertad (2 × SG90, L1 = L2 = 100 mm) desde una pose inicial fija hasta uno de cuatro objetivos sobre un tablero de 320 × 270 mm. La llegada se confirma ópticamente: una LDR GL5528 en la punta del eslabón 2 detecta la luz de un LED alojado en un botón reposicionable.
 
 Proyecto de la asignatura *Diseño de Agentes Inteligentes 2026-2*, Ingeniería Física, Universidad del Cauca. Entrega: 9 de diciembre de 2026.
 

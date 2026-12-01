@@ -1,6 +1,6 @@
 # Brazo Robótico Planar de 2 DOF (Robot-2GDL-QLearning) — instrucciones de sesión
 
-Proyecto de Diseño de Agentes Inteligentes 2026-2 (Ingeniería Física, Unicauca). Agente Q-Learning tabular en ESP32 que controla un brazo planar 2GDL (SG90) para alcanzar 4 objetivos con confirmación óptica LED-LDR. Entrega y sustentación: **2026-12-09**.
+Proyecto de Diseño de Agentes Inteligentes 2026-2 (Ingeniería Física, Unicauca). Agente Q-Learning tabular en ESP32 que controla un brazo planar 2GDL (SG90) para alcanzar 4 objetivos con confirmación óptica (LDR en la punta del eslabón 2, LED en el botón objetivo; D-12). Entrega y sustentación: **2026-12-09**.
 
 ## Arranque de contexto (leer solo esto al iniciar)
 1. `01_gestion/estado_proyecto.md` — etapa actual, bloqueos, próximas acciones.
