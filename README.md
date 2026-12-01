@@ -1,6 +1,6 @@
 # Brazo Robótico Planar de 2 DOF — Agente Q-Learning
 
-Repositorio: `sarahaleja/Brazo-Rob-tico-Planar-de-2-DOF` (público).
+Repositorio: `sarahaleja/BrazoRobticoPlanar` (público).
 
 Agente de aprendizaje por refuerzo (**Q-Learning tabular**) ejecutado en un **ESP32** que aprende a llevar el efector de un brazo planar de dos grados de libertad (2 × SG90, L1 = L2 = 100 mm) desde una pose inicial fija hasta uno de cuatro objetivos sobre un tablero de 320 × 270 mm. La llegada se confirma ópticamente: un LED en el efector ilumina una LDR GL5528 alojada en un botón reposicionable.
 
