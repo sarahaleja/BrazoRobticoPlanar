@@ -17,7 +17,7 @@
 - **B-05** Integrantes del equipo (autoría del informe).
 
 ## Decisiones pendientes
-D-11 (versión de la base), D-01 (estrategia para 4 objetivos), D-02 (criterio de éxito/tolerancia), D-03 (acción «permanecer»), D-04 (recompensa), D-05 (convención de q2), D-07 (entrenamiento físico).
+D-01 (estrategia para 4 objetivos), D-02 (criterio de éxito/tolerancia), D-03 (acción «permanecer»), D-04 (recompensa), D-05 (convención de q2), D-07 (entrenamiento físico).
 
 ## Siguiente
 1. Resolver B-03 (archivos de diseño) y B-04/B-05.

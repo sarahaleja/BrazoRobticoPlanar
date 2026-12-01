@@ -15,7 +15,7 @@ Estados: **Aprobada** (por la propietaria) · **Propuesta** (recomendación téc
 | D-08 | Toolchain del firmware | Propuesta | 2026-12-01 |
 | D-09 | Identidad Git y autoría | Aprobada | 2026-12-01 |
 | D-10 | Visibilidad del repositorio | Aprobada: público | 2026-12-01 |
-| D-11 | Versión de la base (v1 vs v2, eje desplazado 7 mm) | Requiere decisión | 2026-12-01 |
+| D-11 | Versión de la base (v1 vs v2, eje desplazado 7 mm) | Aprobada: Base_v2 montada | 2026-12-01 |
 
 ---
 
@@ -86,3 +86,5 @@ La propietaria decidió mantener el repositorio **público**: Pages gratuito y �
 `Base.stl` (v1, usada en el 3MF del 2026-11-25) y `Base_v2.stl` («salida cable lado eje») son idénticas salvo por un desplazamiento de **7 mm** de la torre y el servo respecto a los orificios M3 (ver `02_mecanica/inventario_cad.md`). Hay que definir cuál está o estará montada, porque fija la posición del eje del hombro (origen de P1–P4) sobre el tablero y debe coincidir con el DXF. Hasta decidirlo, las coordenadas de los objetivos siguen siendo provisionales.
 
 **Evidencia nueva (DXF del tablero):** el tablero está diseñado para **Base_v2**: la silueta grabada y los orificios coinciden con ella. La Base v1 también encaja en los orificios, pero desplaza el eje del hombro ≈7 mm en +y y produce un error sistemático en todos los objetivos. **Recomendación:** montar Base_v2 (reimprimirla si la instalada es la v1) y medir la posición real del eje respecto al origen del tablero.
+
+**Decisión (2026-12-01):** la propietaria confirma que la **Base_v2** está montada y que el robot está armado (servos, LED, LDR). Pendiente: medir la posición real del eje del hombro respecto al origen del tablero (PROT-01).
