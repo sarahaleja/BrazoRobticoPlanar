@@ -1,0 +1,35 @@
+{
+  "_descripcion": "Fuente única de parámetros. Python la lee directamente; el firmware recibe config.h generado por 04_modelado/scripts/generar_config_h.py (pendiente G2). Cada valor declara su estado de verificación.",
+  "_estados_validos": ["verificado", "provisional", "pendiente_validacion", "requiere_decision"],
+  "geometria": {
+    "L1_mm": {"valor": 100.0, "estado": "provisional", "fuente": "Configuración de referencia (propietaria). Pendiente: CAD F3D y medición física G1."},
+    "L2_mm": {"valor": 100.0, "estado": "provisional", "fuente": "Idem L1."},
+    "convencion_q2": {"valor": "relativo_al_eslabon_1", "estado": "requiere_decision", "fuente": "Supuesto de modelado: q2=0 eslabón extendido. Debe contrastarse con el montaje del servo del codo (D-05)."},
+    "tablero_mm": {"valor": [320, 270], "estado": "provisional", "fuente": "Configuración de referencia. Pendiente: DXF y medición."},
+    "origen": "eje del hombro"
+  },
+  "articulaciones": {
+    "q1_rango_deg": {"valor": [0, 180], "estado": "provisional", "fuente": "Rango nominal SG90. Límite real se mide en G1."},
+    "q2_rango_deg": {"valor": [0, 150], "estado": "provisional", "fuente": "Rango nominal codo. Límite real y posibles interferencias se miden en G1."},
+    "q_inicial_deg": {"valor": [90, 150], "estado": "provisional", "fuente": "Configuración de referencia. Documentos preliminares reportan otras posiciones (por auditar, D-06)."}
+  },
+  "objetivos_mm": {
+    "estado": "provisional",
+    "fuente": "Configuración de referencia. Pendiente: archivo de posiciones existente y DXF del tablero.",
+    "P1": [-120, 120],
+    "P2": [0, 180],
+    "P3": [120, 120],
+    "P4": [0, 100]
+  },
+  "mdp_preliminar": {
+    "estado": "provisional",
+    "fuente": "Documento preliminar de formulación del MDP (no disponible aún en el entorno).",
+    "delta_q_deg": 5,
+    "n_estados_articulares": 1147,
+    "n_acciones": 5,
+    "gamma": 0.95,
+    "alpha": 0.3,
+    "politica": "epsilon-greedy",
+    "max_pasos_episodio": 150
+  }
+}
