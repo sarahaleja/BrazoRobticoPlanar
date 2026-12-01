@@ -16,6 +16,6 @@ Requisito → referencia → decisión → modelo → implementación → prueba
 | REQ-EVA-01 Curvas | Rúbrica 4 | — | Cálculo 22 | `analizar-resultados` | — | — | — | Abierto |
 | REQ-EVA-02 Demo ≥ 2 posiciones | REF-ENU-p4 | — | — | — | ensayo G6 (—) | — | — | Abierto |
 | REQ-INF-01 IEEE ≤ 6 pp | REF-ENU-p4 | — | — | `08_informe/main.tex` (—) | `pdfinfo` (—) | — | — | Abierto |
-| REQ-PROY-01 Objetivos P1–P4 | PROP | D-02 | Cálculo 06 | script | `test_objetivos_alcanzables_en_el_continuo` | Alcanzables en el continuo (d < 0,1 mm); en la malla de 5°: 0–3,5 mm (TEÓRICO) | `alcanzabilidad_resultado.json` | Provisional (falta DXF + medición) |
+| REQ-PROY-01 Objetivos P1–P4 | PROP | D-02, D-11 | Cálculo 06 | DXF del tablero (perforaciones Ø10,2 = P1–P4) + script | `test_objetivos_alcanzables_en_el_continuo` | Alcanzables en el continuo (d < 0,1 mm); en la malla de 5°: 0–3,5 mm (TEÓRICO) | `alcanzabilidad_resultado.json` | Verificado en diseño; falta medición física |
 | REQ-PROY-02 Repo sin autoría de IA | PROP | D-09 | — | hooks + `settings.json` | prueba controlada de hooks | Bloqueo verificado | `.claude/hooks/` | En curso |
 | REQ-PROY-03 Material no publicado | PROP | D-00 | — | `.gitignore` | `git check-ignore` | Ignorado | — | Verificado |
