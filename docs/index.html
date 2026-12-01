@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot 2GDL Q-Learning</title>
+<link rel="stylesheet" href="css/estilo.css">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="js/datos.js"></script>
+<script defer src="js/cinematica.js"></script>
+</head>
+<body>
+<header><h1>Agente Q-Learning para un robot planar 2GDL</h1>
+<p class="sub">Memoria técnica · Diseño de Agentes Inteligentes 2026-2 · Ingeniería Física, Universidad del Cauca</p></header>
+<nav id="indice"></nav>
+<main>
+<section id="inicio"><h2>1. Inicio</h2><p>Memoria de ingeniería del proyecto. Cada valor numérico se lee de los archivos fuente del repositorio. Las secciones sin evidencia aparecen como <span class="pend">pendiente</span>.</p></section>
+<section id="descripcion"><h2>2. Descripción del proyecto</h2><p>Un agente de Q-Learning tabular ejecutado en un ESP32 aprende a llevar el efector de un brazo planar de dos eslabones desde una pose inicial fija hasta un objetivo reposicionable. La llegada se confirma con un LED en el efector que ilumina una LDR alojada en el botón objetivo.</p></section>
+<section id="objetivos"><h2>3. Objetivos</h2><p class="pend">pendiente</p></section>
+<section id="requisitos"><h2>4. Requerimientos y restricciones</h2><ul><li>Solo métodos de la asignatura; algoritmo seleccionado: Q-Learning tabular con ε-greedy.</li><li>Prohibida la cinemática inversa; la cinemática directa se usa solo para estimar la posición actual.</li><li>Demostración con al menos 2 posiciones del objetivo; informe IEEE de máximo 6 páginas.</li></ul></section>
+<section id="arquitectura"><h2>5. Arquitectura del sistema</h2><p class="pend">pendiente</p></section>
+<section id="mecanica"><h2>6. Diseño mecánico</h2><p class="pend">pendiente: CAD y STL por incorporar</p></section>
+<section id="electronica"><h2>7. Electrónica e instrumentación</h2><p class="pend">pendiente</p></section>
+<section id="caracterizacion"><h2>8. Caracterización física</h2><p class="pend">pendiente (G1): sin mediciones aún</p></section>
+<section id="robotica"><h2>9. Fundamentos de robótica</h2><p class="pend">pendiente</p></section>
+<section id="cinematica"><h2>10. Cinemática directa</h2>
+<p>Con \(q_1\) medido desde el eje \(x\) y \(q_2\) relativo al eslabón 1 (supuesto D-05):</p>
+<p>\[ x = L_1\cos q_1 + L_2\cos(q_1+q_2),\qquad y = L_1\sin q_1 + L_2\sin(q_1+q_2) \quad [\mathrm{mm}] \]</p>
+<div class="fk"><canvas id="lienzo" width="520" height="340" aria-label="Brazo planar"></canvas>
+<div class="controles"><label>q₁ <input id="q1" type="range" min="0" max="180" step="5"> <output id="q1v"></output>°</label>
+<label>q₂ <input id="q2" type="range" min="0" max="150" step="5"> <output id="q2v"></output>°</label>
+<p id="fkout" class="mono"></p><p class="nota">Valores TEÓRICOS a partir de <code>config/robot_params.json</code> (estado provisional). Paso de 5° = malla del MDP preliminar.</p></div></div></section>
+<section id="espacio"><h2>11. Espacio de trabajo</h2><p>Distancia mínima de cada objetivo a la malla de 5° (análisis por cinemática directa):</p><table id="tabla-alc"></table></section>
+<section id="rl"><h2>12. Fundamentos de aprendizaje por refuerzo</h2><p class="pend">pendiente</p></section>
+<section id="mdp"><h2>13. Procesos de decisión de Markov</h2><p class="pend">pendiente (G2): decisiones D-01 a D-05 abiertas</p></section>
+<section id="qlearning"><h2>14. Formulación del Q-Learning</h2><p>Regla de actualización (material de la asignatura, U2_3 p. 6):</p><p>\[ Q(S_t,A_t)\leftarrow Q(S_t,A_t)+\alpha\Big[R_{t+1}+\gamma\max_{a'}Q(S_{t+1},a')-Q(S_t,A_t)\Big] \]</p></section>
+<section id="simulacion"><h2>15. Simulación numérica</h2><p class="pend">pendiente (G3)</p></section>
+<section id="embebido"><h2>16. Implementación embebida</h2><p class="pend">pendiente (G4)</p></section>
+<section id="validacion"><h2>17. Validación experimental</h2><p class="pend">pendiente (G5)</p></section>
+<section id="resultados"><h2>18. Resultados</h2><p class="pend">sin resultados todavía</p></section>
+<section id="discusion"><h2>19. Discusión</h2><p class="pend">pendiente</p></section>
+<section id="conclusiones"><h2>20. Conclusiones</h2><p class="pend">pendiente</p></section>
+<section id="referencias"><h2>21. Referencias</h2><p>Material de la asignatura (no publicado; citado por documento y página). R. S. Sutton y A. G. Barto, <i>Reinforcement Learning: An Introduction</i>, 2.ª ed., MIT Press, 2018.</p></section>
+<section id="estado"><h2>22. Estado del proyecto</h2><p>Etapa G0. Ver <code>01_gestion/estado_proyecto.md</code> en el repositorio.</p></section>
+</main>
+<footer>Autoría: Sarah Alejandra Cabeza Longo y demás integrantes del equipo (por confirmar).</footer>
+</body></html>
