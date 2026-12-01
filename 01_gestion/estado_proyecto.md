@@ -11,6 +11,7 @@
 
 - 2026-12-01: MDP formalizado (`04_modelado/MDP.md`); entorno simulado `05_simulacion/entorno.py` con 13 pruebas OK; corrección D-12 (LDR en la punta, LED en el botón).
 - 2026-12-01: simulación Q-Learning (`07_validacion/resultados/resumen_simulacion.md`): llega a los 4 objetivos en 20–40 episodios; P2/P3 quedan 3–4 movimientos sobre el óptimo (compromiso velocidad–optimalidad documentado); 100 episodios/objetivo ≈ 2 h de robot a 0,3 s/mov.
+- 2026-12-01: animaciones del aprendizaje (`07_validacion/graficas/animacion_P*.mp4/.gif`) y cuaderno de Colab con todo el proceso (`05_simulacion/Robot2GDL_QLearning_Proceso.ipynb`, generado por `construir_cuaderno.py`; copia en Drive › Agentes Inteligentes, que no se sincroniza sola).
 
 ## Bloqueos (requieren a la propietaria)
 - ~~B-01~~ **Resuelto 2026-12-01:** identidad local `Sarah Alejandra Cabeza Longo <scabeza@unicauca.edu.co>` (solo en este repo).
