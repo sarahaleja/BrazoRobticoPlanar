@@ -36,13 +36,13 @@ flowchart LR
 
 | Componente | Cant. | Función | Nota |
 | :--- | :---: | :--- | :--- |
-| ESP32 DevKit V1 (ESP32-WROOM-32) | 1 | Ejecuta el agente, genera el PWM y lee la LDR | **Confirmar el modelo de placa** |
+| ESP32 DevKit V1 (ESP32-WROOM-32, 30 pines) | 1 | Ejecuta el agente, genera el PWM y lee la LDR | Confirmado |
 | Servo SG90 | 2 | Hombro (q1) y codo (q2) | 4,8–6 V, pulso cada 20 ms |
 | Fuente DC 5 V / 2 A | 1 | Alimenta solo los servos | Tierra común con el ESP32 |
 | LDR GL5528 | 1 | Detecta la luz del LED, en la punta del eslabón 2 | Cara sensible ≈ 5 mm |
 | Resistencia fija del divisor (Rf) | 1 | Convierte la resistencia de la LDR en voltaje | **4,7 kΩ** recomendada (sección 5.2) |
-| LED de 5 mm | 1 | Fuente de luz dentro del botón objetivo | El color define su resistencia (sección 5.3) |
-| Resistencia del LED | 1 | Limita la corriente del LED | 150 Ω para un LED rojo |
+| LED rojo de 5 mm | 1 | Fuente de luz dentro del botón objetivo | Color confirmado: rojo |
+| Resistencia del LED | 1 | Limita la corriente del LED | **150 Ω** (≈ 8,7 mA) |
 | Capacitor electrolítico 470–1000 µF, ≥ 10 V | 1 | Absorbe los picos de corriente de los servos | **Respetar la polaridad** |
 | Capacitor cerámico 100 nF | 1 | Filtra ruido de alta frecuencia en el riel de 5 V | Junto al electrolítico |
 | Cable flexible de 2 hilos (×2) | — | LDR por el brazo; LED hasta el botón | Con holgura en el codo |
@@ -131,7 +131,9 @@ $$R = \frac{3{,}3\ \text{V} - V_f}{I}$$
 | Verde | 2,2 V | 137 Ω | 150 Ω |
 | Azul o blanco | 3,0 V | 37 Ω | ⚠️ margen insuficiente |
 
-Para un LED **azul o blanco**, 3,3 V apenas supera su caída directa y el brillo varía mucho. En ese caso se enciende desde **5 V con un transistor NPN** (p. ej. 2N2222 o BC547) como interruptor: GPIO 25 → 1 kΩ → base, LED + **120 Ω** entre 5 V y el colector, emisor a GND. **Pendiente: confirmar el color del LED.**
+**El LED del proyecto es rojo (confirmado):** se conecta GPIO 25 → **150 Ω** → ánodo del LED (pata larga) → cátodo (pata corta, lado plano) → GND. La corriente es $(3{,}3 - 2{,}0)/150 \approx 8{,}7$ mA, dentro de lo que admite un pin del ESP32. La caída real del LED se comprueba con el multímetro.
+
+Si en algún momento se cambiara a un LED azul o blanco, 3,3 V apenas superan su caída directa: habría que encenderlo desde 5 V con un transistor NPN (GPIO 25 → 1 kΩ → base; LED + 120 Ω entre 5 V y el colector; emisor a GND).
 
 ## 5.4 Medición diferencial
 La LDR va en la punta y **se mueve**, así que la luz ambiente que recibe cambia con la pose del brazo. Un umbral fijo sobre una sola lectura daría falsos positivos. El firmware mide dos veces:
@@ -151,7 +153,7 @@ El umbral (400 cuentas, provisional) se fija con la curva de falsos y verdaderos
 | **GPIO 19** | Señal del servo del **codo** (cable naranja) | PWM 50 Hz |
 | **GPIO 34** | Punto medio del divisor LDR–Rf | ADC1, solo entrada |
 | **3V3** | Extremo superior de la LDR | Alimenta solo el divisor |
-| **GPIO 25** | LED del botón, a través de su resistencia (o la base del transistor) | Salida digital |
+| **GPIO 25** | Resistencia de 150 Ω → ánodo del LED rojo del botón | Salida digital |
 | **GND** | Rf, cátodo del LED, **GND de la fuente externa** | **Tierra común obligatoria** |
 
 | Fuente 5 V / 2 A | Conecta a |
@@ -180,6 +182,7 @@ flowchart TB
   P33 --> LDR --> P34
   P34 --> RF --> PG
   P25 --> RL --> LED --> PG
+  %% LED rojo, R = 150 Ω
 ```
 
 ---

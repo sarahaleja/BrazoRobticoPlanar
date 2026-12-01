@@ -107,4 +107,4 @@ La propietaria aprobó la propuesta: tabla Q por objetivo, 4 acciones, recompens
 - **Persistencia en LittleFS** y no en NVS: la partición NVS por defecto (~20 KiB) no alcanza para 71,7 KiB de tablas. Se guarda cada 10 episodios y al terminar `entrenar`.
 - **Medición diferencial de la LDR** (LED apagado/encendido) porque la LDR se mueve con el brazo (D-12).
 - **Lógica en C++ puro** (`entorno`, `agente`) para verificar la paridad con Python en el PC.
-- Supuestos de hardware por confirmar (B-06): ESP32 DevKit V1; pines 18/19 (servos), 34 (LDR), 25 (LED).
+- Hardware confirmado por la propietaria (2026-12-01): **ESP32 DevKit V1** y **LED rojo** (150 Ω). Pines 18/19 (servos), 34 (LDR) y 25 (LED), aún por verificar en el montaje.

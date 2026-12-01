@@ -20,7 +20,7 @@
 - **B-03 (parcial)** Recibidos el 2026-12-01: `Base.stl`, `Base_v2.stl`, `Eslabon_1.stl`, 3MF y G-code (ver `02_mecanica/inventario_cad.md`). DXF/SVG/PDF del tablero recibidos (consistentes con P1–P4 y con Base_v2). **Faltan:** eslabón 2, soporte del LED, botón con LDR, F3D, scripts de geometría, posiciones objetivo, MDP preliminar, línea de trabajo, componentes.
 - **B-04** Material faltante: PDF de las unidades 2_2 y 2_4.
 - **B-05** Integrantes del equipo (autoría del informe).
-- **B-06** Confirmar modelo de placa ESP32 y color del LED del botón (define resistencia o transistor, `03_electronica/README.md` §5.3).
+- ~~B-06~~ **Resuelto 2026-12-01:** ESP32 DevKit V1 y LED rojo (150 Ω, sin transistor).
 
 ## Decisiones pendientes
 D-02 (tolerancia definitiva, tras PROT-03), D-05 (convención de q2: medir).

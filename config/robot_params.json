@@ -149,8 +149,8 @@
     "_descripcion": "Parámetros del firmware ESP32 (03_electronica/README.md). Todos provisionales hasta G1 (calibración).",
     "placa": {
       "valor": "ESP32 DevKit V1 (ESP32-WROOM-32, 30 pines)",
-      "estado": "requiere_decision",
-      "fuente": "Supuesto: confirmar el modelo de placa usado."
+      "estado": "aprobado",
+      "fuente": "Confirmado por la propietaria (2026-12-01)."
     },
     "pin_servo_hombro": {
       "valor": 18,
@@ -171,6 +171,11 @@
       "valor": 25,
       "estado": "provisional",
       "fuente": "Salida digital que enciende el LED del botón."
+    },
+    "led_boton": {
+      "valor": "rojo, 5 mm, con resistencia de 150 Ω desde el GPIO",
+      "estado": "aprobado",
+      "fuente": "Color confirmado por la propietaria (2026-12-01). R = (3,3 V − 2,0 V)/8 mA ≈ 162 Ω → 150 Ω (≈ 8,7 mA). Vf real por medir."
     },
     "servo_pulso_min_us": {
       "valor": 500,
