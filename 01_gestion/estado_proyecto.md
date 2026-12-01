@@ -1,0 +1,25 @@
+# Estado del proyecto
+
+**Última actualización:** 2026-12-01 · **Etapa:** G0 (consolidación), casi cerrada · **Días restantes:** 8 (sustentación el 2026-12-09)
+
+## Hecho
+- Enunciado oficial leído; requisitos consolidados (`requerimientos.md`) con 5 discrepancias registradas.
+- 13 documentos del curso indexados por página (`00_referencias/indice_referencias.md`); el material queda solo en local.
+- Verificación geométrica preliminar por cinemática directa (`04_modelado/scripts/verificar_alcanzabilidad.py`, 4 pruebas OK).
+- Infraestructura: CLAUDE.md, 6 agentes, 12 skills, 9 reglas con alcance por ruta, 3 hooks probados, CI, plantillas de GitHub, esqueleto de Pages.
+- Auditoría inicial: `auditorias/AUD-2026-12-01-inicial.md`.
+
+## Bloqueos (requieren a la propietaria)
+- ~~B-01~~ **Resuelto 2026-12-01:** identidad local `Sarah Alejandra Cabeza Longo <scabeza@unicauca.edu.co>` (solo en este repo).
+- ~~B-02~~ **Resuelto 2026-12-01:** repo `sarahaleja/Brazo-Rob-tico-Planar-de-2-DOF`, **público** por decisión de la propietaria. `gh` sigue sin token: Issues/Projects/Milestones pendientes.
+- **B-03** Archivos de diseño no accesibles: F3D, STL, DXF, scripts de geometría, posiciones objetivo, MDP preliminar, línea de trabajo, componentes.
+- **B-04** Material faltante: PDF de las unidades 2_2 y 2_4.
+- **B-05** Integrantes del equipo (autoría del informe).
+
+## Decisiones pendientes
+D-01 (estrategia para 4 objetivos), D-02 (criterio de éxito/tolerancia), D-03 (acción «permanecer»), D-04 (recompensa), D-05 (convención de q2), D-07 (entrenamiento físico).
+
+## Siguiente
+1. Resolver B-03 (archivos de diseño) y B-04/B-05.
+2. Auditar los archivos de diseño y cerrar G0.
+3. G1 ∥ G2: ejecutar PROT-01..03 (servos, LDR) y decidir D-01..D-05.

@@ -1,0 +1,21 @@
+# Matriz de trazabilidad
+
+Requisito → referencia → decisión → modelo → implementación → prueba → resultado → evidencia. «—» indica que aún no existe. **Ningún requisito está cumplido** hasta que la columna de evidencia apunte a un artefacto verificable.
+
+| REQ | Referencia | Decisión | Modelo | Implementación | Prueba | Resultado | Evidencia | Estado |
+|---|---|---|---|---|---|---|---|---|
+| REQ-ALG-01 Q-Learning ε-greedy | REF-U2_3-p6, REF-U1_1-p16 | D-01 | `04_modelado/Q_learning.md` (—) | `05_simulacion/q_learning.py` (—), `06_firmware/src/q_learning.cpp` (—) | test de regla de actualización (—) | — | — | Abierto |
+| REQ-ALG-02 Sin cinemática inversa | REF-ENU-p1 | — | `cinematica.md` (—) | `verificar_alcanzabilidad.py` (solo FK) | `test_geometria.py` | 4 pruebas pasan (TEÓRICO) | CI `tests.yml` | En curso |
+| REQ-ALG-03 Memoria | REF-ENU-p2 | D-01 | Cálculo 21 (—) | firmware (—) | `pio run` (—) | — | — | Abierto |
+| REQ-ALG-04 Agente en el ESP32 | REF-ENU-p2 | D-07 | — | firmware (—) | episodio real (—) | — | — | Abierto |
+| REQ-MDP-01 MDP formal | REF-U1_2-p4..p22, REF-U1_4 | D-01..D-04 | `MDP.md` (—) | — | AUD-G2 (—) | — | — | Abierto |
+| REQ-MDP-02 Pose inicial fija | REF-ENU-p1 | D-06 | Cálculo 01 | — | PROT-01 (—) | p_FK = (−50,0; 13,4) mm (TEÓRICO, D-05) | `alcanzabilidad_resultado.json` | Provisional |
+| REQ-MDP-03 Objetivo reposicionable | REF-ENU-p1 | D-01 | — | serial (—) | — | — | — | Abierto |
+| REQ-HW-01 Eslabones 8–12 cm | REF-ENU-p2 | — | Cálculo 01 | CAD (no disponible) | medición G1 (—) | — | — | Provisional |
+| REQ-HW-03 LED-LDR | REF-ENU-p2 | D-02 | — | `target_sensor` (—) | PROT-03 (—) | — | — | Abierto |
+| REQ-EVA-01 Curvas | Rúbrica 4 | — | Cálculo 22 | `analizar-resultados` | — | — | — | Abierto |
+| REQ-EVA-02 Demo ≥ 2 posiciones | REF-ENU-p4 | — | — | — | ensayo G6 (—) | — | — | Abierto |
+| REQ-INF-01 IEEE ≤ 6 pp | REF-ENU-p4 | — | — | `08_informe/main.tex` (—) | `pdfinfo` (—) | — | — | Abierto |
+| REQ-PROY-01 Objetivos P1–P4 | PROP | D-02 | Cálculo 06 | script | `test_objetivos_alcanzables_en_el_continuo` | Alcanzables en el continuo (d < 0,1 mm); en la malla de 5°: 0–3,5 mm (TEÓRICO) | `alcanzabilidad_resultado.json` | Provisional (falta DXF + medición) |
+| REQ-PROY-02 Repo sin autoría de IA | PROP | D-09 | — | hooks + `settings.json` | prueba controlada de hooks | Bloqueo verificado | `.claude/hooks/` | En curso |
+| REQ-PROY-03 Material no publicado | PROP | D-00 | — | `.gitignore` | `git check-ignore` | Ignorado | — | Verificado |
