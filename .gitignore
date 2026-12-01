@@ -1,0 +1,29 @@
+# Material académico del profesor: NO versionar sin autorización (ver 01_gestion/decisiones_diseno.md, D-00)
+00_referencias/material_asignatura/
+# Hojas de datos con copyright de fabricante: guardar local, citar URL
+03_electronica/hojas_de_datos/*.pdf
+# Credenciales y entornos
+.env
+*.env
+*.pem
+*.key
+secrets*
+.claude/settings.local.json
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# PlatformIO
+06_firmware/.pio/
+06_firmware/.vscode/
+# LaTeX
+08_informe/*.aux
+08_informe/*.log
+08_informe/*.out
+08_informe/*.bbl
+08_informe/*.blg
+08_informe/*.synctex.gz
+# Sistema
+.DS_Store
+Thumbs.db
