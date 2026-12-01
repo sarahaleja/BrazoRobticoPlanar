@@ -89,5 +89,60 @@
     "alpha": 0.3,
     "politica": "epsilon-greedy",
     "max_pasos_episodio": 150
+  },
+  "entorno": {
+    "_descripcion": "Definición del entorno y la recompensa (04_modelado/MDP.md). Valores iniciales para la simulación; se ajustan con G1 (calibración) y G3.",
+    "acciones": {
+      "valor": [
+        [
+          "q1",
+          5
+        ],
+        [
+          "q1",
+          -5
+        ],
+        [
+          "q2",
+          5
+        ],
+        [
+          "q2",
+          -5
+        ]
+      ],
+      "estado": "aprobado",
+      "fuente": "Propuesta aprobada 2026-12-01 (4 acciones, sin 'permanecer', D-03)."
+    },
+    "tolerancia_exito_mm": {
+      "valor": 5.0,
+      "estado": "provisional",
+      "fuente": "Mínimo admisible 3,5 mm (P1/P3). Con 3,5–5 mm cada objetivo tiene 1 estado meta. Definitiva tras caracterizar la LDR (D-02, PROT-03)."
+    },
+    "recompensa_paso": {
+      "valor": -1.0,
+      "estado": "provisional",
+      "fuente": "Costo por paso: el retorno máximo corresponde al camino más corto."
+    },
+    "recompensa_meta": {
+      "valor": 100.0,
+      "estado": "provisional",
+      "fuente": "Mayor que el costo del camino más largo admisible (150 pasos) para que llegar domine."
+    },
+    "penalizacion_limite": {
+      "valor": -5.0,
+      "estado": "provisional",
+      "fuente": "Acción que saldría del rango articular: el brazo no se mueve y se penaliza además del costo por paso."
+    },
+    "escala_potencial_mm": {
+      "valor": 10.0,
+      "estado": "provisional",
+      "fuente": "Phi(s) = -d(s)/10: un paso típico (4,5–17,4 mm) aporta 0,5–1,7 de acercamiento, del orden del costo por paso."
+    },
+    "usar_aproximacion": {
+      "valor": true,
+      "estado": "provisional",
+      "fuente": "Shaping basado en potencial F = gamma*Phi(s') - Phi(s), Phi(terminal)=0 (Ng, Harada & Russell 1999)."
+    }
   }
 }
