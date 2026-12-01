@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Última actualización:** 2026-12-01 · **Etapa:** G2 (modelo): MDP y entorno definidos; siguiente, simulación del agente (G3) · **Días restantes:** 8 (sustentación el 2026-12-09)
+**Última actualización:** 2026-12-01 · **Etapa:** G3 (simulación) completada en línea base; siguiente: calibración (G1) y firmware (G4) · **Días restantes:** 8 (sustentación el 2026-12-09)
 
 ## Hecho
 - Enunciado oficial leído; requisitos consolidados (`requerimientos.md`) con 5 discrepancias registradas.
@@ -10,6 +10,7 @@
 - Auditoría inicial: `auditorias/AUD-2026-12-01-inicial.md`.
 
 - 2026-12-01: MDP formalizado (`04_modelado/MDP.md`); entorno simulado `05_simulacion/entorno.py` con 13 pruebas OK; corrección D-12 (LDR en la punta, LED en el botón).
+- 2026-12-01: simulación Q-Learning (`07_validacion/resultados/resumen_simulacion.md`): llega a los 4 objetivos en 20–40 episodios; P2/P3 quedan 3–4 movimientos sobre el óptimo (compromiso velocidad–optimalidad documentado); 100 episodios/objetivo ≈ 2 h de robot a 0,3 s/mov.
 
 ## Bloqueos (requieren a la propietaria)
 - ~~B-01~~ **Resuelto 2026-12-01:** identidad local `Sarah Alejandra Cabeza Longo <scabeza@unicauca.edu.co>` (solo en este repo).
