@@ -1,16 +1,18 @@
 name: firmware
 on:
   push:
-    paths: ["06_firmware/**", "config/**"]
+    paths: ["06_firmware/**", "config/**", ".github/workflows/firmware.yml"]
   pull_request:
     paths: ["06_firmware/**"]
 jobs:
-  build:
-    if: hashFiles('06_firmware/platformio.ini') != ''
+  compilar-esp32:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
+      - name: config.h sincronizado con robot_params.json
+        run: python 04_modelado/scripts/generar_config_h.py --verificar
       - run: pip install platformio
-      - run: cd 06_firmware && pio run
+      - name: Compilar para ESP32 (PlatformIO)
+        run: cd 06_firmware && pio run -e esp32dev
