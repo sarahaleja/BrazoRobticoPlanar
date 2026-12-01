@@ -1,0 +1,88 @@
+{
+  "tipo": "SIMULADO",
+  "exp_id": "sim_base_2026-12-01",
+  "config": {
+    "exp_id": "sim_base_2026-12-01",
+    "descripcion": "Línea base: valores iniciales del MDP (04_modelado/MDP.md), 10 semillas por objetivo.",
+    "alpha": 0.3,
+    "eps0": 1.0,
+    "eps_min": 0.05,
+    "eps_decaimiento": 0.98,
+    "episodios": 400,
+    "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "commit": "9e915e5",
+  "fecha_utc": "2026-12-01T21:21:04+00:00",
+  "parametros_entorno": {
+    "L1": 100.0,
+    "L2": 100.0,
+    "dq": 5,
+    "q1_rango": [
+      0,
+      180
+    ],
+    "q2_rango": [
+      0,
+      150
+    ],
+    "q_inicial": [
+      90,
+      150
+    ],
+    "objetivos": {
+      "P1": [
+        -120,
+        120
+      ],
+      "P2": [
+        0,
+        180
+      ],
+      "P3": [
+        120,
+        120
+      ],
+      "P4": [
+        0,
+        100
+      ]
+    },
+    "acciones": [
+      [
+        "q1",
+        5
+      ],
+      [
+        "q1",
+        -5
+      ],
+      [
+        "q2",
+        5
+      ],
+      [
+        "q2",
+        -5
+      ]
+    ],
+    "gamma": 0.95,
+    "max_pasos": 150,
+    "tolerancia": 5.0,
+    "r_paso": -1.0,
+    "r_meta": 100.0,
+    "r_limite": -5.0,
+    "escala_phi": 10.0,
+    "usar_aproximacion": true
+  }
+}
