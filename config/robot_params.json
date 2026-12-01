@@ -144,5 +144,88 @@
       "estado": "provisional",
       "fuente": "Shaping basado en potencial F = gamma*Phi(s') - Phi(s), Phi(terminal)=0 (Ng, Harada & Russell 1999)."
     }
+  },
+  "hardware": {
+    "_descripcion": "Parámetros del firmware ESP32 (03_electronica/README.md). Todos provisionales hasta G1 (calibración).",
+    "placa": {
+      "valor": "ESP32 DevKit V1 (ESP32-WROOM-32, 30 pines)",
+      "estado": "requiere_decision",
+      "fuente": "Supuesto: confirmar el modelo de placa usado."
+    },
+    "pin_servo_hombro": {
+      "valor": 18,
+      "estado": "provisional",
+      "fuente": "GPIO con salida PWM (LEDC)."
+    },
+    "pin_servo_codo": {
+      "valor": 19,
+      "estado": "provisional",
+      "fuente": "GPIO con salida PWM (LEDC)."
+    },
+    "pin_ldr": {
+      "valor": 34,
+      "estado": "provisional",
+      "fuente": "ADC1_CH6, solo entrada; ADC1 funciona aunque se use WiFi."
+    },
+    "pin_led_boton": {
+      "valor": 25,
+      "estado": "provisional",
+      "fuente": "Salida digital que enciende el LED del botón."
+    },
+    "servo_pulso_min_us": {
+      "valor": 500,
+      "estado": "provisional",
+      "fuente": "Pulso para 0° (típico SG90 500–600 µs). Se mide en PROT-01."
+    },
+    "servo_pulso_max_us": {
+      "valor": 2400,
+      "estado": "provisional",
+      "fuente": "Pulso para 180° (típico SG90 2300–2500 µs). Se mide en PROT-01."
+    },
+    "offset_hombro_deg": {
+      "valor": 0,
+      "estado": "provisional",
+      "fuente": "q_fisico = q_cmd + offset; se mide en PROT-01."
+    },
+    "offset_codo_deg": {
+      "valor": 0,
+      "estado": "provisional",
+      "fuente": "Relación entre el ángulo del servo y q2 relativo (D-05); se mide en PROT-01."
+    },
+    "invertir_codo": {
+      "valor": false,
+      "estado": "provisional",
+      "fuente": "true si el servo del codo gira en sentido contrario a q2."
+    },
+    "tiempo_asentamiento_ms": {
+      "valor": 150,
+      "estado": "provisional",
+      "fuente": "Espera tras cada paso de 5° (SG90 ≈ 0,1 s/60° sin carga + estabilización). Se mide en PROT-01."
+    },
+    "ldr_muestras": {
+      "valor": 8,
+      "estado": "provisional",
+      "fuente": "Lecturas ADC promediadas por medición."
+    },
+    "ldr_espera_led_ms": {
+      "valor": 15,
+      "estado": "provisional",
+      "fuente": "Tiempo de respuesta de la LDR al encender/apagar el LED (GL5528: decenas de ms). Se mide en PROT-03."
+    },
+    "ldr_umbral_delta": {
+      "valor": 400,
+      "estado": "provisional",
+      "fuente": "Umbral de (lectura LED encendido − apagado) en cuentas ADC (0–4095). Se fija por ROC en PROT-03."
+    },
+    "modo_exito": {
+      "valor": "LDR",
+      "estado": "aprobado",
+      "fuente": "D-02/D-12: en el robot, llegó = la LDR detecta el LED. Alternativas: FK, LDR_Y_FK."
+    },
+    "guardar_cada_episodios": {
+      "valor": 10,
+      "estado": "provisional",
+      "fuente": "Frecuencia de guardado de la tabla Q en flash (LittleFS) para no desgastarla."
+    }
   }
 }
