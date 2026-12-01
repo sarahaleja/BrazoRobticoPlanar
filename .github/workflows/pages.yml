@@ -1,0 +1,25 @@
+name: pages
+# Requiere Pages habilitado en Settings > Pages (fuente: GitHub Actions).
+# En repositorios privados, Pages depende del plan de la cuenta: verificar antes de activar.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["docs/**", "config/**", "04_modelado/scripts/**"]
+permissions: {contents: read, pages: write, id-token: write}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: {name: github-pages}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install numpy
+      - run: |
+          mkdir -p _site && cp -r docs/. _site/ && mkdir -p _site/data
+          cp config/robot_params.json _site/data/
+          python 04_modelado/scripts/verificar_alcanzabilidad.py --json _site/data/alcanzabilidad_resultado.json > /dev/null
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: _site}
+      - uses: actions/deploy-pages@v4

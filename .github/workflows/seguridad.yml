@@ -1,0 +1,16 @@
+name: seguridad
+on: [push, pull_request]
+jobs:
+  secretos-y-autoria:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Credenciales en el árbol
+        run: |
+          ! git grep -nE '(ghp_|github_pat_|sk-ant-|AKIA[0-9A-Z]{16}|-----BEGIN (RSA|OPENSSH|EC) PRIVATE KEY)' -- . ':!.github/workflows/seguridad.yml'
+      - name: Material académico no versionado
+        run: test -z "$(git ls-files 00_referencias/material_asignatura)"
+      - name: Sin atribución de IA en commits
+        run: |
+          ! git log --format='%an %ae %cn %ce %B' | grep -iE 'co-authored-by: *claude|noreply@anthropic|generated with \[?claude'

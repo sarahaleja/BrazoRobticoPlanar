@@ -1,0 +1,16 @@
+name: firmware
+on:
+  push:
+    paths: ["06_firmware/**", "config/**"]
+  pull_request:
+    paths: ["06_firmware/**"]
+jobs:
+  build:
+    if: hashFiles('06_firmware/platformio.ini') != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install platformio
+      - run: cd 06_firmware && pio run
