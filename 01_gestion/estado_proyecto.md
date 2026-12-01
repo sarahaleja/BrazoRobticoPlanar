@@ -12,7 +12,7 @@
 - 2026-12-01: MDP formalizado (`04_modelado/MDP.md`); entorno simulado `05_simulacion/entorno.py` con 13 pruebas OK; corrección D-12 (LDR en la punta, LED en el botón).
 - 2026-12-01: simulación Q-Learning (`07_validacion/resultados/resumen_simulacion.md`): llega a los 4 objetivos en 20–40 episodios; P2/P3 quedan 3–4 movimientos sobre el óptimo (compromiso velocidad–optimalidad documentado); 100 episodios/objetivo ≈ 2 h de robot a 0,3 s/mov.
 - 2026-12-01: animaciones del aprendizaje (`07_validacion/graficas/animacion_P*.mp4/.gif`) y cuaderno de Colab con todo el proceso (`05_simulacion/Robot2GDL_QLearning_Proceso.ipynb`, generado por `construir_cuaderno.py`; copia en Drive › Agentes Inteligentes, que no se sincroniza sola).
-- 2026-12-01: firmware ESP32 (`06_firmware/BrazoQLearning/`, Arduino IDE + PlatformIO) con guía explicada (`06_firmware/README.md`), electrónica (`03_electronica/README.md`), `config.h` generado de `robot_params.json`, registrador serial. Paridad C++↔Python verificada (26 pruebas). **No probado en la placa**; la compilación para ESP32 depende de GitHub Actions (el registro de PlatformIO está bloqueado en este entorno).
+- 2026-12-01: firmware ESP32 (`06_firmware/BrazoQLearning/`, Arduino IDE + PlatformIO) con guía explicada (`06_firmware/README.md`), electrónica (`03_electronica/README.md`), `config.h` generado de `robot_params.json`, registrador serial. Paridad C++↔Python verificada (26 pruebas). **Compila para ESP32** en GitHub Actions (PlatformIO); **no probado en la placa**. Corregido `firmware.yml`, que era inválido desde G0 y nunca había corrido.
 
 ## Bloqueos (requieren a la propietaria)
 - ~~B-01~~ **Resuelto 2026-12-01:** identidad local `Sarah Alejandra Cabeza Longo <scabeza@unicauca.edu.co>` (solo en este repo).

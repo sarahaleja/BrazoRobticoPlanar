@@ -14,7 +14,7 @@
 ## Descripción
 El firmware convierte al ESP32 en el agente. En cada movimiento elige una acción con la política ε-greedy, mueve un servo 5°, mide con la **LDR de la punta** si llegó al **LED del botón**, calcula la recompensa y actualiza su **tabla Q**. Las tablas se guardan en la memoria flash, así el aprendizaje no se pierde al apagar.
 
-> 📌 **Estado:** la lógica del agente (`entorno.cpp`, `agente.cpp`) se compiló en el PC y **coincide con la simulación de Python** (prueba de paridad, sección 11). El firmware completo **todavía no se ha probado en la placa**: compilar no es lo mismo que funcionar. Los parámetros de hardware son provisionales hasta la calibración.
+> 📌 **Estado:** el firmware **compila para el ESP32** (GitHub Actions) y la lógica del agente (`entorno.cpp`, `agente.cpp`) **coincide con la simulación de Python** (prueba de paridad, sección 11). **Todavía no se ha probado en la placa**: compilar no es lo mismo que funcionar. Los parámetros de hardware son provisionales hasta la calibración.
 
 ---
 
@@ -584,7 +584,7 @@ El archivo queda en `07_validacion/datos_crudos/` con fecha, operador y comandos
 | :--- | :--- | :--- |
 | `config.h` coincide con `robot_params.json` | `generar_config_h.py --verificar` (en las pruebas) | ✅ |
 | Paridad C++ ↔ Python: cinemática, transiciones, recompensas, fin, actualización de Q, ε | `05_simulacion/tests/test_paridad_firmware.py` compila `entorno.cpp` y `agente.cpp` con g++ | ✅ |
-| Compilación para ESP32 | GitHub Actions (`.github/workflows/firmware.yml`, PlatformIO) | Pendiente del resultado en GitHub |
+| Compilación para ESP32 | GitHub Actions (`.github/workflows/firmware.yml`, PlatformIO, placa `esp32dev`) | ✅ Compila (2026-12-01) |
 | Funcionamiento en la placa | Calibración y entrenamiento con el robot | ⏳ Pendiente |
 
 ---
