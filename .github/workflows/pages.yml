@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["docs/**", "config/**", "04_modelado/scripts/**"]
+    paths: ["docs/**", "config/**", "04_modelado/scripts/**", "03_electronica/figuras/**", "05_simulacion/**", "07_validacion/resultados/**", ".github/workflows/pages.yml"]
 permissions: {contents: read, pages: write, id-token: write}
 jobs:
   deploy:
@@ -15,11 +15,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install numpy
+      - run: pip install numpy matplotlib
       - run: |
           mkdir -p _site && cp -r docs/. _site/ && mkdir -p _site/data
           cp config/robot_params.json _site/data/
           python 04_modelado/scripts/verificar_alcanzabilidad.py --json _site/data/alcanzabilidad_resultado.json > /dev/null
+          mkdir -p _site/data/sim _site/figuras
+          S=07_validacion/resultados/sim
+          cp $S/sim_base_2026-12-01/{meta.json,resumen.csv,episodios.csv} _site/data/sim/
+          cp $S/barrido_2026-12-01/barrido.csv _site/data/sim/
+          python 05_simulacion/animacion.py --json _site/data/sim/trayectorias.json
+          cp 03_electronica/figuras/*.svg _site/figuras/
       - uses: actions/upload-pages-artifact@v3
         with: {path: _site}
       - uses: actions/deploy-pages@v4

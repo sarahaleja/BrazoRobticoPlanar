@@ -1,6 +1,6 @@
 // Visualización interactiva de la cinemática directa (sin cinemática inversa).
 (async () => {
-  const p = await window.cargarDatos;
+  const p = (await window.cargarDatos).params;
   const L1 = p ? p.geometria.L1_mm.valor : 100, L2 = p ? p.geometria.L2_mm.valor : 100;
   const obj = p ? Object.entries(p.objetivos_mm).filter(([k]) => k.startsWith('P')) : [];
   const q0 = p ? p.articulaciones.q_inicial_deg.valor : [90, 150];

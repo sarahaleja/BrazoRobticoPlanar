@@ -9,6 +9,7 @@ Uso:
     python3 05_simulacion/animacion.py --objetivo P2 --gif
 
 Salida: 07_validacion/graficas/animacion_<objetivo>.mp4 (y .gif con --gif)
+Con --json RUTA no graba video: guarda las trayectorias en JSON (las usa el sitio web, docs/).
 """
 from __future__ import annotations
 
@@ -137,7 +138,17 @@ if __name__ == "__main__":
     ap.add_argument("--objetivo", choices=["P1", "P2", "P3", "P4"])
     ap.add_argument("--semilla", type=int, default=0)
     ap.add_argument("--gif", action="store_true")
+    ap.add_argument("--json", type=Path, help="exportar trayectorias (ángulos por paso) en lugar de video")
     a = ap.parse_args()
     cfg = json.loads((RAIZ / "05_simulacion" / "config" / "base.json").read_text(encoding="utf-8"))
+    if a.json:
+        salida = {"tipo": "SIMULADO", "semilla": a.semilla, "config": cfg["exp_id"], "objetivos": {}}
+        for obj in ([a.objetivo] if a.objetivo else ["P1", "P2", "P3", "P4"]):
+            _, grabados = entrenar_y_grabar(obj, cfg, a.semilla)
+            salida["objetivos"][obj] = [dict(titulo=g["titulo"], llego=bool(g["llego"]), G=round(float(g["G"]), 2),
+                                             tray=[[int(q1), int(q2)] for q1, q2 in g["tray"]]) for g in grabados]
+        a.json.parent.mkdir(parents=True, exist_ok=True)
+        a.json.write_text(json.dumps(salida, ensure_ascii=False), encoding="utf-8")
+        sys.exit(0)
     for obj in ([a.objetivo] if a.objetivo else ["P1", "P2", "P3", "P4"]):
         animar(obj, cfg, a.semilla, gif=a.gif)
