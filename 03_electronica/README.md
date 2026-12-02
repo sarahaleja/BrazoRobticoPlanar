@@ -432,7 +432,7 @@ La carpeta [`06_firmware/BrazoQLearning/`](../06_firmware/BrazoQLearning/) es a 
 
 ### 7.2 Memoria
 
-La tabla Q ocupa $4 \times 1147 \times 4 \times 4\ \mathrm{B} = 73\,408$ B (71,7 KiB, calculado) y se declara como miembro de un objeto global, es decir, en memoria estática y no en la pila. Para guardarla no basta la partición NVS por defecto (0x5000 = 20 KiB); por eso se usa LittleFS sobre la partición de datos de la tabla por defecto de arduino-esp32 (0x160000 ≈ 1,375 MiB) [1]. El firmware escribe en flash cada 10 episodios y al terminar un entrenamiento, nunca en cada paso, para no desgastar la memoria. El uso real de RAM y de flash del binario no se ha medido (Anexo A).
+La tabla Q ocupa $4 \times 1147 \times 4 \times 4\ \mathrm{B} = 73\,408$ B (71,7 KiB, calculado) y se declara como miembro de un objeto global, es decir, en memoria estática y no en la pila. Para guardarla no basta la partición NVS por defecto (0x5000 = 20 KiB); por eso se usa LittleFS sobre la partición de datos de la tabla por defecto de arduino-esp32 (0x160000 ≈ 1,375 MiB) [1]. El firmware escribe en flash cada 10 episodios y al terminar un entrenamiento, nunca en cada paso, para no desgastar la memoria. Según el resumen de compilación de PlatformIO en la integración continua (ejecución 46782611768), el binario usa 97 372 B de RAM estática (29,7 % de 327 680 B) y 367 339 B de flash de programa (28,0 % de 1 310 720 B). Son valores del compilador: no incluyen el montón (*heap*) que se consume en ejecución, que solo puede medirse en la placa con el comando `estado` (P-7).
 
 ### 7.3 Fragmentos del código
 
@@ -631,7 +631,7 @@ Sin contar las conversiones del ADC, que no se han medido, un paso dura unos 180
 
 ### 9.1 Estado de verificación
 
-* **PlatformIO (verificado en integración continua).** El flujo [`.github/workflows/firmware.yml`](../.github/workflows/firmware.yml) comprueba que `config.h` está sincronizado con `robot_params.json` y compila con `pio run -e esp32dev`; la ejecución 46767664934 terminó correctamente. Un intento de compilación local durante la redacción de este documento no pudo completarse porque la red del entorno de trabajo impidió descargar la plataforma `espressif32`. Compilar, además, no equivale a funcionar en la placa.
+* **PlatformIO (verificado en integración continua).** El flujo [`.github/workflows/firmware.yml`](../.github/workflows/firmware.yml) comprueba que `config.h` está sincronizado con `robot_params.json` y compila con `pio run -e esp32dev`; la ejecución más reciente (46782611768, 2026-12-02) terminó correctamente. Un intento de compilación local durante la redacción de este documento no pudo completarse porque la red del entorno de trabajo impidió descargar la plataforma `espressif32`. Compilar, además, no equivale a funcionar en la placa.
 * **Arduino IDE (no verificado).** La carpeta tiene la estructura de un *sketch* y el código usa solo la API de Arduino-ESP32, ESP32Servo y LittleFS, pero el procedimiento **no se ha ejecutado** en Arduino IDE. Hasta verificarlo, PlatformIO es el único método comprobado.
 * **Versiones.** `platformio.ini` no fija la versión de la plataforma `espressif32`, y ESP32Servo se declara como `^3.0.0`. Una actualización de la plataforma podría cambiar el resultado de la compilación (Anexo A).
 
@@ -751,7 +751,7 @@ La columna «Estado» indica si la información citada se contrastó directament
 | A6 | No hay validación de parámetros en el arranque (paso 6 de la tabla 12) | Un `config.h` incoherente solo se detecta al ejecutar | Implementar si la propietaria lo aprueba |
 | A7 | El procedimiento de Arduino IDE no está verificado; la guía [`06_firmware/README.md`](../06_firmware/README.md) lo indica así | No poder compilar con la herramienta del enunciado | Verificar en un PC con Arduino IDE |
 | A8 | La versión de la plataforma `espressif32` no está fijada y ESP32Servo se declara como `^3.0.0` | Compilaciones no reproducibles | Fijar versiones tras una compilación de referencia |
-| A9 | No se ha registrado el uso de RAM y de flash del binario | Desconocer el margen de memoria | Leer el resumen de `pio run` y medir con `estado` (P-7) |
+| A9 | El uso de memoria conocido es solo el estático del compilador (RAM 29,7 %, flash 28,0 %); el montón en ejecución no se ha medido | Desconocer el margen real de memoria | Medir con `estado` en la placa (P-7) |
 | A10 | El cuaderno de Colab incluye una copia de `robot_params` sin la sección `hardware` | Divergencia de parámetros | Regenerar el cuaderno desde la fuente única |
 
 ---
