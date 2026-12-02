@@ -3,7 +3,7 @@
 // Brazo planar 2GDL (2 x SG90), LDR en la punta del eslabón 2, LED en el botón objetivo.
 // Diseño de Agentes Inteligentes 2026-2 · Universidad del Cauca
 //
-// Compila igual en Arduino IDE (abrir esta carpeta) y en PlatformIO (06_firmware/platformio.ini).
+// Carpeta compatible con Arduino IDE (sin verificar) y con PlatformIO (06_firmware/platformio.ini, verificado en CI).
 // Guía explicada: 06_firmware/README.md · Conexiones: 03_electronica/README.md
 // =====================================================================
 #include <Arduino.h>

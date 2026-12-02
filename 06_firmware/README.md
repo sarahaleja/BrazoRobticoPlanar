@@ -20,7 +20,7 @@ El firmware convierte al ESP32 en el agente. En cada movimiento elige una acció
 
 # 1. ARQUITECTURA
 
-La carpeta `BrazoQLearning/` es a la vez el *sketch* de Arduino IDE y el código fuente de PlatformIO.
+La carpeta `BrazoQLearning/` es a la vez el *sketch* de Arduino IDE y el código fuente de PlatformIO (compilación verificada solo con PlatformIO).
 
 | Archivo | Responsabilidad | ¿Depende de Arduino? |
 | :--- | :--- | :---: |
@@ -534,20 +534,22 @@ static void ejecutar(String linea) {
 
 # 8. COMPILAR Y CARGAR
 
-**Opción A: Arduino IDE** (la que pide el enunciado)
-1. Instalar el soporte para ESP32: *Archivo → Preferencias → URLs adicionales*: `https://espressif.github.io/arduino-esp32/package_esp32_index.json`, y luego *Herramientas → Placa → Gestor de tarjetas → esp32*.
-2. Instalar la librería **ESP32Servo** (*Programa → Incluir librería → Gestionar bibliotecas*).
-3. Abrir `06_firmware/BrazoQLearning/BrazoQLearning.ino`. Arduino IDE abre todos los archivos de la carpeta.
-4. Placa: **ESP32 Dev Module** (u otra según tu placa). Elegir el puerto y pulsar **Subir**.
-5. Abrir el monitor serial a **115200** baudios, con fin de línea «Nueva línea».
-
-**Opción B: PlatformIO**
+**Opción A: PlatformIO** (compilación verificada en integración continua, `.github/workflows/firmware.yml`)
 ```bash
 cd 06_firmware
 ```
 ```bash
-pio run -t upload && pio device monitor
+pio run -e esp32dev -t upload && pio device monitor
 ```
+
+**Opción B: Arduino IDE** (la que pide el enunciado). **Procedimiento no verificado todavía**: la carpeta tiene la estructura de un *sketch*, pero nadie lo ha compilado aún en Arduino IDE. Pasos previstos:
+1. Instalar el soporte para ESP32: *Archivo → Preferencias → URLs adicionales*: `https://espressif.github.io/arduino-esp32/package_esp32_index.json`, y luego *Herramientas → Placa → Gestor de tarjetas → esp32*.
+2. Instalar la librería **ESP32Servo** (*Programa → Incluir librería → Gestionar bibliotecas*).
+3. Abrir `06_firmware/BrazoQLearning/BrazoQLearning.ino`. Arduino IDE abre todos los archivos de la carpeta.
+4. Placa: **ESP32 Dev Module**. Elegir el puerto y pulsar **Subir**.
+5. Abrir el monitor serie a **115200** baudios, con fin de línea «Nueva línea».
+
+Cuando se verifique, registrar la versión del IDE, del paquete esp32 y de ESP32Servo en `03_electronica/README.md` (Anexo A, A7).
 
 ---
 

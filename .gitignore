@@ -27,3 +27,6 @@ __pycache__/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Vistas previas de las figuras (solo se versionan los SVG)
+03_electronica/figuras/*.png

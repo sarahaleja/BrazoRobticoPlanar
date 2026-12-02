@@ -13,6 +13,7 @@
 - 2026-12-01: simulación Q-Learning (`07_validacion/resultados/resumen_simulacion.md`): llega a los 4 objetivos en 20–40 episodios; P2/P3 quedan 3–4 movimientos sobre el óptimo (compromiso velocidad–optimalidad documentado); 100 episodios/objetivo ≈ 2 h de robot a 0,3 s/mov.
 - 2026-12-01: animaciones del aprendizaje (`07_validacion/graficas/animacion_P*.mp4/.gif`) y cuaderno de Colab con todo el proceso (`05_simulacion/Robot2GDL_QLearning_Proceso.ipynb`, generado por `construir_cuaderno.py`; copia en Drive › Agentes Inteligentes, que no se sincroniza sola).
 - 2026-12-01: firmware ESP32 (`06_firmware/BrazoQLearning/`, Arduino IDE + PlatformIO) con guía explicada (`06_firmware/README.md`), electrónica (`03_electronica/README.md`), `config.h` generado de `robot_params.json`, registrador serial. Paridad C++↔Python verificada (26 pruebas). **Compila para ESP32** en GitHub Actions (PlatformIO); **no probado en la placa**. Corregido `firmware.yml`, que era inválido desde G0 y nunca había corrido.
+- 2026-12-02: `03_electronica/README.md` reescrito como memoria técnica (11 secciones, 18 ecuaciones, 14 tablas, 7 figuras SVG generadas por `generar_figuras.py` con verificación de netlist y geometría). `calculos_electronica.py` ampliado (R* = √(R_on·R_off), ADC, LED, desacoplo, FP/FN), todo **teórico**. Arduino IDE marcado como **no verificado** en la guía del firmware. Inconsistencias abiertas: Anexo A del README (A1–A10).
 
 ## Bloqueos (requieren a la propietaria)
 - ~~B-01~~ **Resuelto 2026-12-01:** identidad local `Sarah Alejandra Cabeza Longo <scabeza@unicauca.edu.co>` (solo en este repo).
@@ -28,4 +29,4 @@ D-02 (tolerancia definitiva, tras PROT-03), D-05 (convención de q2: medir).
 ## Siguiente
 1. Resolver B-03 (archivos de diseño) y B-04/B-05.
 2. Auditar los archivos de diseño y cerrar G0.
-3. G1 ∥ G2: ejecutar PROT-01..03 (servos, LDR) y decidir D-01..D-05.
+3. G1 ∥ G2: ejecutar PROT-01..03 (servos, LDR) y decidir D-01..D-05. En electrónica: P-0..P-7 de `03_electronica/README.md` §10 (prioridad: P-3 espera de la LDR, P-4 R_on/R_off, P-5 umbral).
