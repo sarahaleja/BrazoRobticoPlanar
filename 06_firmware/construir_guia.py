@@ -211,20 +211,25 @@ Es el mismo bucle de la simulación: elegir acción → mover → medir → reco
 
 # 8. COMPILAR Y CARGAR
 
-**Opción A: PlatformIO** (compilación verificada en integración continua, `.github/workflows/firmware.yml`)
+El enunciado exige código C/C++ para **Arduino IDE o ESP-IDF** (rúbrica, criterio 3). El firmware usa el *framework* Arduino, así que la herramienta para la entrega y la sustentación es **Arduino IDE**. PlatformIO compila exactamente el mismo código y se usa solo para verificarlo automáticamente.
+
+**Opción A: Arduino IDE** (la que pide el enunciado; **procedimiento aún no ejecutado en un PC**)
+1. Instalar el controlador USB de la placa (CP210x o CH340, según el chip junto al conector).
+2. Instalar Arduino IDE 2 y, en *Archivo → Preferencias → URLs adicionales*, agregar `https://espressif.github.io/arduino-esp32/package_esp32_index.json`.
+3. *Herramientas → Placa → Gestor de tarjetas*: instalar **esp32 de Espressif Systems, versión 4.0.0** (la misma con que compila la integración continua).
+4. *Programa → Incluir librería → Gestionar bibliotecas*: instalar **ESP32Servo, versión 3.2.1**. LittleFS viene incluido en el paquete esp32.
+5. Abrir `06_firmware/BrazoQLearning/BrazoQLearning.ino`; se abren todas las pestañas del proyecto.
+6. *Herramientas*: placa **ESP32 Dev Module**, el puerto COM de la placa y el esquema de particiones por defecto (con partición de datos, necesaria para LittleFS).
+7. **Verificar** y después **Subir**. Si se queda en «Connecting…», mantener presionado el botón BOOT.
+8. Monitor serie a **115200** baudios con fin de línea «Nueva línea».
+
+**Opción B: PlatformIO** (verificada en `.github/workflows/firmware.yml`: arduino-esp32 4.0.0, ESP32Servo 3.2.1)
 ```bash
 cd 06_firmware
 ```
 ```bash
 pio run -e esp32dev -t upload && pio device monitor
 ```
-
-**Opción B: Arduino IDE** (la que pide el enunciado). **Procedimiento no verificado todavía**: la carpeta tiene la estructura de un *sketch*, pero nadie lo ha compilado aún en Arduino IDE. Pasos previstos:
-1. Instalar el soporte para ESP32: *Archivo → Preferencias → URLs adicionales*: `https://espressif.github.io/arduino-esp32/package_esp32_index.json`, y luego *Herramientas → Placa → Gestor de tarjetas → esp32*.
-2. Instalar la librería **ESP32Servo** (*Programa → Incluir librería → Gestionar bibliotecas*).
-3. Abrir `06_firmware/BrazoQLearning/BrazoQLearning.ino`. Arduino IDE abre todos los archivos de la carpeta.
-4. Placa: **ESP32 Dev Module**. Elegir el puerto y pulsar **Subir**.
-5. Abrir el monitor serie a **115200** baudios, con fin de línea «Nueva línea».
 
 Cuando se verifique, registrar la versión del IDE, del paquete esp32 y de ESP32Servo en `03_electronica/README.md` (Anexo A, A7).
 
