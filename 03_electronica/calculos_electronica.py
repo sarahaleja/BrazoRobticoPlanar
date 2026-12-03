@@ -34,7 +34,7 @@ ADC_MAX = 4095                              # analogReadResolution(12) en robot.
 R1 = v("r_divisor_ohm")                     # resistencia fija del divisor [Ω] (provisional)
 R2 = v("r_led_ohm")                         # resistencia del LED [Ω]
 C1 = v("c_desacoplo_uF") * 1e-6             # electrolítico [F] (provisional)
-PMIN, PMAX = v("servo_pulso_min_us"), v("servo_pulso_max_us")
+PULSOS = {"hombro": v("servo_hombro_pulsos_us"), "codo": v("servo_codo_pulsos_us")}  # [0°, 90°, 180°] (D-14)
 T_ASENT = v("tiempo_asentamiento_ms")
 N_MUESTRAS = v("ldr_muestras")
 T_LED = v("ldr_espera_led_ms")
@@ -98,12 +98,16 @@ def main():
     # C2 ----------------------------------------------------------------------------------
     print("\nC2) PWM de los servos (setPeriodHertz(50) en robot.cpp)")
     T = 20_000
-    print(f"  Periodo T = {T} µs; pulso {PMIN}–{PMAX} µs -> ciclo útil {PMIN / T * 100:.1f} %–{PMAX / T * 100:.1f} %")
-    k = (PMAX - PMIN) / 180
-    print(f"  Pendiente nominal k = (PMAX − PMIN)/180 = {k:.3f} µs/°;  un paso de {DQ}° = {k * DQ:.1f} µs")
-    errs = [PMIN + a * k - (PMIN + (a * (PMAX - PMIN)) // 180) for a in range(181)]
-    print(f"  map() entero de Arduino trunca: error máximo {max(errs):.2f} µs = {max(errs) / k:.3f}° (despreciable frente a 5°)")
-    print(f"  Temporizador LEDC de 16 bits (README de ESP32Servo): 1 cuenta = {T / 2 ** 16:.3f} µs = {T / 2 ** 16 / k:.3f}°")
+    pmin = min(min(pp) for pp in PULSOS.values()); pmax = max(max(pp) for pp in PULSOS.values())
+    print(f"  Periodo T = {T} µs; pulsos calibrados {pmin}–{pmax} µs -> ciclo útil {pmin / T * 100:.2f} %–{pmax / T * 100:.2f} %")
+    kmin = float("inf")
+    for nom, (p0, p90, p180) in PULSOS.items():
+        k1, k2 = (p90 - p0) / 90, (p180 - p90) / 90
+        kmin = min(kmin, abs(k1), abs(k2))
+        print(f"  {nom:6s}: tramo 0–90° k = {k1:.3f} µs/°, tramo 90–180° k = {k2:.3f} µs/° "
+              f"(signo negativo: servo invertido); un paso de {DQ}° = {abs(k1) * DQ:.1f} / {abs(k2) * DQ:.1f} µs")
+    print(f"  Redondeo al µs entero (lroundf): error máximo 0,5 µs = {0.5 / kmin:.3f}° (despreciable frente a {DQ}°)")
+    print(f"  Temporizador LEDC de 16 bits (README de ESP32Servo): 1 cuenta = {T / 2 ** 16:.3f} µs = {T / 2 ** 16 / kmin:.3f}° (peor tramo)")
 
     # C3 ----------------------------------------------------------------------------------
     print("\nC3) Resistencia fija óptima del divisor: R* = sqrt(R_on · R_off)  (escenarios hipotéticos)")

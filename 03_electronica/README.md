@@ -145,27 +145,32 @@ D = \frac{t_p}{T}, \qquad T = 20\,000\ \mu\mathrm{s}
 \tag{3}
 ```
 
-Con los pulsos provisionales de 500 µs a 2400 µs, D varía entre 2,5 % y 12,0 % (calculado).
+Con los pulsos calibrados por la propietaria (570 µs a 2500 µs, D-14), D varía entre 2,85 % y 12,50 % (calculado).
 
 ### 4.2 Del ángulo del modelo al ancho de pulso
 
-El firmware convierte el ángulo articular del modelo en ángulo de servo, aplicando un offset y, en el codo, una posible inversión del sentido de giro. Después lo convierte en microsegundos con la función entera `map` de Arduino:
+El firmware convierte el ángulo articular del modelo en ángulo de servo θ, aplicando un offset y, en el codo, una posible inversión del sentido de giro. Después lo convierte en microsegundos por **interpolación lineal por tramos** entre los tres pulsos medidos por la propietaria para 0°, 90° y 180° de cada servo ($P_0$, $P_{90}$, $P_{180}$; sketch de calibración [`SERVOS1Y2JUNTAS.ino`](../07_validacion/datos_crudos/calibracion_servos/SERVOS1Y2JUNTAS.ino), D-14):
 
 ```math
-t_p(\theta) = P_{\min} + \left\lfloor \frac{\theta\,(P_{\max}-P_{\min})}{180} \right\rfloor, \qquad \theta \in [0^\circ, 180^\circ]
+t_p(\theta) =
+\begin{cases}
+P_0 + (P_{90}-P_0)\,\dfrac{\theta}{90^\circ}, & 0^\circ \le \theta \le 90^\circ \\[2mm]
+P_{90} + (P_{180}-P_{90})\,\dfrac{\theta-90^\circ}{90^\circ}, & 90^\circ < \theta \le 180^\circ
+\end{cases}
 \tag{4}
 ```
 
-La pendiente nominal es:
+El resultado se redondea al microsegundo entero (`lroundf`), igual que en el sketch de calibración. La pendiente de cada tramo es:
 
 ```math
-k = \frac{P_{\max}-P_{\min}}{180^\circ} = \frac{2400-500}{180} \approx 10{,}56\ \mu\mathrm{s}/^\circ
+k_1 = \frac{P_{90}-P_0}{90^\circ}, \qquad k_2 = \frac{P_{180}-P_{90}}{90^\circ}
 \tag{5}
 ```
 
-* Un paso de acción del MDP (5°) equivale a 52,8 µs de pulso (calculado).
-* El truncamiento de `map` produce un error máximo de 0,89 µs, equivalente a 0,084° (calculado), despreciable frente al paso de 5°.
-* El temporizador de 16 bits del LEDC tiene una resolución de 20 ms/2¹⁶ ≈ 0,305 µs ≈ 0,029° (calculado a partir del README de ESP32Servo).
+* Hombro: $k_1 = -9{,}89$ µs/° y $k_2 = -11{,}44$ µs/°; codo: $k_1 = -10{,}22$ µs/° y $k_2 = -11{,}22$ µs/° (calculado). El signo negativo indica que **ambos servos están invertidos** (0° → 2500 µs) y la diferencia entre tramos, que los 90° no caen en el punto medio del recorrido; por eso no sirve un `map` lineal de dos puntos.
+* Un paso de acción del MDP (5°) equivale a entre 49,4 µs y 57,2 µs de pulso, según el servo y el tramo (calculado).
+* El redondeo al microsegundo produce un error máximo de 0,5 µs, equivalente a 0,051° en el tramo menos pendiente (calculado), despreciable frente al paso de 5°.
+* El temporizador de 16 bits del LEDC tiene una resolución de 20 ms/2¹⁶ ≈ 0,305 µs ≈ 0,031° en el tramo menos pendiente (calculado a partir del README de ESP32Servo).
 
 La resolución electrónica es, por tanto, mucho más fina que la del MDP. La precisión real del brazo está limitada por la zona muerta y la holgura de los engranajes del SG90, que solo pueden caracterizarse experimentalmente (P-1).
 
@@ -174,8 +179,8 @@ La resolución electrónica es, por tanto, mucho más fina que la del MDP. La pr
 | Parámetro | Valor | Tipo de valor | Estado |
 | :--- | :--- | :--- | :--- |
 | Frecuencia PWM | 50 Hz | Nominal (`setPeriodHertz(50)`) | implementado |
-| Pulso a 0° (`servo_pulso_min_us`) | 500 µs | Nominal | provisional |
-| Pulso a 180° (`servo_pulso_max_us`) | 2400 µs | Nominal | provisional |
+| Pulsos del hombro a 0°/90°/180° (`servo_hombro_pulsos_us`) | 2500 / 1610 / 580 µs | Medido por la propietaria (D-14), sin incertidumbre registrada | aprobado |
+| Pulsos del codo a 0°/90°/180° (`servo_codo_pulsos_us`) | 2500 / 1580 / 570 µs | Medido por la propietaria (D-14), sin incertidumbre registrada | aprobado |
 | Offsets del hombro y del codo | 0° / 0° | Nominal | provisional |
 | Inversión del codo | no | Nominal | provisional |
 | Rango articular q1 / q2 | 0–180° / 0–150° | Nominal (`articulaciones` en `robot_params.json`) | provisional |
@@ -437,28 +442,33 @@ La tabla Q ocupa $4 \times 1147 \times 4 \times 4\ \mathrm{B} = 73\,408$ B (71,7
 ### 7.3 Fragmentos del código
 
 <details>
-<summary>Conversión de ángulo a pulso y saturación (<code>robot.cpp</code>, líneas 28–37)</summary>
+<summary>Conversión de ángulo a pulso y saturación (<code>robot.cpp</code>, líneas 28–41)</summary>
 
-Fuente: [`robot.cpp#L28-L37`](../06_firmware/BrazoQLearning/robot.cpp#L28-L37)
+Fuente: [`robot.cpp#L28-L41`](../06_firmware/BrazoQLearning/robot.cpp#L28-L41)
 
 ```cpp
-int Robot::pulsoUs(int angulo_servo) const {
-  return map(angulo_servo, 0, 180, SERVO_PULSO_MIN_US, SERVO_PULSO_MAX_US);
+// Ángulo del servo (0–180°) -> ancho de pulso [us], lineal por tramos entre los pulsos calibrados
+// para 0°, 90° y 180° (p[0], p[1], p[2]); D-14, calibración de la propietaria.
+int Robot::pulsoUs(const int p[3], int angulo_servo) const {
+  float a = constrain(angulo_servo, 0, 180);
+  float pulso = (a <= 90.0f) ? p[0] + (p[1] - p[0]) * a / 90.0f
+                             : p[1] + (p[2] - p[1]) * (a - 90.0f) / 90.0f;
+  return static_cast<int>(lroundf(pulso));       // misma fórmula que SERVOS1Y2JUNTAS.ino
 }
 void Robot::escribir(int q1, int q2) {
   // Saturación por software: nunca se ordena un ángulo fuera del rango articular
   q1_ = constrain(q1, Q1_MIN, Q1_MAX);
   q2_ = constrain(q2, Q2_MIN, Q2_MAX);
-  hombro_.writeMicroseconds(pulsoUs(anguloServoHombro(q1_)));
-  codo_.writeMicroseconds(pulsoUs(anguloServoCodo(q2_)));
+  hombro_.writeMicroseconds(pulsoUs(PULSOS_HOMBRO_US, anguloServoHombro(q1_)));
+  codo_.writeMicroseconds(pulsoUs(PULSOS_CODO_US, anguloServoCodo(q2_)));
 }
 ```
 </details>
 
 <details>
-<summary>Medición diferencial de la LDR (<code>robot.cpp</code>, líneas 67–86)</summary>
+<summary>Medición diferencial de la LDR (<code>robot.cpp</code>, líneas 72–90)</summary>
 
-Fuente: [`robot.cpp#L67-L86`](../06_firmware/BrazoQLearning/robot.cpp#L67-L86)
+Fuente: [`robot.cpp#L72-L90`](../06_firmware/BrazoQLearning/robot.cpp#L72-L90)
 
 ```cpp
 LecturaLDR Robot::medirDiferencial() {
@@ -543,8 +553,8 @@ La explicación detallada de todo el código está en la guía [`06_firmware/REA
 
 | Componente | GPIO | Señal | Archivo de implementación | Función | Configuración | Prueba asociada |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| Servo del hombro J1 | 18 | PWM 50 Hz | [`robot.cpp`](../06_firmware/BrazoQLearning/robot.cpp) | `Robot::iniciar`, `escribir`, `pulsoUs`, `anguloServoHombro` | `PIN_SERVO_HOMBRO`, `SERVO_PULSO_MIN_US`, `SERVO_PULSO_MAX_US`, `OFFSET_HOMBRO_DEG` | P-1, comando `ir` |
-| Servo del codo J2 | 19 | PWM 50 Hz | [`robot.cpp`](../06_firmware/BrazoQLearning/robot.cpp) | `Robot::iniciar`, `escribir`, `pulsoUs`, `anguloServoCodo` | `PIN_SERVO_CODO`, `OFFSET_CODO_DEG`, `INVERTIR_CODO` | P-1, comando `ir` |
+| Servo del hombro J1 | 18 | PWM 50 Hz | [`robot.cpp`](../06_firmware/BrazoQLearning/robot.cpp) | `Robot::iniciar`, `escribir`, `pulsoUs`, `anguloServoHombro` | `PIN_SERVO_HOMBRO`, `PULSOS_HOMBRO_US`, `OFFSET_HOMBRO_DEG` | P-1, comando `ir` |
+| Servo del codo J2 | 19 | PWM 50 Hz | [`robot.cpp`](../06_firmware/BrazoQLearning/robot.cpp) | `Robot::iniciar`, `escribir`, `pulsoUs`, `anguloServoCodo` | `PIN_SERVO_CODO`, `PULSOS_CODO_US`, `OFFSET_CODO_DEG`, `INVERTIR_CODO` | P-1, comando `ir` |
 | LDR1 + R1 | 34 | Analógica (ADC1) | [`robot.cpp`](../06_firmware/BrazoQLearning/robot.cpp) | `Robot::leerLDR`, `medirDiferencial`, `detectaObjetivo` | `PIN_LDR`, `LDR_MUESTRAS`, `LDR_ESPERA_LED_MS`, `LDR_UMBRAL_DELTA` | P-3, P-4, P-5, comando `ldr` |
 | LED D1 + R2 | 25 | Digital | [`robot.h`](../06_firmware/BrazoQLearning/robot.h) | `Robot::led` | `PIN_LED_BOTON` | P-5, comando `ldr` |
 | Puerto USB | UART0 | Serie, 115 200 baudios | [`BrazoQLearning.ino`](../06_firmware/BrazoQLearning/BrazoQLearning.ino) | `setup`, `loop`, `ejecutar` | `monitor_speed` en `platformio.ini` | [`registrar_serial.py`](../07_validacion/registrar_serial.py) |
@@ -559,8 +569,8 @@ La explicación detallada de todo el código está en la guía [`06_firmware/REA
 | Pin del servo del codo | `PIN_SERVO_CODO` | 19 | — | `hardware.pin_servo_codo` | provisional |
 | Pin de la LDR | `PIN_LDR` | 34 | — | `hardware.pin_ldr` | provisional |
 | Pin del LED | `PIN_LED_BOTON` | 25 | — | `hardware.pin_led_boton` | provisional |
-| Pulso a 0° | `SERVO_PULSO_MIN_US` | 500 | µs | `hardware.servo_pulso_min_us` | provisional |
-| Pulso a 180° | `SERVO_PULSO_MAX_US` | 2400 | µs | `hardware.servo_pulso_max_us` | provisional |
+| Pulsos del hombro (0°/90°/180°) | `PULSOS_HOMBRO_US` | 2500 / 1610 / 580 | µs | `hardware.servo_hombro_pulsos_us` | aprobado (D-14) |
+| Pulsos del codo (0°/90°/180°) | `PULSOS_CODO_US` | 2500 / 1580 / 570 | µs | `hardware.servo_codo_pulsos_us` | aprobado (D-14) |
 | Offset del hombro | `OFFSET_HOMBRO_DEG` | 0 | ° | `hardware.offset_hombro_deg` | provisional |
 | Offset del codo | `OFFSET_CODO_DEG` | 0 | ° | `hardware.offset_codo_deg` | provisional |
 | Inversión del codo | `INVERTIR_CODO` | false | — | `hardware.invertir_codo` | provisional |
@@ -703,7 +713,7 @@ Formato de la línea de episodio: `EP,obj,episodio,pasos,G,exito,eps,dist_fk_mm,
 | Id | Objetivo | Procedimiento | Criterio de aceptación | Registro |
 | :--- | :--- | :--- | :--- | :--- |
 | P-0 | Verificación eléctrica | Lista de §6.2; continuidad de las tierras; tensión del riel en reposo y con ambos servos en movimiento | 5 V ± 5 % en reposo; sin reinicios del ESP32 al mover los servos | Este documento |
-| P-1 | Pulsos y offsets de los servos | `ir 90 90`, `ir 0 0`, `ir 180 0`, `ir 90 150`; medir el ángulo con transportador o con una foto con escala, al menos 3 repeticiones | Error ≤ 2,5° (medio paso de acción) en todo el rango | `servo_pulso_*`, `offset_*`, `invertir_codo` |
+| P-1 | Pulsos (**hecho por la propietaria**, D-14) y offsets de los servos (pendiente) | `ir 90 90`, `ir 0 0`, `ir 180 0`, `ir 90 150`; medir el ángulo con transportador o con una foto con escala, al menos 3 repeticiones | Error ≤ 2,5° (medio paso de acción) en todo el rango | `offset_*`, `invertir_codo` (los pulsos ya están en `servo_*_pulsos_us`) |
 | P-2 | Tiempo de asentamiento | Video a cámara lenta de pasos de 5° en ambas articulaciones | `TIEMPO_ASENTAMIENTO_MS` mayor que el tiempo medido, con margen | `tiempo_asentamiento_ms` |
 | P-3 | Respuesta temporal de la LDR | Con la punta sobre el botón, repetir `ldr 20` con distintos valores de `ldr_espera_led_ms` (por ejemplo, 15, 30, 60 y 100 ms) | Elegir la espera a partir de la cual Δ deja de aumentar (meseta) | `ldr_espera_led_ms` |
 | P-4 | R_on y R_off | Multímetro sobre la LDR desconectada, sobre el botón, con el LED encendido y apagado y con la luz habitual del laboratorio | Aplicar la ec. (9) y elegir el valor E12 más cercano | `r_divisor_ohm` (decisión de la propietaria) |

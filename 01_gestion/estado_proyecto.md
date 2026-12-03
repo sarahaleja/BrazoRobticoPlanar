@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Última actualización:** 2026-12-01 · **Etapa:** G4 (firmware) escrito y verificado en lógica; siguiente: compilar en la placa, calibrar (G1) y entrenar (G5) · **Días restantes:** 8 (sustentación el 2026-12-09)
+**Última actualización:** 2026-12-03 · **Etapa:** G4 (firmware) escrito y verificado en lógica; siguiente: compilar en la placa, calibrar (G1) y entrenar (G5) · **Días restantes:** 6 (sustentación el 2026-12-09)
 
 ## Hecho
 - Enunciado oficial leído; requisitos consolidados (`requerimientos.md`) con 5 discrepancias registradas.
@@ -14,6 +14,7 @@
 - 2026-12-01: animaciones del aprendizaje (`07_validacion/graficas/animacion_P*.mp4/.gif`) y cuaderno de Colab con todo el proceso (`05_simulacion/Robot2GDL_QLearning_Proceso.ipynb`, generado por `construir_cuaderno.py`; copia en Drive › Agentes Inteligentes, que no se sincroniza sola).
 - 2026-12-01: firmware ESP32 (`06_firmware/BrazoQLearning/`, Arduino IDE + PlatformIO) con guía explicada (`06_firmware/README.md`), electrónica (`03_electronica/README.md`), `config.h` generado de `robot_params.json`, registrador serial. Paridad C++↔Python verificada (26 pruebas). **Compila para ESP32** en GitHub Actions (PlatformIO); **no probado en la placa**. Corregido `firmware.yml`, que era inválido desde G0 y nunca había corrido.
 - 2026-12-02: `03_electronica/README.md` reescrito como memoria técnica (11 secciones, 18 ecuaciones, 14 tablas, 7 figuras SVG generadas por `generar_figuras.py` con verificación de netlist y geometría). `calculos_electronica.py` ampliado (R* = √(R_on·R_off), ADC, LED, desacoplo, FP/FN), todo **teórico**. Arduino IDE marcado como **no verificado** en la guía del firmware. Inconsistencias abiertas: Anexo A del README (A1–A10).
+- 2026-12-03: calibración de pulsos de los servos de la propietaria integrada (D-14): `robot_params.json`, `config.h`, `Robot::pulsoUs` lineal por tramos, memoria de electrónica (§4.2, Tablas 4 y 11, P-1) y `calculos_electronica.py` (C2). Pendiente: offsets/sentido (D-05) y compilar en la placa.
 
 ## Bloqueos (requieren a la propietaria)
 - ~~B-01~~ **Resuelto 2026-12-01:** identidad local `Sarah Alejandra Cabeza Longo <scabeza@unicauca.edu.co>` (solo en este repo).

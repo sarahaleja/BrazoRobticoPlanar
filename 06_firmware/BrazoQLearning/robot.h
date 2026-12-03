@@ -25,7 +25,7 @@ class Robot {
   void soltar();                         // deja de enviar pulsos (servos sin fuerza)
 
  private:
-  int pulsoUs(int angulo_servo) const;
+  int pulsoUs(const int p[3], int angulo_servo) const;
   int anguloServoHombro(int q1) const;
   int anguloServoCodo(int q2) const;
   void escribir(int q1, int q2);

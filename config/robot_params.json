@@ -202,15 +202,17 @@
       "estado": "aprobado",
       "fuente": "Fuente externa exclusiva de los servos (decisión de la propietaria)."
     },
-    "servo_pulso_min_us": {
-      "valor": 500,
-      "estado": "provisional",
-      "fuente": "Pulso para 0° (típico SG90 500–600 µs). Se mide en PROT-01."
+    "servo_hombro_pulsos_us": {
+      "valor": [2500, 1610, 580],
+      "unidad": "us",
+      "estado": "aprobado",
+      "fuente": "Pulsos para 0°, 90° y 180° del servo del hombro (GPIO18), medidos por la propietaria (07_validacion/datos_crudos/calibracion_servos/SERVOS1Y2JUNTAS.ino, 2026-12-03). Interpolación lineal por tramos. Sin incertidumbre registrada (D-14)."
     },
-    "servo_pulso_max_us": {
-      "valor": 2400,
-      "estado": "provisional",
-      "fuente": "Pulso para 180° (típico SG90 2300–2500 µs). Se mide en PROT-01."
+    "servo_codo_pulsos_us": {
+      "valor": [2500, 1580, 570],
+      "unidad": "us",
+      "estado": "aprobado",
+      "fuente": "Pulsos para 0°, 90° y 180° del servo del codo (GPIO19), medidos por la propietaria (07_validacion/datos_crudos/calibracion_servos/SERVOS1Y2JUNTAS.ino, 2026-12-03). Interpolación lineal por tramos. Sin incertidumbre registrada (D-14)."
     },
     "offset_hombro_deg": {
       "valor": 0,

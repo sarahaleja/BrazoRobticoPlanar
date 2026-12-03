@@ -108,3 +108,9 @@ La propietaria aprobó la propuesta: tabla Q por objetivo, 4 acciones, recompens
 - **Medición diferencial de la LDR** (LED apagado/encendido) porque la LDR se mueve con el brazo (D-12).
 - **Lógica en C++ puro** (`entorno`, `agente`) para verificar la paridad con Python en el PC.
 - Hardware confirmado por la propietaria (2026-12-01): **ESP32 DevKit V1** y **LED rojo** (150 Ω). Pines 18/19 (servos), 34 (LDR) y 25 (LED), aún por verificar en el montaje.
+
+### D-14 Calibración de los servos (aprobada por la propietaria, 2026-12-03)
+- **Evidencia:** sketch de la propietaria `07_validacion/datos_crudos/calibracion_servos/SERVOS1Y2JUNTAS.ino` (EXPERIMENTAL, sin incertidumbre ni repeticiones registradas).
+- **Datos:** pulso para 0°/90°/180° del servo: hombro (GPIO18) 2500/1610/580 µs; codo (GPIO19) 2500/1580/570 µs. Ambos servos invertidos (0° → pulso mayor) y con el punto de 90° fuera del centro del recorrido.
+- **Cambio:** `servo_pulso_min_us`/`servo_pulso_max_us` (500/2400 µs, nominales) se sustituyen por `servo_hombro_pulsos_us` y `servo_codo_pulsos_us`. El firmware pasa de `map` lineal de dos puntos a interpolación lineal por tramos de tres puntos con redondeo (`Robot::pulsoUs`), la misma fórmula del sketch; `attach` usa los extremos calibrados.
+- **No resuelto por esta calibración (requiere decisión tras medir):** la relación entre el ángulo del servo y q1/q2 del modelo (`offset_hombro_deg`, `offset_codo_deg`, `invertir_codo`; D-05). El firmware no tiene inversión para el hombro: si con el servo en 0–180° el eslabón 1 gira en sentido horario, hay que decidir cómo corregirlo.

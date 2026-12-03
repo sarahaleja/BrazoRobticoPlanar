@@ -255,16 +255,20 @@ int Robot::anguloServoCodo(int q2) const {
   if (INVERTIR_CODO) a = 180 - a;
   return constrain(a, 0, 180);
 }
-// Ángulo del servo (0–180°) -> ancho de pulso en microsegundos (lineal entre los pulsos calibrados)
-int Robot::pulsoUs(int angulo_servo) const {
-  return map(angulo_servo, 0, 180, SERVO_PULSO_MIN_US, SERVO_PULSO_MAX_US);
+// Ángulo del servo (0–180°) -> ancho de pulso [us], lineal por tramos entre los pulsos calibrados
+// para 0°, 90° y 180° (p[0], p[1], p[2]); D-14, calibración de la propietaria.
+int Robot::pulsoUs(const int p[3], int angulo_servo) const {
+  float a = constrain(angulo_servo, 0, 180);
+  float pulso = (a <= 90.0f) ? p[0] + (p[1] - p[0]) * a / 90.0f
+                             : p[1] + (p[2] - p[1]) * (a - 90.0f) / 90.0f;
+  return static_cast<int>(lroundf(pulso));       // misma fórmula que SERVOS1Y2JUNTAS.ino
 }
 void Robot::escribir(int q1, int q2) {
   // Saturación por software: nunca se ordena un ángulo fuera del rango articular
   q1_ = constrain(q1, Q1_MIN, Q1_MAX);
   q2_ = constrain(q2, Q2_MIN, Q2_MAX);
-  hombro_.writeMicroseconds(pulsoUs(anguloServoHombro(q1_)));
-  codo_.writeMicroseconds(pulsoUs(anguloServoCodo(q2_)));
+  hombro_.writeMicroseconds(pulsoUs(PULSOS_HOMBRO_US, anguloServoHombro(q1_)));
+  codo_.writeMicroseconds(pulsoUs(PULSOS_CODO_US, anguloServoCodo(q2_)));
 }
 void Robot::moverA(int q1, int q2) {
   escribir(q1, q2);
@@ -559,7 +563,7 @@ Cuando se verifique, registrar la versión del IDE, del paquete esp32 y de ESP32
 ---
 
 # 9. CALIBRACIÓN PASO A PASO
-1. **Ángulos de los servos:** `ir 90 90`, `ir 0 0`, `ir 180 0`, `ir 90 150`. Medir los ángulos reales con un transportador y ajustar `servo_pulso_min_us`, `servo_pulso_max_us`, `offset_*` e `invertir_codo`.
+1. **Ángulos de los servos:** `ir 90 90`, `ir 0 0`, `ir 180 0`, `ir 90 150`. Medir los ángulos reales con un transportador; los pulsos ya están calibrados (`servo_hombro_pulsos_us`, `servo_codo_pulsos_us`, D-14), así que con esas mediciones solo se ajustan `offset_*` e `invertir_codo`.
 2. **Posición de los objetivos:** llevar el brazo a los estados de llegada calculados en la simulación y comprobar que la punta queda sobre cada botón:
 
 | Objetivo | Comando |

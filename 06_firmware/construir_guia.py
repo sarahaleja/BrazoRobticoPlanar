@@ -236,7 +236,7 @@ Cuando se verifique, registrar la versión del IDE, del paquete esp32 y de ESP32
 ---
 
 # 9. CALIBRACIÓN PASO A PASO
-1. **Ángulos de los servos:** `ir 90 90`, `ir 0 0`, `ir 180 0`, `ir 90 150`. Medir los ángulos reales con un transportador y ajustar `servo_pulso_min_us`, `servo_pulso_max_us`, `offset_*` e `invertir_codo`.
+1. **Ángulos de los servos:** `ir 90 90`, `ir 0 0`, `ir 180 0`, `ir 90 150`. Medir los ángulos reales con un transportador; los pulsos ya están calibrados (`servo_hombro_pulsos_us`, `servo_codo_pulsos_us`, D-14), así que con esas mediciones solo se ajustan `offset_*` e `invertir_codo`.
 2. **Posición de los objetivos:** llevar el brazo a los estados de llegada calculados en la simulación y comprobar que la punta queda sobre cada botón:
 
 | Objetivo | Comando |

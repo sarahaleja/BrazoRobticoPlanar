@@ -1,6 +1,6 @@
 // =====================================================================
 // config.h — GENERADO AUTOMÁTICAMENTE. NO EDITAR A MANO.
-// Fuente: config/robot_params.json  (huella sha256 7b0e49194fe1)
+// Fuente: config/robot_params.json  (huella sha256 6368fc04ff8d)
 // Regenerar: python3 04_modelado/scripts/generar_config_h.py
 // =====================================================================
 #pragma once
@@ -48,13 +48,14 @@ constexpr float EPS0 = 1.0f;
 constexpr float EPS_MIN = 0.05f;
 constexpr float EPS_DECAIMIENTO = 0.98f;
 
-// ---- Hardware (03_electronica/README.md) — provisional hasta calibrar ---
+// ---- Hardware (03_electronica/README.md) ------------------------------
 constexpr int PIN_SERVO_HOMBRO = 18;
 constexpr int PIN_SERVO_CODO = 19;
 constexpr int PIN_LDR = 34;
 constexpr int PIN_LED_BOTON = 25;
-constexpr int SERVO_PULSO_MIN_US = 500;
-constexpr int SERVO_PULSO_MAX_US = 2400;
+// Calibración de los servos (D-14): pulso [us] para 0°, 90° y 180° del servo; lineal por tramos
+constexpr int PULSOS_HOMBRO_US[3] = {2500, 1610, 580};
+constexpr int PULSOS_CODO_US[3] = {2500, 1580, 570};
 constexpr int OFFSET_HOMBRO_DEG = 0;
 constexpr int OFFSET_CODO_DEG = 0;
 constexpr bool INVERTIR_CODO = false;
@@ -66,4 +67,4 @@ constexpr int LDR_UMBRAL_DELTA = 400;
 constexpr int MODO_EXITO = 1;
 constexpr int GUARDAR_CADA_EPISODIOS = 10;
 
-#define CONFIG_HUELLA "7b0e49194fe1"
+#define CONFIG_HUELLA "6368fc04ff8d"
