@@ -1,5 +1,5 @@
 {
-  "_descripcion": "Fuente única de parámetros. Python la lee directamente; el firmware recibe config.h generado por 04_modelado/scripts/generar_config_h.py (pendiente G2). Cada valor declara su estado de verificación.",
+  "_descripcion": "Configuración histórica consumida por simulación y generador existentes. Para el montaje actual consultar montaje_experimental; los consumidores antiguos aún no se han migrado.",
   "_estados_validos": [
     "verificado",
     "verificado_en_diseno",
@@ -9,12 +9,12 @@
   ],
   "geometria": {
     "L1_mm": {
-      "valor": 100.0,
+      "valor": 100,
       "estado": "provisional",
       "fuente": "Configuración de referencia (propietaria). Pendiente: CAD F3D y medición física G1."
     },
     "L2_mm": {
-      "valor": 100.0,
+      "valor": 100,
       "estado": "provisional",
       "fuente": "Idem L1."
     },
@@ -115,27 +115,27 @@
       "fuente": "Propuesta aprobada 2026-12-01 (4 acciones, sin 'permanecer', D-03)."
     },
     "tolerancia_exito_mm": {
-      "valor": 5.0,
+      "valor": 5,
       "estado": "provisional",
       "fuente": "Mínimo admisible 3,5 mm (P1/P3). Con 3,5–5 mm cada objetivo tiene 1 estado meta. Definitiva tras caracterizar la LDR (D-02, PROT-03)."
     },
     "recompensa_paso": {
-      "valor": -1.0,
+      "valor": -1,
       "estado": "provisional",
       "fuente": "Costo por paso: el retorno máximo corresponde al camino más corto."
     },
     "recompensa_meta": {
-      "valor": 100.0,
+      "valor": 100,
       "estado": "provisional",
       "fuente": "Mayor que el costo del camino más largo admisible (150 pasos) para que llegar domine."
     },
     "penalizacion_limite": {
-      "valor": -5.0,
+      "valor": -5,
       "estado": "provisional",
       "fuente": "Acción que saldría del rango articular: el brazo no se mueve y se penaliza además del costo por paso."
     },
     "escala_potencial_mm": {
-      "valor": 10.0,
+      "valor": 10,
       "estado": "provisional",
       "fuente": "Phi(s) = -d(s)/10: un paso típico (4,5–17,4 mm) aporta 0,5–1,7 de acercamiento, del orden del costo por paso."
     },
@@ -203,13 +203,21 @@
       "fuente": "Fuente externa exclusiva de los servos (decisión de la propietaria)."
     },
     "servo_hombro_pulsos_us": {
-      "valor": [2500, 1610, 580],
+      "valor": [
+        2500,
+        1610,
+        580
+      ],
       "unidad": "us",
       "estado": "aprobado",
       "fuente": "Pulsos para 0°, 90° y 180° del servo del hombro (GPIO18), medidos por la propietaria (07_validacion/datos_crudos/calibracion_servos/SERVOS1Y2JUNTAS.ino, 2026-12-03). Interpolación lineal por tramos. Sin incertidumbre registrada (D-14)."
     },
     "servo_codo_pulsos_us": {
-      "valor": [2500, 1580, 570],
+      "valor": [
+        2500,
+        1580,
+        570
+      ],
       "unidad": "us",
       "estado": "aprobado",
       "fuente": "Pulsos para 0°, 90° y 180° del servo del codo (GPIO19), medidos por la propietaria (07_validacion/datos_crudos/calibracion_servos/SERVOS1Y2JUNTAS.ino, 2026-12-03). Interpolación lineal por tramos. Sin incertidumbre registrada (D-14)."
@@ -258,6 +266,132 @@
       "valor": 10,
       "estado": "provisional",
       "fuente": "Frecuencia de guardado de la tabla Q en flash (LittleFS) para no desgastarla."
+    }
+  },
+  "montaje_experimental": {
+    "estado": "verificado_en_diseno",
+    "nota": "Configuración vigente para la fase experimental; signos verificados visualmente, magnitudes nominales. No usar las claves históricas para entrenar el nuevo agente.",
+    "geometria": {
+      "L1_mm": 100,
+      "L2_mm": 100,
+      "tablero_mm": [
+        320,
+        270
+      ],
+      "origen_tablero_mm": [
+        160,
+        50
+      ],
+      "estado": "provisional",
+      "origen": "eje hombro",
+      "ejes": "Y hacia extensión 90 90; X a la derecha mirando desde la base hacia el tablero",
+      "theta1_deg": "180-beta1",
+      "theta2_deg": "90-beta2",
+      "verificacion_signos": "cinco fotografías conservadas externamente por la propietaria"
+    },
+    "consignas_deg": {
+      "inicio": [
+        90,
+        90
+      ],
+      "P1": [
+        76.95,
+        26.1
+      ],
+      "P2": [
+        113,
+        45
+      ],
+      "P3": [
+        108,
+        163
+      ]
+    },
+    "objetivos_nominales_mm": {
+      "P1": [
+        -120,
+        120
+      ],
+      "P2": [
+        0,
+        180
+      ],
+      "P3": [
+        120,
+        120
+      ]
+    },
+    "servos": {
+      "gpio": [
+        18,
+        19
+      ],
+      "frecuencia_hz": 50,
+      "rangos_operativos_deg": [
+        [
+          5,
+          165
+        ],
+        [
+          5,
+          175
+        ]
+      ],
+      "calibracion_pwm": [
+        {
+          "beta_deg": [
+            0,
+            90,
+            171
+          ],
+          "pulso_us": [
+            2420,
+            1420,
+            500
+          ],
+          "nota": "171 aproximado"
+        },
+        {
+          "beta_deg": [
+            0,
+            90,
+            180
+          ],
+          "pulso_us": [
+            2390,
+            1420,
+            570
+          ]
+        }
+      ],
+      "interpolacion": "lineal por tramos"
+    },
+    "ldr": {
+      "gpio": 34,
+      "resistencia_divisor_ohm": 10000,
+      "alimentacion_v": 3.3,
+      "adc_bits": 12,
+      "adc_max": 4095,
+      "atenuacion": "ADC_11db",
+      "muestras": 20,
+      "intervalo_ms": 5,
+      "asentamiento_ms": 1000,
+      "ubicacion": "objetivo",
+      "led": "extremo eslabón 2 según configuración documentada; accionamiento externo, confirmar disposición física antes del MDP",
+      "fondo_medio_adc": {
+        "P1": 1166.75,
+        "P2": 1212.99,
+        "P3": 919.87
+      }
+    },
+    "serial_baud": 115200,
+    "fuente_servos": "5 V externa, tierra común",
+    "caracterizacion": {
+      "paso_matriz_deg": 5,
+      "estados_por_objetivo": 25,
+      "ciclos_repetibilidad": 5,
+      "mediciones_por_condicion": 5,
+      "fuente": "07_validacion/datos_crudos/caracterizacion_ldr"
     }
   }
 }
