@@ -53,4 +53,15 @@
     if (d && d.tagName === 'DETAILS') { d.open = true; llenar(d); setTimeout(() => d.scrollIntoView({ block: 'start' }), 30); }
   };
   window.addEventListener('hashchange', abrirDesdeHash); abrirDesdeHash();
+
+  // Magnitud típica de la recompensa de un paso válido, calculada con los registros del entrenamiento físico
+  const spans = document.querySelectorAll('#teoria [data-rstat]');
+  if (spans.length) leerJSON('data/fisico.json').then(d => {
+    const r = [];
+    Object.values(d).forEach(o => (o && o.episodios || []).forEach(e => (e.trayectoria || []).forEach(p => { if (!p.invalida && !p.terminal) r.push(Math.abs(p.r)); })));
+    if (!r.length) return;
+    r.sort((a, b) => a - b); const q = (f) => r[Math.floor(f * (r.length - 1))];
+    const v = { n: fmt(r.length, 0), mediana: fmt(q(0.5), 3), p90: fmt(q(0.9), 2) };
+    spans.forEach(s => { s.textContent = v[s.dataset.rstat]; });
+  }).catch(() => {});
 })();
