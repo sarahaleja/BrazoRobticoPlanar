@@ -1,0 +1,133 @@
+{
+    "experimento": "20261208_190253_985632",
+    "fecha": "2026-12-08T19:02:53.985632",
+    "metodo": "OFAT",
+    "algoritmo": "Q-Learning tabular",
+    "objetivos": [
+        "P1",
+        "P2",
+        "P3"
+    ],
+    "semillas": [
+        42,
+        123,
+        456,
+        789,
+        2026
+    ],
+    "configuracion_base": {
+        "alpha": 0.1,
+        "gamma": 0.99,
+        "epsilon": 0.1,
+        "episodios": 1000
+    },
+    "configuraciones": [
+        {
+            "configuracion": "BASE",
+            "factor": "referencia",
+            "alpha": 0.1,
+            "gamma": 0.99,
+            "epsilon": 0.1,
+            "episodios": 1000
+        },
+        {
+            "configuracion": "A1",
+            "factor": "alpha",
+            "alpha": 0.3,
+            "gamma": 0.99,
+            "epsilon": 0.1,
+            "episodios": 1000
+        },
+        {
+            "configuracion": "A2",
+            "factor": "alpha",
+            "alpha": 0.5,
+            "gamma": 0.99,
+            "epsilon": 0.1,
+            "episodios": 1000
+        },
+        {
+            "configuracion": "G1",
+            "factor": "gamma",
+            "alpha": 0.1,
+            "gamma": 0.9,
+            "epsilon": 0.1,
+            "episodios": 1000
+        },
+        {
+            "configuracion": "G2",
+            "factor": "gamma",
+            "alpha": 0.1,
+            "gamma": 0.95,
+            "epsilon": 0.1,
+            "episodios": 1000
+        },
+        {
+            "configuracion": "E1",
+            "factor": "epsilon",
+            "alpha": 0.1,
+            "gamma": 0.99,
+            "epsilon": 0.05,
+            "episodios": 1000
+        },
+        {
+            "configuracion": "E2",
+            "factor": "epsilon",
+            "alpha": 0.1,
+            "gamma": 0.99,
+            "epsilon": 0.2,
+            "episodios": 1000
+        },
+        {
+            "configuracion": "N1",
+            "factor": "episodios",
+            "alpha": 0.1,
+            "gamma": 0.99,
+            "epsilon": 0.1,
+            "episodios": 500
+        },
+        {
+            "configuracion": "N2",
+            "factor": "episodios",
+            "alpha": 0.1,
+            "gamma": 0.99,
+            "epsilon": 0.1,
+            "episodios": 2000
+        }
+    ],
+    "entorno": {
+        "estados_por_objetivo": 25,
+        "acciones": 4,
+        "delta_angular_deg": 5,
+        "adc_max": 4095.0,
+        "umbrales": {
+            "P1": 4000.0,
+            "P2": 3700.0,
+            "P3": 4000.0
+        },
+        "costo_accion": 0.01,
+        "recompensa_terminal": 1.0,
+        "penalizacion_limite": 1.0,
+        "max_pasos": 50
+    },
+    "evaluacion": {
+        "politica": "greedy",
+        "epsilon": 0,
+        "actualizacion_Q": false,
+        "empates": "np.argmax",
+        "eficiencia_fallo_pct": 0
+    },
+    "versiones": {
+        "python": "3.12.10",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "gymnasium": "1.4.0"
+    },
+    "sha256": {
+        "05_simulacion\\sensibilidad_hiperparametros.py": "6a145f85f3a32f07b06da0950b8b105f5901207cb6c8ee4288c43a7edc4bd58c",
+        "05_simulacion\\entorno_experimental.py": "5ffef61b518ac6e9c645f41552db38913a6bd3a532f0c1bbd335e03cf73d38ec",
+        "05_simulacion\\q_learning_experimental.py": "33b46f5e86239d7874ea1d10027d5ff393ea893eab0091df82844cbef656bd90",
+        "05_simulacion\\validacion_local.py": "85b49ed6e463ce95fe437e688cd0be72f3c85e74ad0173839e39be7b6a8f30e8",
+        "07_validacion\\datos_crudos\\caracterizacion_ldr\\caracterizacion_conjunta.csv": "6dcd67405b5d23986109f6ab36915f037bc3fe88fa7c1a7c14f9f9d3aefd3d28"
+    }
+}
