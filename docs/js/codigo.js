@@ -34,7 +34,8 @@
       const pre = document.createElement('pre'), code = document.createElement('code');
       code.className = 'language-' + (LENG[ext] || 'plaintext'); code.textContent = texto;
       pre.appendChild(code); visor.innerHTML = ''; visor.appendChild(pre);
-      if (window.hljs) hljs.highlightElement(code);
+      if (window.hljs && texto.length < 150000) hljs.highlightElement(code);
+      else if (texto.length >= 150000) visor.insertAdjacentHTML('afterbegin', '<p class="nota" style="padding:0 1em">Archivo grande: se muestra sin resaltado de sintaxis.</p>');
     }
     visor.scrollTop = 0;
   };

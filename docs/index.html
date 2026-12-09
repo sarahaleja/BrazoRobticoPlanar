@@ -89,7 +89,7 @@
 <p class="nota">La disposición LED en el brazo y LDR en el objetivo es la que se usó en las pruebas, según <code>montaje_experimental.ldr</code> y el informe de caracterización. Invierte la decisión de diseño D-12.</p>
 
 <h3 id="mdp">4. El problema como proceso de decisión de Markov</h3>
-<p>Para aplicar Q-Learning, el problema se formula como un MDP: estados, acciones, transición y recompensa. Esta es la formulación que corre en el robot (informes de <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P1/README.md">P1</a>, <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P2/README.md">P2</a> y <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P3/README.md">P3</a>).</p>
+<p>Para aplicar Q-Learning, el problema se formula como un MDP: estados, acciones, transición y recompensa. Esta es la formulación que corre en el robot (<a href="#codigo=06_firmware/BrazoQLearningGlobal/BrazoQLearningGlobal.ino">firmware de entrenamiento</a>; informes de <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P1/README.md">P1</a>, <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P2/README.md">P2</a> y <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P3/README.md">P3</a>).</p>
 <ul>
   <li><b>Estados:</b> la pose discreta \(s=(\beta_1,\beta_2)\) en una malla de 5° dentro de los rangos operativos <span data-p="montaje_experimental.servos.rangos_operativos_deg.0"></span> y <span data-p="montaje_experimental.servos.rangos_operativos_deg.1"></span>: <b><span data-calc="estados"></span></b> estados. La tabla Q de 8 acciones ocupa <span data-calc="bytesQ"></span> en la RAM del ESP32.</li>
   <li><b>Acciones:</b> 8, mover un servo ±5° o ±15°. La convención se comprobó con los propios registros seriales: cada acción produjo siempre el mismo cambio de consigna.</li>
@@ -242,7 +242,7 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
 
 <details><summary>Ver todos los episodios en tabla</summary><table id="tabla-fis" class="datos"></table></details>
 <p><b>Qué muestran los datos:</b> en los tres objetivos el agente pasa de no llegar en los primeros episodios a llegar en parte de los siguientes, y la validación greedy final alcanza el objetivo. Sin embargo, en las validaciones de P1 y P2 la política oscila cerca del objetivo entre dos estados vecinos hasta que la lectura supera el umbral, porque la misma consigna no siempre da la misma lectura de la LDR. Son pocos episodios dependientes entre sí: muestran aprendizaje en el robot, no convergencia ni reproducibilidad.</p>
-<p class="nota">Fuentes: informes de <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P1/README.md">P1</a>, <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P2/README.md">P2</a> y <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P3/README.md">P3</a>, con los registros seriales completos. Las distancias son nominales (cinemática directa), no mediciones metrológicas. El firmware que se ejecutó en estas sesiones no está publicado en el repositorio; la configuración se toma de los informes.</p>
+<p class="nota">Fuentes: informes de <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P1/README.md">P1</a>, <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P2/README.md">P2</a> y <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P3/README.md">P3</a>, con los registros seriales completos. Las distancias son nominales (cinemática directa), no mediciones metrológicas. Firmware que se ejecutó en estas sesiones: <a href="#codigo=06_firmware/BrazoQLearningGlobal/BrazoQLearningGlobal.ino"><code>BrazoQLearningGlobal.ino</code></a>.</p>
 </div>
 
 <h3 id="ql-local">B. Q-Learning sobre el mapa medido <span class="et sim">SIMULADO con datos medidos</span></h3>
@@ -317,7 +317,7 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
 <!-- ======================= CÓDIGO ======================= -->
 <section id="codigo" class="pestana" role="tabpanel" aria-label="Código" hidden>
 <h2>Código</h2>
-<p>Haz clic en un archivo para verlo aquí mismo. Cada archivo tiene un enlace a su versión en GitHub. <span class="pend">El firmware que corrió en el entrenamiento físico (8 acciones) aún no está publicado; el que aparece aquí es la versión de diseño (4 acciones).</span></p>
+<p>Haz clic en un archivo para verlo aquí mismo. Cada archivo tiene un enlace a su versión en GitHub. El firmware con el que se entrenó el robot es <a href="#codigo=06_firmware/BrazoQLearningGlobal/BrazoQLearningGlobal.ino"><code>BrazoQLearningGlobal.ino</code></a> (8 acciones). <a href="#codigo=06_firmware/BrazoQLearningFinal/README.md"><code>BrazoQLearningFinal</code></a> carga las tablas Q aprendidas de P1, P2 y P3 para la validación final; según su README, todavía no se ha compilado ni probado en el robot. La carpeta <code>BrazoQLearning/</code> es la versión de diseño (4 acciones).</p>
 <div class="codigo">
   <aside id="cod-lista" aria-label="Archivos"></aside>
   <div class="cod-panel">
