@@ -376,8 +376,8 @@
       "muestras": 20,
       "intervalo_ms": 5,
       "asentamiento_ms": 1000,
-      "ubicacion": "objetivo",
-      "led": "extremo eslabón 2 según configuración documentada; accionamiento externo, confirmar disposición física antes del MDP",
+      "ubicacion": "extremo del eslabón 2",
+      "led": "botón fijo en el objetivo; disposición física confirmada por la responsable del proyecto",
       "fondo_medio_adc": {
         "P1": 1166.75,
         "P2": 1212.99,
