@@ -16,6 +16,14 @@ jobs:
       - run: pip install platformio
       - name: Compilar para ESP32 (PlatformIO)
         run: cd 06_firmware && pio run -e esp32dev
+  compilar-sketches-robot:
+    # Independiente del chequeo de config.h: estos sketches no lo incluyen.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install platformio
       - name: Compilar los sketches del robot (entrenamiento y validación final)
         run: |
           for s in BrazoQLearningGlobal BrazoQLearningFinal; do
