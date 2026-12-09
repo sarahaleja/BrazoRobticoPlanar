@@ -30,7 +30,7 @@
 <header>
   <p class="sub">Diseño de Agentes Inteligentes 2026-2 · Ingeniería Física · Universidad del Cauca</p>
   <h1>Brazo robótico planar de 2 GDL que aprende a alcanzar objetivos con Q-Learning</h1>
-  <p class="lead">Un agente de Q-Learning tabular, ejecutado en un ESP32, aprende por ensayo y error a mover dos servomotores hasta que la fotorresistencia del objetivo detecta la luz del LED del brazo. No usa cinemática inversa: solo recibe recompensas.</p>
+  <p class="lead">Un agente de Q-Learning tabular, ejecutado en un ESP32, aprende por ensayo y error a mover dos servomotores hasta que la fotorresistencia móvil del brazo detecta la luz del LED fijo en el botón. No usa cinemática inversa: aprende mediante recompensas geométricas y sensoriales.</p>
   <div class="etiquetas">
     <span class="et teo">TEÓRICO: modelo y cálculos</span>
     <span class="et sim">SIMULADO: resultados en Python</span>
@@ -53,18 +53,28 @@
 <h2>Teoría y proceso</h2>
 <div class="tarjetas" id="tarjetas"></div>
 
-<h3 id="problema">1. Problema y restricciones</h3>
-<ul>
-  <li><b>Tarea:</b> llevar el extremo del brazo desde la pose inicial hasta el objetivo activo del tablero en el menor número de movimientos.</li>
-  <li><b>Algoritmo:</b> solo Q-Learning tabular con política ε-greedy, como exige la asignatura.</li>
-  <li><b>Prohibida la cinemática inversa:</b> el agente nunca calcula qué ángulos corresponden a un punto. La cinemática directa (ángulos → posición) solo se usa para dibujar el brazo y estimar la distancia al objetivo.</li>
-  <li><b>Demostración:</b> al menos dos posiciones del objetivo en el robot real e informe IEEE de máximo 6 páginas.</li>
-</ul>
+<style>#teoria .met-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:20px 0}#teoria .met-card{border:1px solid #8191a455;border-radius:12px;padding:16px;border-top:3px solid #3984a8}#teoria .met-card small{display:block;color:inherit;opacity:.75;letter-spacing:.08em}#teoria .met-card strong{display:block;margin:8px 0}#teoria .plano{max-width:650px;margin:20px auto}#teoria .plano svg{width:100%;height:auto}#teoria .boton{display:inline-block;margin:6px 0;padding:9px 14px;border:1px solid #3984a8;border-radius:8px;text-decoration:none}#teoria details{margin:14px 0}</style>
+<h3 id="problema">1. Requerimientos y metodología</h3><p>El objetivo es aprender una política de movimiento para un manipulador RR de dos grados de libertad que aproxime una LDR móvil al LED de un botón fijo. El agente selecciona incrementos articulares y evalúa sus consecuencias físicas; no resuelve cinemática inversa.</p>
+<table class="datos"><thead><tr><th>Requisito</th><th>Solución</th><th>Evidencia</th></tr></thead><tbody><tr><td>Dos GDL</td><td>Dos servos y eslabones</td><td>Montaje y modelo RR</td></tr><tr><td>Q-Learning tabular</td><td>Política ε-greedy</td><td>Tablas Q y registros</td></tr><tr><td>Sin cinemática inversa</td><td>Acciones discretas y recompensa</td><td>Firmware de entrenamiento</td></tr><tr><td>Al menos dos objetivos reales</td><td>P1, P2 y P3</td><td><a href="#pruebas">Validaciones individuales</a></td></tr><tr><td>Informe IEEE</td><td>Máximo seis páginas</td><td>Documentación del proyecto</td></tr></tbody></table>
+<div class="met-grid"><article class="met-card"><small>ETAPA 01</small><strong>Diseño electromecánico</strong>Geometría, tablero y circuito.</article><article class="met-card"><small>ETAPA 02</small><strong>Modelo físico</strong>Cinemática directa y adquisición óptica.</article><article class="met-card"><small>ETAPA 03</small><strong>Caracterización</strong>Calibración PWM, fondo y mapas ADC.</article><article class="met-card"><small>ETAPA 04</small><strong>Formulación del agente</strong>Estados, acciones y recompensa.</article><article class="met-card"><small>ETAPA 05</small><strong>Simulación</strong>Modelo matemático y mapas medidos.</article><article class="met-card"><small>ETAPA 06</small><strong>Entrenamiento físico</strong>Interacciones reales en ESP32.</article><article class="met-card"><small>ETAPA 07</small><strong>Validación</strong>Política greedy sin actualizar Q.</article></div>
+<h3>2. Diseño mecánico y tablero</h3><p>Dos eslabones de longitud nominal entre ejes de 100 mm cada uno. El segundo transporta la LDR; el botón fijo contiene el LED. Las cotas nominales se distinguen de las mediciones físicas.</p>
+<figure class="plano"><svg viewBox="0 0 440 350" role="img" aria-label="Plano nominal del tablero 320 por 270 milímetros con tres objetivos"><g stroke="currentColor" fill="none"><rect x="60" y="35" width="320" height="270" rx="2"/><path d="M60 20H380 M60 15V25 M380 15V25 M395 35V305 M390 35H400 M390 305H400"/><path stroke-dasharray="4 4" d="M220 255V45 M75 255H365"/><circle cx="220" cy="255" r="8"/><circle cx="100" cy="135" r="5.1"/><circle cx="220" cy="75" r="5.1"/><circle cx="340" cy="135" r="5.1"/></g><g fill="currentColor" font-size="12"><text x="220" y="15" text-anchor="middle">320 mm</text><text x="410" y="170" transform="rotate(90 410 170)" text-anchor="middle">270 mm</text><text x="100" y="123" text-anchor="middle">P1</text><text x="220" y="63" text-anchor="middle">P2</text><text x="340" y="123" text-anchor="middle">P3</text><text x="230" y="270">O</text><text x="355" y="248">x</text><text x="228" y="49">y</text><text x="220" y="326" text-anchor="middle">Origen: 160 mm desde izquierda, 50 mm desde abajo</text></g></svg><figcaption>Plano nominal reconstruido a partir de robot_params.json. No incluye P4. Perforaciones nominales Ø10,2 mm.</figcaption></figure>
+<table class="datos"><tr><th>Objetivo</th><th>x (mm)</th><th>y (mm)</th></tr><tr><td>P1</td><td>−120</td><td>120</td></tr><tr><td>P2</td><td>0</td><td>180</td></tr><tr><td>P3</td><td>120</td><td>120</td></tr></table>
+<figure class="plano"><svg viewBox="0 0 440 160" role="img" aria-label="Esquema de longitudes efectivas de los eslabones"><g stroke="currentColor" fill="none"><path stroke-width="15" stroke-linecap="round" d="M40 65H200 M240 65H400"/><path d="M40 30H200 M40 25V35 M200 25V35 M240 30H400 M240 25V35 M400 25V35"/><circle cx="40" cy="65" r="9" fill="#8191a4"/><circle cx="200" cy="65" r="9" fill="#8191a4"/><circle cx="240" cy="65" r="9" fill="#8191a4"/><circle cx="400" cy="65" r="9" fill="#c99c55"/></g><g fill="currentColor" font-size="12" text-anchor="middle"><text x="120" y="20">100 mm nominal</text><text x="320" y="20">100 mm nominal</text><text x="120" y="100">Eslabón 1</text><text x="320" y="100">Eslabón 2</text><text x="400" y="125">LDR</text></g></svg><figcaption>Esquema cinemático acotado entre centros; no es un plano de fabricación. Las cotas de detalle requieren los CAD originales.</figcaption></figure><h3 id="optica">3. Diseño óptico y electrónico</h3>
+<p>El LED fijo en el botón ilumina la fotorresistencia (LDR) instalada en el extremo del eslabón 2, que forma un divisor de tensión con una resistencia de <span data-p="montaje_experimental.ldr.resistencia_divisor_ohm"></span> Ω a <span data-p="montaje_experimental.ldr.alimentacion_v"></span> V. El ESP32 la lee en el GPIO <span data-p="montaje_experimental.ldr.gpio"></span> con el ADC de <span data-p="montaje_experimental.ldr.adc_bits"></span> bits (0–<span data-p="montaje_experimental.ldr.adc_max"></span>). Cada lectura promedia <span data-p="montaje_experimental.ldr.muestras"></span> muestras separadas <span data-p="montaje_experimental.ldr.intervalo_ms"></span> ms, tras esperar <span data-p="montaje_experimental.ldr.asentamiento_ms"></span> ms a que el servo se asiente. La señal depende de la separación, alineación y luz ambiente; no es un telémetro calibrado.</p>
+<p>\[ \text{llegó} \iff n_{\text{ADC}} \ge U \ \text{ y } \ d \le 30\ \text{mm} \]</p>
+<p>En las pruebas se usó \(U = 4000\) en P1 y P3, y \(U = 3700\) en P2. Ambos valores quedan muy por encima del fondo medido (pestaña <a href="#caracterizacion">Caracterización</a>). La distancia \(d\) es la nominal que da la cinemática directa.</p>
+<p class="nota">Disposición física confirmada por la responsable del proyecto: receptor móvil y emisor fijo.</p>
 
-<h3 id="montaje">2. Montaje experimental y cinemática directa</h3>
+<h4>Conversión de iluminación a señal digital</h4><p>Para un divisor con LDR conectada a 3,3 V y resistencia fija a tierra, la ley de Kirchhoff da \(V_{cc}=I(R_{\rm LDR}+R_f)\). Por tanto, \[V_{\rm ADC}=V_{cc}\frac{R_f}{R_{\rm LDR}+R_f}.\] Al aumentar la iluminación disminuye la resistencia de la LDR y aumenta la tensión. La lectura normalizada es \(\eta=n/4095\); no equivale a irradiancia calibrada. La saturación del ADC limita la discriminación óptica.</p><figure class="plano"><svg viewBox="0 0 440 220" role="img" aria-label="Divisor LDR de 10 kiloohmios y ADC GPIO34"><g stroke="currentColor" fill="none" stroke-width="2"><path d="M120 20V40 M120 90V110H300 M120 110V130 M120 180V200 M100 200H140 M108 207H132"/><rect x="108" y="40" width="24" height="50"/><rect x="108" y="130" width="24" height="50"/><path d="M65 35L98 55 M90 55H98V47 M65 55L98 75 M90 75H98V67"/><rect x="300" y="90" width="110" height="40" rx="5"/></g><g fill="currentColor" font-size="13"><text x="135" y="20">3,3 V</text><text x="145" y="70">LDR móvil</text><text x="145" y="155">10 kΩ</text><text x="315" y="114">GPIO 34</text><text x="145" y="207">GND común</text></g></svg><figcaption>Esquema del divisor sensorial. El LED fijo tiene alimentación externa; verificar su circuito específico antes de presentar un esquema de fabricación.</figcaption></figure><h4>Alimentación y actuación</h4>
+<p>Los servos (GPIO <span data-p="montaje_experimental.servos.gpio.0"></span> y <span data-p="montaje_experimental.servos.gpio.1"></span>, PWM a <span data-p="montaje_experimental.servos.frecuencia_hz"></span> Hz) se alimentan con una fuente externa (<span data-p="montaje_experimental.fuente_servos"></span>). El ESP32 se alimenta por USB, que también sirve para enviarle comandos y registrar datos a <span data-p="montaje_experimental.serial_baud"></span> baudios.</p>
+
+<p><a class="boton" href="#codigo=03_electronica/README.md">Consultar memoria electrónica</a></p>
+
+<h3 id="montaje">4. Modelo físico-matemático</h3>
 <p>El brazo tiene dos eslabones de <span data-p="montaje_experimental.geometria.L1_mm"></span> mm y <span data-p="montaje_experimental.geometria.L2_mm"></span> mm movidos por servos SG90, sobre un tablero de <span data-p="montaje_experimental.geometria.tablero_mm.0"></span> × <span data-p="montaje_experimental.geometria.tablero_mm.1"></span> mm. El origen está en el eje del hombro: \(y\) apunta hacia el brazo extendido en la pose (90°, 90°) y \(x\) hacia la derecha mirando desde la base. Los servos reciben consignas \(\beta_1, \beta_2\), que se convierten en ángulos geométricos así:</p>
 <p>\[ \theta_1 = 180^\circ - \beta_1,\qquad \theta_2 = 90^\circ - \beta_2 \]</p>
-<p>\[ x = L_1\cos\theta_1 + L_2\cos(\theta_1+\theta_2),\qquad y = L_1\sin\theta_1 + L_2\sin(\theta_1+\theta_2) \quad [\mathrm{mm}] \]</p>
+<p>La posición de la LDR móvil es la suma de los vectores de ambos eslabones: \(\vec r_e=\vec r_1+\vec r_2\). El segundo ángulo es relativo al primero, de modo que su orientación absoluta es \(\theta_1+\theta_2\). Al proyectar ambos vectores sobre los ejes cartesianos se obtiene:</p><p>\[ x = L_1\cos\theta_1 + L_2\cos(\theta_1+\theta_2),\qquad y = L_1\sin\theta_1 + L_2\sin(\theta_1+\theta_2) \quad [\mathrm{mm}] \]</p>
 <p>Mueve los controles para ver la pose. Avanzan de 5° en 5°, igual que la malla de estados del agente. Las siluetas tenues marcan las consignas medidas de cada objetivo.</p>
 <div class="fk" id="fk-exp">
   <canvas id="fk-lienzo" width="520" height="440" aria-label="Tablero y brazo dibujados con cinemática directa"></canvas>
@@ -79,17 +89,11 @@
 </div>
 <div class="lectura"><p><b>Qué muestra:</b> el tablero visto desde arriba, con el origen en el eje del hombro. El brazo azul se dibuja con la cinemática directa a partir de las consignas β₁ y β₂ de los controles. Las siluetas tenues son las consignas de P1, P2 y P3, y el arco punteado, el alcance máximo (L₁ + L₂ = 200 mm).</p>
 <p><b>Cómo usarla en la sustentación:</b> en la pose inicial (90°, 90°) el brazo apunta recto hacia adelante. Mover β₁ gira todo el brazo alrededor del hombro, y mover β₂ dobla el codo. El agente nunca hace este cálculo al revés (de posición a ángulos): solo prueba movimientos de ±5° o ±15° y observa la recompensa.</p>
-<p><b>Conclusión:</b> la cinemática directa sirve para dibujar y estimar la distancia al objetivo; el aprendizaje no la necesita.</p></div>
+<p><b>Conclusión:</b> la cinemática directa sirve para dibujar y estimar la distancia al objetivo; la recompensa y el criterio terminal de esta implementación sí utilizan esa distancia.</p></div>
 <table id="tabla-consignas" class="datos"></table>
 <p class="nota">Las consignas de P1, P2 y P3 se fijaron moviendo el brazo hasta cada objetivo. La diferencia con el diseño es una discrepancia nominal, no un error medido: la posición real de la punta no se midió con metrología.</p>
 
-<h3 id="optica">3. Detección óptica de la llegada</h3>
-<p>Un LED en el extremo del eslabón 2 ilumina el objetivo, y una fotorresistencia (LDR) fija en el objetivo forma un divisor de tensión con una resistencia de <span data-p="montaje_experimental.ldr.resistencia_divisor_ohm"></span> Ω a <span data-p="montaje_experimental.ldr.alimentacion_v"></span> V. El ESP32 la lee en el GPIO <span data-p="montaje_experimental.ldr.gpio"></span> con el ADC de <span data-p="montaje_experimental.ldr.adc_bits"></span> bits (0–<span data-p="montaje_experimental.ldr.adc_max"></span>). Cada lectura promedia <span data-p="montaje_experimental.ldr.muestras"></span> muestras separadas <span data-p="montaje_experimental.ldr.intervalo_ms"></span> ms, tras esperar <span data-p="montaje_experimental.ldr.asentamiento_ms"></span> ms a que el servo se asiente. Cuanto más cerca está el LED, mayor es la lectura.</p>
-<p>\[ \text{llegó} \iff n_{\text{ADC}} \ge U \ \text{ y } \ d \le 30\ \text{mm} \]</p>
-<p>En las pruebas se usó \(U = 4000\) en P1 y P3, y \(U = 3700\) en P2. Ambos valores quedan muy por encima del fondo medido (pestaña <a href="#caracterizacion">Caracterización</a>). La distancia \(d\) es la nominal que da la cinemática directa.</p>
-<p class="nota">La disposición LED en el brazo y LDR en el objetivo es la que se usó en las pruebas, según <code>montaje_experimental.ldr</code> y el informe de caracterización. Invierte la decisión de diseño D-12.</p>
-
-<h3 id="mdp">4. El problema como proceso de decisión de Markov</h3>
+<p>La distancia al emisor fijo \(P_k=(x_k,y_k)\) es \[d_k=\sqrt{(x-x_k)^2+(y-y_k)^2}.\] No se invierte esta función para obtener consignas; se evalúa después de cada acción.</p><p>El alcance radial satisface \(\rho^2=L_1^2+L_2^2+2L_1L_2\cos\theta_2\). Los límites articulares reducen el espacio alcanzable respecto al círculo de radio 200 mm.</p><h3>5. Caracterización experimental</h3><p>La consigna se convierte a ancho de pulso mediante interpolación lineal por tramos. La configuración experimental vigente registra los siguientes nodos, distintos de los valores históricos de diseño:</p><table class="datos"><tr><th>Servo</th><th>Ángulos (°)</th><th>Pulsos (µs)</th></tr><tr><td>1</td><td>0, 90, ≈171</td><td>2420, 1420, 500</td></tr><tr><td>2</td><td>0, 90, 180</td><td>2390, 1420, 570</td></tr></table><p>Se midió el fondo óptico, la respuesta con LED encendido, barridos individuales, mapas 5 × 5 y repetibilidad para los tres objetivos. Estos datos fundamentan los umbrales y permiten evaluar el aprendizaje sobre un entorno medido.</p><a class="boton" href="#caracterizacion">Ver datos y gráficas experimentales</a><h3 id="mdp">6. El problema como proceso de decisión de Markov</h3>
 <p>Para aplicar Q-Learning, el problema se formula como un MDP: estados, acciones, transición y recompensa. Esta es la formulación que corre en el robot (<a href="#codigo=06_firmware/BrazoQLearningGlobal/BrazoQLearningGlobal.ino">firmware de entrenamiento</a>; informes de <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P1/README.md">P1</a>, <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P2/README.md">P2</a> y <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P3/README.md">P3</a>).</p>
 <ul>
   <li><b>Estados:</b> la pose discreta \(s=(\beta_1,\beta_2)\) en una malla de 5° dentro de los rangos operativos <span data-p="montaje_experimental.servos.rangos_operativos_deg.0"></span> y <span data-p="montaje_experimental.servos.rangos_operativos_deg.1"></span>: <b><span data-calc="estados"></span></b> estados. La tabla Q de 8 acciones ocupa <span data-calc="bytesQ"></span> en la RAM del ESP32.</li>
@@ -97,15 +101,15 @@
   <li><b>Transición:</b> el servo se mueve a la nueva consigna. Si la acción saldría del rango operativo, el brazo no se mueve (\(s'=s\)) y recibe −1.</li>
   <li><b>Recompensa:</b> premia acercarse y aumentar la luz detectada, cobra un pequeño costo por movimiento y da +1 al llegar:</li>
 </ul>
-<p>\[ r = \frac{d_{t} - d_{t+1}}{400} + \frac{n_{t+1} - n_{t}}{4095} - 0{,}01 + \mathbb{1}[\text{llegó}] \]</p>
+<h4>Construcción de la recompensa</h4><p>El progreso geométrico es \(d_t-d_{t+1}\), positivo al acercarse. Se divide por 400 mm, el doble del alcance nominal, para obtener un término adimensional. El progreso óptico es \(n_{t+1}-n_t\), normalizado por 4095. Se añade un costo de 0,01 por acción y una bonificación unitaria cuando se cumple la condición terminal. Los pesos son decisiones de diseño, no constantes físicas ni garantía de trayectoria mínima.</p><p>\[ r = \frac{d_{t} - d_{t+1}}{400} + \frac{n_{t+1} - n_{t}}{4095} - 0{,}01 + \mathbb{1}[\text{llegó}] \]</p>
 <ul>
   <li><b>Fin del episodio:</b> al llegar (estado terminal) o al cumplir 100 pasos (truncamiento).</li>
 </ul>
 <table id="tabla-acciones" class="datos"></table>
 <p class="nota">EXPERIMENTAL. Conteo de transiciones válidas en los registros seriales de P1, P2 y P3, extraídas por <a href="#codigo=docs/construir_datos.py"><code>docs/construir_datos.py</code></a>.</p>
 
-<h3 id="qlearning">5. El agente: Q-Learning tabular</h3>
-<p>El agente guarda una tabla \(Q(s,a)\) que estima la recompensa futura de tomar la acción \(a\) en el estado \(s\). Después de cada movimiento la corrige con la diferencia temporal:</p>
+<h3 id="qlearning">7. El agente: Q-Learning tabular</h3>
+<p>El agente guarda una tabla \(Q(s,a)\) que estima la recompensa futura de tomar la acción \(a\) en el estado \(s\). La estimación del retorno descontado \(G_t=\sum_{j\ge0}\gamma^j r_{t+j}\) se actualiza usando el objetivo temporal \(y_t=r_t+\gamma\max_{a'}Q(s',a')\). El error es \(y_t-Q(s,a)\); se corrige una fracción \(\alpha\) de ese error:</p>
 <p>\[ Q(s,a) \leftarrow Q(s,a) + \alpha\Big[r + \gamma \max_{a'} Q(s',a') - Q(s,a)\Big] \]</p>
 <p>Si \(s'\) es terminal, el término \(\gamma \max_{a'} Q(s',a')\) vale cero. Para elegir la acción usa una política <b>ε-greedy</b>: con probabilidad \(\varepsilon\) explora al azar y, si no, toma la acción de mayor \(Q\), con empates resueltos al azar. En el robot se usaron \(\alpha = 0{,}1\), \(\gamma = 0{,}99\) y \(\varepsilon = 0{,}2\) constante durante el entrenamiento (<code>TRAIN n</code>), con la tabla iniciada en cero. En la validación (<code>RUN</code>) se usa \(\varepsilon = 0\) y no se actualiza Q.</p>
 <details><summary>Un episodio en el robot, paso a paso</summary>
@@ -117,15 +121,7 @@
   <li>Actualizar \(Q(s,a)\) y repetir hasta llegar o cumplir 100 pasos.</li>
 </ol></details>
 
-<h3 id="electronica">6. Electrónica</h3>
-<p>Los servos (GPIO <span data-p="montaje_experimental.servos.gpio.0"></span> y <span data-p="montaje_experimental.servos.gpio.1"></span>, PWM a <span data-p="montaje_experimental.servos.frecuencia_hz"></span> Hz) se alimentan con una fuente externa (<span data-p="montaje_experimental.fuente_servos"></span>). El ESP32 se alimenta por USB, que también sirve para enviarle comandos y registrar datos a <span data-p="montaje_experimental.serial_baud"></span> baudios.</p>
-<div class="galeria">
-<figure class="fig"><img src="figuras/fig1_arquitectura.svg" alt="Diagrama de bloques: PC, ESP32, servos, brazo, LDR y LED" loading="lazy"><figcaption><b>Figura 1.</b> Arquitectura funcional.</figcaption></figure>
-<figure class="fig"><img src="figuras/fig7_interaccion_agente_hardware.svg" alt="Un paso de interacción entre el agente y el hardware" loading="lazy"><figcaption><b>Figura 2.</b> Un paso de interacción agente–hardware.</figcaption></figure>
-</div>
-<p class="nota">Figuras de la fase de diseño (<a href="#codigo=03_electronica/generar_figuras.py"><code>generar_figuras.py</code></a>). Los pines y la ubicación del LED y la LDR de las pruebas son los que se indican en el texto. La memoria técnica completa está en <a href="https://github.com/sarahaleja/BrazoRobticoPlanar/blob/main/03_electronica/README.md"><code>03_electronica/README.md</code></a>.</p>
-
-<h3 id="proceso">7. Lo que hicimos</h3>
+<h3 id="proceso">8. Evolución del entrenamiento</h3>
 <ol class="linea">
   <li><b>1 dic. Requisitos y modelo de diseño.</b> Enunciado consolidado, MDP formalizado, entorno y agente en Python con pruebas, simulación de los cuatro objetivos y firmware para ESP32, que compila en integración continua. Ver la pestaña <a href="#simulacion">Simulación</a>.</li>
   <li><b>2 dic. Electrónica.</b> Memoria técnica con cálculos del divisor de la LDR, el LED y la alimentación, y figuras generadas por código.</li>
@@ -136,7 +132,7 @@
   <li><b>9 dic. Entrenamiento en el robot de P3.</b> Tras una desconexión del servo 1 y un reinicio de la tabla, un bloque de 10 episodios y la validación greedy final alcanzaron P3.</li>
 </ol>
 
-<h3>8. Referencias</h3>
+<h3>9. Referencias</h3>
 <ul>
 <li>R. S. Sutton y A. G. Barto, <i>Reinforcement Learning: An Introduction</i>, 2.ª ed., MIT Press, 2018.</li>
 <li>A. Y. Ng, D. Harada y S. Russell, «Policy invariance under reward transformations: theory and application to reward shaping», <i>ICML</i>, 1999.</li>
@@ -273,7 +269,7 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
 </ol>
 
 <h4>2. Consola del robot (desde esta página)</h4>
-<p>Con el ESP32 conectado por USB, pulsa <b>Conectar</b> y elige su puerto. Funciona en Google Chrome o Microsoft Edge en un computador. Secuencia sugerida para la sustentación: <b>ARM → RUN P1</b>, cambia el LED/LDR de objetivo, <b>HOME → RUN P2</b>, y lo mismo con P3.</p>
+<p>Con el ESP32 conectado por USB, pulsa <b>Conectar</b> y elige su puerto. Funciona en Google Chrome o Microsoft Edge en un computador. Secuencia sugerida para la sustentación: <b>ARM → RUN P1</b>, cambia el botón con LED de objetivo, <b>HOME → RUN P2</b>, y lo mismo con P3.</p>
 <div id="consola">
   <p id="con-aviso" class="aviso"></p>
   <div class="con-barra">
@@ -294,7 +290,7 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
     <button type="button" class="boton" id="con-enviar">Enviar</button>
   </div>
   <div id="con-medidor" class="medidor" hidden>
-    <div class="med-fila"><span class="med-etq">Cercanía del LED (lectura de la LDR)</span><span id="med-estado" class="med-ok"></span></div>
+    <div class="med-fila"><span class="med-etq">Respuesta óptica de la LDR móvil</span><span id="med-estado" class="med-ok"></span></div>
     <div class="med-fila"><b id="med-adc" class="med-num">—</b><span class="med-unid">/ 4095 ADC</span><span id="med-pct" class="med-pct"></span><span id="med-delta" class="med-delta"></span></div>
     <div class="med-pista"><div id="med-barra" class="med-barra"></div><div id="med-umbral" class="med-umbral" title="Umbral de llegada"></div></div>
     <p id="med-dist" class="nota"></p>
@@ -318,7 +314,7 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
 <tr><th>Comando</th><th>Qué hace</th><th></th></tr>
 <tr><td><code>ARM</code></td><td>Habilita el movimiento y lleva el brazo a (90°, 90°). Obligatorio antes de mover; también después de una parada.</td><td><button type="button" class="boton copiar" data-texto="ARM">Copiar</button></td></tr>
 <tr><td><code>RUN P1</code></td><td>Carga la política aprendida de P1 y la ejecuta en modo greedy (ε = 0, sin aprender) desde (90°, 90°).</td><td><button type="button" class="boton copiar" data-texto="RUN P1">Copiar</button></td></tr>
-<tr><td><code>RUN P2</code></td><td>Igual, con la política de P2. Coloca antes el LED/LDR en el objetivo P2.</td><td><button type="button" class="boton copiar" data-texto="RUN P2">Copiar</button></td></tr>
+<tr><td><code>RUN P2</code></td><td>Igual, con la política de P2. Coloca antes el botón con LED en el objetivo P2.</td><td><button type="button" class="boton copiar" data-texto="RUN P2">Copiar</button></td></tr>
 <tr><td><code>RUN P3</code></td><td>Igual, con la política de P3.</td><td><button type="button" class="boton copiar" data-texto="RUN P3">Copiar</button></td></tr>
 <tr><td><code>!</code></td><td>Parada: detiene el movimiento de inmediato (también durante un episodio). Para seguir hay que enviar ARM.</td><td><button type="button" class="boton copiar" data-texto="!">Copiar</button></td></tr>
 <tr><td><code>HOME</code></td><td>Lleva el brazo a la pose inicial (90°, 90°).</td><td><button type="button" class="boton copiar" data-texto="HOME">Copiar</button></td></tr>
