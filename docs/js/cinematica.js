@@ -45,7 +45,6 @@
   }
   if (fis) Object.entries(fis).forEach(([k, v]) => {
     const tr = v.episodios.filter(e => e.entrenar), val = v.episodios.filter(e => !e.entrenar), ult = val[val.length - 1];
-    tarjetas.push([`${tr.filter(e => e.exito).length}/${tr.length}`, `episodios exitosos al entrenar ${k} en el robot (EXPERIMENTAL)`]);
     if (ult) tarjetas.push([ult.exito ? `${ult.pasos} pasos` : 'no llegó', `validación greedy final de ${k} (EXPERIMENTAL)`]);
   });
   if (ql) tarjetas.push([`${ql.filter(r => r.exito_greedy_pct === 100).length}/${ql.length}`, 'objetivos con política 100 % exitosa sobre el mapa medido (SIMULADO con datos medidos)']);

@@ -98,8 +98,9 @@ def num(x: str):
         return None
 
 
-def extraer_fisico(readme: Path) -> dict:
-    """Recorre los bloques ```text del informe; cada bloque es un registro serial."""
+def extraer_fisico(readme: Path, objetivo: str) -> dict:
+    """Recorre los bloques ```text del informe; cada bloque es un registro serial.
+    Solo toma las líneas del objetivo del informe: un registro puede empezar con datos de la sesión anterior."""
     registros, actual, dentro = [], None, False
     for linea in readme.read_text(encoding="utf-8", errors="replace").splitlines():
         if linea.startswith("```text"):
@@ -112,11 +113,14 @@ def extraer_fisico(readme: Path) -> dict:
         if dentro:
             actual.append(linea.strip())
 
-    episodios, vistos, q_exportaciones, descartadas = [], {}, [], 0
+    episodios, vistos, q_exportaciones, descartadas, ajenas = [], {}, [], 0, 0
     for r_i, lineas in enumerate(registros, 1):
         pasos, q_actual = [], []
         for ln in lineas:
             c = ln.split(",")
+            if c[0] in ("PASO", "EPISODIO", "Q") and len(c) > 1 and c[1] != objetivo:
+                ajenas += 1
+                continue
             if c[0] == "PASO" and len(c) == 12:
                 v = [num(x) for x in c[2:]]
                 if None in v:
@@ -165,7 +169,7 @@ def extraer_fisico(readme: Path) -> dict:
             deltas.setdefault(b["accion"], {}).setdefault(d, 0)
             deltas[b["accion"]][d] += 1
     return {"episodios": episodios, "q_final": q_exportaciones[-1] if q_exportaciones else None,
-            "n_exportaciones_q": len(q_exportaciones), "lineas_descartadas": descartadas,
+            "n_exportaciones_q": len(q_exportaciones), "lineas_descartadas": descartadas, "lineas_otro_objetivo": ajenas,
             "deltas_por_accion": {str(k): v for k, v in sorted(deltas.items())}}
 
 
@@ -177,11 +181,12 @@ def main() -> None:
     fisico = {}
     for d in sorted((VAL / "resultados" / "entrenamiento_fisico").iterdir()):
         if (d / "README.md").exists():
-            fisico[d.name] = extraer_fisico(d / "README.md")
+            fisico[d.name] = extraer_fisico(d / "README.md", d.name)
             ep = fisico[d.name]["episodios"]
             print(f"{d.name}: {len(ep)} episodios ({sum(1 for e in ep if e['trayectoria'])} con trayectoria), "
                   f"{fisico[d.name]['n_exportaciones_q']} exportaciones Q, "
-                  f"{fisico[d.name]['lineas_descartadas']} líneas descartadas")
+                  f"{fisico[d.name]['lineas_descartadas']} líneas descartadas, "
+                  f"{fisico[d.name]['lineas_otro_objetivo']} de otro objetivo")
     (destino / "fisico.json").write_text(json.dumps(fisico, ensure_ascii=False))
 
 

@@ -64,6 +64,10 @@
       el('line', { x1: f.m.l, x2: f.W - f.m.r, y1: sy(r.y), y2: sy(r.y), class: 'ref' }, f.svg);
       el('text', { x: f.W - f.m.r - 4, y: sy(r.y) - 5, 'text-anchor': 'end', class: 'eje' }, f.svg).textContent = r.etq;
     });
+    (opc.vrefs || []).forEach(r => {
+      el('line', { x1: sx(r.x), x2: sx(r.x), y1: f.m.t, y2: f.H - f.m.b, class: 'ref' }, f.svg);
+      el('text', { x: sx(r.x) + 4, y: f.m.t + 10, class: 'eje' }, f.svg).textContent = r.etq;
+    });
     opc.series.forEach(s => {
       if (s.pts.length > 1 && s.linea !== false)
         el('polyline', { points: s.pts.map(p => `${sx(p.x)},${sy(p.y)}`).join(' '), fill: 'none', stroke: s.color, 'stroke-width': s.ancho || 2, 'stroke-linejoin': 'round', opacity: s.opacidad ?? 1 }, f.svg);
@@ -161,7 +165,8 @@
     if (opc.ex) el('text', { x: f.m.l + f.iw / 2, y: f.H - 6, 'text-anchor': 'middle', class: 'eje' }, f.svg).textContent = opc.ex;
     if (opc.ey) el('text', { x: 14, y: f.m.t + f.ih / 2, 'text-anchor': 'middle', class: 'eje', transform: `rotate(-90 14 ${f.m.t + f.ih / 2})` }, f.svg).textContent = opc.ey;
     const esc = document.createElement('div'); esc.className = 'escala';
-    esc.innerHTML = `<span>${num(vmin, 0)}</span><i style="background:linear-gradient(90deg,${RAMPA.join(',')})"></i><span>${num(vmax, 0)}</span> <span class="nota">${opc.unidad || ''}</span>`;
+    const de = Math.abs(vmax - vmin) < 10 ? 2 : 0;
+    esc.innerHTML = `<span>${num(vmin, de)}</span><i style="background:linear-gradient(90deg,${RAMPA.join(',')})"></i><span>${num(vmax, de)}</span> <span class="nota">${opc.unidad || ''}</span>`;
     cont.appendChild(esc);
   }
 

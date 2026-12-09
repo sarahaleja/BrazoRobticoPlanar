@@ -4,8 +4,14 @@
   const $ = (id) => document.getElementById(id);
   const D = await window.cargarDatos, p = D.params;
   const tabla = (id, cab, filas) => { $(id).innerHTML = `<tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr>` + filas.map(f => `<tr>${f.map(c => `<td>${c}</td>`).join('')}</tr>`).join(''); };
-  // Umbral óptico de llegada usado en cada sesión (informes de entrenamiento_fisico/P1 y P2; entorno_experimental.py)
+  // Umbral óptico de llegada usado en cada sesión (informes de entrenamiento_fisico/P1, P2 y P3; entorno_experimental.py)
   const UMBRAL = { P1: 4000, P2: 3700, P3: 4000 }, DIST_MAX = 30;
+  // Advertencias de cada sesión, tomadas de los informes de 07_validacion/resultados/entrenamiento_fisico/
+  const NOTAS = {
+    P1: 'Los bloques TRAIN 5 y TRAIN 10 se ejecutaron seguidos sin borrar la tabla Q.',
+    P2: 'Los bloques se ejecutaron sin borrar la tabla Q; el registro 2 repetía la validación inicial del registro 1 y se cuenta una sola vez. La primera validación greedy no llegó; la final sí.',
+    P3: 'El registro 2 (TRAIN 10 interrumpido) se hizo con el servo 1 desconectado: se conserva, pero <b>no es entrenamiento físico válido</b>. Antes de los registros 3 y 4 se borró la tabla (CLEAR), así que esos bloques no son acumulativos. La política final sale solo del registro 4.'
+  };
   const FLECHA = ['↑', '↓', '→', '←', '⇑', '⇓', '⇒', '⇐'];
   const NOMBRE_ACC = ['β₁ +5°', 'β₁ −5°', 'β₂ +5°', 'β₂ −5°', 'β₁ +15°', 'β₁ −15°', 'β₂ +15°', 'β₂ −15°'];
 
@@ -25,10 +31,18 @@
       [`${tr.reduce((s, e) => s + e.pasos, 0)}`, 'movimientos del robot'], [`${fmt(horas, 2)} h`, 'de entrenamiento cronometrado'],
       [ult ? (ult.exito ? `llegó en ${ult.pasos} pasos` : `no llegó (${ult.pasos} pasos)`) : '—', 'validación greedy final (ε = 0)']]
       .map(([a, b]) => `<div class="tarjeta"><b>${a}</b><span>${b}</span></div>`).join('');
+    $('fis-nota').innerHTML = NOTAS[o] ? '<b>Cómo leer esta sesión:</b> ' + NOTAS[o] : '';
+    const bloques = [...new Set(tr.map(e => e.registro))];
+    const vrefs = bloques.slice(1).map(r => { const e0 = tr.find(e => e.registro === r); return { x: e0.n - .5, etq: 'reg. ' + r }; });
+    tabla('tabla-fis-bloques', ['Registro', 'Episodios de entrenamiento', 'Llegaron', 'Pasos medios', 'Retorno medio', 'Validaciones greedy'],
+      [...new Set(v.episodios.map(e => e.registro))].map(r => { const t = tr.filter(e => e.registro === r), g = val.filter(e => e.registro === r);
+        return [r, t.length || '—', t.length ? `${t.filter(e => e.exito).length} (${fmt(100 * t.filter(e => e.exito).length / t.length, 0)} %)` : '—',
+          t.length ? fmt(media(t.map(e => e.pasos)), 1) : '—', t.length ? fmt(media(t.map(e => e.retorno)), 3) : '—',
+          g.length ? g.map(e => e.exito ? `llegó en ${e.pasos} pasos` : `no llegó (${e.pasos})`).join('; ') : '—']; }));
     const pts = (k, d) => tr.map(e => ({ x: e.n, y: e[k], hueco: !e.exito, etq: `${fmt(e[k], d)} ${e.exito ? '(llegó)' : '(no llegó)'}` }));
-    G.lineas($('g-fis-pasos'), { titulo: `Movimientos por episodio — ${o}`, ex: 'Episodio de entrenamiento', ey: 'Movimientos', ymin: 0, alto: 230,
+    G.lineas($('g-fis-pasos'), { titulo: `Movimientos por episodio — ${o}`, ex: 'Episodio de entrenamiento', ey: 'Movimientos', ymin: 0, alto: 230, vrefs,
       series: [{ nombre: 'Movimientos', color: COLOR[o], puntos: true, pts: pts('pasos', 0) }], refs: [{ y: 100, etq: 'máximo de pasos (truncamiento)' }] });
-    G.lineas($('g-fis-ret'), { titulo: `Recompensa acumulada (retorno) por episodio — ${o}`, ex: 'Episodio de entrenamiento', ey: 'Retorno', alto: 230,
+    G.lineas($('g-fis-ret'), { titulo: `Recompensa acumulada (retorno) por episodio — ${o}`, ex: 'Episodio de entrenamiento', ey: 'Retorno', alto: 230, vrefs,
       series: [{ nombre: 'Retorno', color: COLOR[o], puntos: true, pts: pts('retorno', 3) }], refs: [{ y: 0, etq: '0' }] });
     tabla('tabla-fis', ['Registro', 'Episodio', 'Tipo', 'Pasos', 'Retorno', '¿Llegó?', 'Inválidas', 'ADC final', 'Duración [s]'],
       v.episodios.map(e => [e.registro, e.entrenar ? e.n : '—', e.entrenar ? 'entrenamiento' : 'validación (greedy)', e.pasos, fmt(e.retorno, 3), e.exito ? 'sí' : 'no', e.invalidas, fmt(e.adc_final, 2), fmt(e.duracion_s, 1)]));

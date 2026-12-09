@@ -86,7 +86,7 @@
 <p class="nota">La disposición LED en el brazo y LDR en el objetivo es la que se usó en las pruebas, según <code>montaje_experimental.ldr</code> y el informe de caracterización. Invierte la decisión de diseño D-12.</p>
 
 <h3 id="mdp">4. El problema como proceso de decisión de Markov</h3>
-<p>Para aplicar Q-Learning, el problema se formula como un MDP: estados, acciones, transición y recompensa. Esta es la formulación que corre en el robot (informes de <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P1/README.md">P1</a> y <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P2/README.md">P2</a>).</p>
+<p>Para aplicar Q-Learning, el problema se formula como un MDP: estados, acciones, transición y recompensa. Esta es la formulación que corre en el robot (informes de <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P1/README.md">P1</a>, <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P2/README.md">P2</a> y <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P3/README.md">P3</a>).</p>
 <ul>
   <li><b>Estados:</b> la pose discreta \(s=(\beta_1,\beta_2)\) en una malla de 5° dentro de los rangos operativos <span data-p="montaje_experimental.servos.rangos_operativos_deg.0"></span> y <span data-p="montaje_experimental.servos.rangos_operativos_deg.1"></span>: <b><span data-calc="estados"></span></b> estados. La tabla Q de 8 acciones ocupa <span data-calc="bytesQ"></span> en la RAM del ESP32.</li>
   <li><b>Acciones:</b> 8, mover un servo ±5° o ±15°. La convención se comprobó con los propios registros seriales: cada acción produjo siempre el mismo cambio de consigna.</li>
@@ -98,7 +98,7 @@
   <li><b>Fin del episodio:</b> al llegar (estado terminal) o al cumplir 100 pasos (truncamiento).</li>
 </ul>
 <table id="tabla-acciones" class="datos"></table>
-<p class="nota">EXPERIMENTAL. Conteo de transiciones válidas en los registros seriales de P1 y P2, extraídas por <a href="#codigo=docs/construir_datos.py"><code>docs/construir_datos.py</code></a>.</p>
+<p class="nota">EXPERIMENTAL. Conteo de transiciones válidas en los registros seriales de P1, P2 y P3, extraídas por <a href="#codigo=docs/construir_datos.py"><code>docs/construir_datos.py</code></a>.</p>
 
 <h3 id="qlearning">5. El agente: Q-Learning tabular</h3>
 <p>El agente guarda una tabla \(Q(s,a)\) que estima la recompensa futura de tomar la acción \(a\) en el estado \(s\). Después de cada movimiento la corrige con la diferencia temporal:</p>
@@ -128,7 +128,8 @@
   <li><b>3–4 dic. Servos sobre el tablero.</b> Calibración del pulso PWM de cada servo por tramos (D-14) y sketch de prueba con offsets e inversión para recorrer P1–P4.</li>
   <li><b>7 dic. Caracterización de la LDR y convención cinemática.</b> 174 lecturas ADC en P1, P2 y P3: fondo, LED encendido, barridos de cada servo, mapas 5 × 5 y repetibilidad. Ver <a href="#caracterizacion">Caracterización</a>.</li>
   <li><b>8 dic. Q-Learning sobre el mapa medido.</b> Entrenamiento y validación del agente usando como entorno las lecturas reales, análisis de sensibilidad de α, γ y ε y estabilización numérica de la tabla Q. Ver <a href="#ql-local">Pruebas</a> y <a href="#estudios">Simulación</a>.</li>
-  <li><b>8 dic. Entrenamiento en el robot.</b> El ESP32 aprendió P1 y P2 interactuando con el brazo real, y la política greedy final alcanzó ambos objetivos. Ver <a href="#fisico">Pruebas</a>.</li>
+  <li><b>8 dic. Entrenamiento en el robot.</b> El ESP32 entrenó P1 y P2 interactuando con el brazo real, y la política greedy final alcanzó ambos objetivos. Ver <a href="#fisico">Pruebas</a>.</li>
+  <li><b>9 dic. Entrenamiento en el robot de P3.</b> Tras una desconexión del servo 1 y un reinicio de la tabla, un bloque de 10 episodios y la validación greedy final alcanzaron P3.</li>
 </ol>
 
 <h3>8. Referencias</h3>
@@ -181,8 +182,10 @@
 <div class="filtros" role="group" aria-label="Objetivo" id="sel-fis"></div>
 <div id="fis-contenido">
 <div class="tarjetas" id="fis-tarjetas"></div>
+<p id="fis-nota" class="aviso"></p>
 <div class="dos"><div id="g-fis-pasos"></div><div id="g-fis-ret"></div></div>
-<p class="nota">Punto relleno: el episodio llegó al objetivo. Punto hueco: se agotaron los 100 pasos. El retorno es la suma, sin descontar, de las recompensas del episodio.</p>
+<p class="nota">Punto relleno: el episodio llegó al objetivo. Punto hueco: se agotaron los 100 pasos. El retorno es la suma, sin descontar, de las recompensas del episodio. Las líneas verticales separan los registros (sesiones de captura).</p>
+<table id="tabla-fis-bloques" class="datos"></table>
 
 <h4>Reproducir un episodio</h4>
 <p>Elige un episodio para ver el recorrido del brazo sobre el tablero (reconstruido por cinemática directa a partir de las consignas registradas), junto con la lectura de la LDR y la distancia en cada paso.</p>
@@ -199,8 +202,8 @@
 <p class="nota">Cada celda es un estado (β₁, β₂). La flecha es la acción greedy (simple = 5°, doble = 15°; ↑/↓ cambian β₁ y →/← cambian β₂) y el color, el mayor valor Q del estado. Celdas con borde: la pose inicial y la consigna del objetivo. Fuente: última exportación <code>EXPORT</code> de la tabla Q.</p>
 
 <details><summary>Ver todos los episodios en tabla</summary><table id="tabla-fis" class="datos"></table></details>
-<p><b>Qué muestran los datos:</b> en ambos objetivos el agente pasa de no llegar en los primeros episodios a llegar con frecuencia, y la validación greedy final alcanza el objetivo. Sin embargo, cerca del objetivo la política oscila entre dos estados vecinos hasta que la lectura supera el umbral, porque la misma consigna no siempre da la misma lectura de la LDR. Son pocos episodios dependientes entre sí: muestran aprendizaje en el robot, no convergencia ni reproducibilidad.</p>
-<p class="nota">Fuentes: informes de <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P1/README.md">P1</a> y <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P2/README.md">P2</a>, con los registros seriales completos. Las distancias son nominales (cinemática directa), no mediciones metrológicas. El firmware que se ejecutó en estas sesiones no está publicado en el repositorio; la configuración se toma de los informes.</p>
+<p><b>Qué muestran los datos:</b> en los tres objetivos el agente pasa de no llegar en los primeros episodios a llegar en parte de los siguientes, y la validación greedy final alcanza el objetivo. Sin embargo, en las validaciones de P1 y P2 la política oscila cerca del objetivo entre dos estados vecinos hasta que la lectura supera el umbral, porque la misma consigna no siempre da la misma lectura de la LDR. Son pocos episodios dependientes entre sí: muestran aprendizaje en el robot, no convergencia ni reproducibilidad.</p>
+<p class="nota">Fuentes: informes de <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P1/README.md">P1</a>, <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P2/README.md">P2</a> y <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P3/README.md">P3</a>, con los registros seriales completos. Las distancias son nominales (cinemática directa), no mediciones metrológicas. El firmware que se ejecutó en estas sesiones no está publicado en el repositorio; la configuración se toma de los informes.</p>
 </div>
 
 <h3 id="ql-local">B. Q-Learning sobre el mapa medido <span class="et sim">SIMULADO con datos medidos</span></h3>

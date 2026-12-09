@@ -94,3 +94,5 @@ ol.linea li::before{content:"";position:absolute;left:-7px;top:.45em;width:12px;
 .md{padding:.6em 1.2em;font-size:15px}.md pre{background:var(--fondo);border-radius:4px;max-height:420px;overflow:auto}
 .md table{border-collapse:collapse;font:13px system-ui,sans-serif;display:block;overflow-x:auto}.md td,.md th{border:1px solid var(--borde);padding:.25em .5em}
 @media (max-width:760px){.dos,.codigo{grid-template-columns:1fr}#cod-lista{position:static;max-height:40vh}header h1{font-size:1.5em}#pestanas button{padding:.5em .6em}}
+.aviso{font:14px/1.5 system-ui,sans-serif;border-left:3px solid var(--pend);padding:.4em .8em;background:var(--superficie)}
+.aviso:empty{display:none}
