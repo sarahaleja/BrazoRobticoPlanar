@@ -16,3 +16,14 @@ jobs:
       - run: pip install platformio
       - name: Compilar para ESP32 (PlatformIO)
         run: cd 06_firmware && pio run -e esp32dev
+      - name: Compilar los sketches del robot (entrenamiento y validación final)
+        run: |
+          for s in BrazoQLearningGlobal BrazoQLearningFinal; do
+            echo "::group::$s"
+            pio ci "06_firmware/$s" --board esp32dev \
+              --project-option="framework=arduino" \
+              --project-option="lib_deps=madhephaestus/ESP32Servo@^3.0.0" 2>&1 | tee "/tmp/$s.log"
+            echo "::endgroup::"
+            echo "### $s" >> "$GITHUB_STEP_SUMMARY"
+            grep -E "^(RAM|Flash):" "/tmp/$s.log" | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+          done

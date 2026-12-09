@@ -293,6 +293,12 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
     <input id="con-texto" type="text" placeholder="Otro comando (p. ej. MOVE 80 20)" aria-label="Comando">
     <button type="button" class="boton" id="con-enviar">Enviar</button>
   </div>
+  <div id="con-medidor" class="medidor" hidden>
+    <div class="med-fila"><span class="med-etq">Cercanía del LED (lectura de la LDR)</span><span id="med-estado" class="med-ok"></span></div>
+    <div class="med-fila"><b id="med-adc" class="med-num">—</b><span class="med-unid">/ 4095 ADC</span><span id="med-pct" class="med-pct"></span><span id="med-delta" class="med-delta"></span></div>
+    <div class="med-pista"><div id="med-barra" class="med-barra"></div><div id="med-umbral" class="med-umbral" title="Umbral de llegada"></div></div>
+    <p id="med-dist" class="nota"></p>
+  </div>
   <div class="dos">
     <div><canvas id="con-lienzo" width="520" height="440" aria-label="Pose del brazo reportada por la placa"></canvas><p id="con-pose" class="mono"></p></div>
     <div><div id="con-log" class="con-log" aria-live="polite"></div>
@@ -303,7 +309,7 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
     <h4>Episodios de esta sesión</h4>
     <table class="datos"><thead><tr><th>Hora</th><th>Objetivo</th><th>Tipo</th><th>Pasos</th><th>¿Llegó?</th><th>Retorno</th><th>Inválidas</th><th>ADC final</th><th>Duración [s]</th><th>Interrumpido</th></tr></thead><tbody id="con-resultados"></tbody></table>
   </div>
-  <p class="nota">El brazo se dibuja con cinemática directa a partir de las líneas <code>PASO</code> y <code>ESTADO</code> que envía la placa. Guarda el registro con «Descargar registro» y súbelo a <code>07_validacion/resultados/</code> para que forme parte de la evidencia.</p>
+  <p class="nota">Mientras el robot ejecuta la política, cada línea <code>PASO</code> que envía la placa agrega un punto a la trayectoria de la punta, calculado con cinemática directa a partir de la pose (β₁, β₂). El color del punto indica el ADC medido en esa pose: más oscuro significa más luz del LED sobre la LDR, es decir, más cerca del objetivo. El dibujo avanza un paso a la vez, porque la placa reporta cada pose después de moverse y esperar 1 s a que la LDR se estabilice. <code>READ</code> y <code>MOVE</code> también actualizan el medidor. Guarda el registro con «Descargar registro» y súbelo a <code>07_validacion/resultados/</code> para que forme parte de la evidencia.</p>
 </div>
 
 <h4>3. Comandos del firmware</h4>

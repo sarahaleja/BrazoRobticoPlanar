@@ -113,3 +113,10 @@ ol.linea li::before{content:"";position:absolute;left:-7px;top:.45em;width:12px;
 .con-log{height:440px;overflow:auto;background:var(--superficie);border:1px solid var(--borde);border-radius:6px;padding:.5em .7em;font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap}
 .con-log .tx{color:var(--acento);font-weight:700}.con-log .err{color:var(--malo)}.con-log .info{color:var(--tenue)}
 #con-lienzo{width:100%;max-width:520px;height:auto}
+.medidor{border:1px solid var(--borde);border-radius:8px;padding:.7em 1em;margin:.6em 0;background:var(--superficie);font-family:system-ui,sans-serif}
+.med-fila{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px}.med-etq{font-weight:600;color:var(--tenue)}
+.med-num{font-size:2.6em;line-height:1.1;font-variant-numeric:tabular-nums}.med-unid{color:var(--tenue)}.med-pct{font-weight:600}
+.med-delta{color:var(--tenue)}.med-ok{margin-left:auto;font-weight:700;color:var(--c3)}
+.med-pista{position:relative;height:16px;border-radius:8px;background:var(--fondo);border:1px solid var(--borde);margin:.5em 0 .2em;overflow:visible}
+.med-barra{height:100%;border-radius:8px;width:0;transition:width .4s,background .4s}
+.med-umbral{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--texto)}
