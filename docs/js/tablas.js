@@ -66,6 +66,12 @@ window.mediana = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >
         rs.filter(r => r.pasos_greedy_final === r.pasos_minimos).length + ' de ' + rs.length];
     });
     tabla('tabla-resultados', ['Objetivo', 'Episodio de convergencia (mediana / peor)', 'Movimientos de la política aprendida / mínimo', 'Éxito en los últimos 50 episodios', 'Semillas con camino mínimo'], filas);
+    const nSem = resumen.filter(r => r.objetivo === Object.keys(por)[0]).length;
+    const optimos = Object.entries(por).map(([k, rs]) => [k, rs.filter(r => r.pasos_greedy_final === r.pasos_minimos).length]);
+    explicar('curvas', {
+      muestra: 'las curvas de aprendizaje del modelo de diseño, una por objetivo. La métrica se elige con los botones de arriba; la línea es la mediana de las semillas y la banda sombreada va de la peor a la mejor semilla. Pasa el cursor para ver los valores de un episodio.',
+      observa: `al principio la recompensa es muy negativa y los movimientos son muchos (el agente explora casi al azar); en pocas decenas de episodios la recompensa sube, los movimientos bajan y la banda se estrecha. Semillas cuya política final sigue el camino más corto: ${optimos.map(([k, n]) => `${k}: ${n} de ${nSem}`).join('; ')}.`,
+      conclusion: 'el agente aprende los cuatro objetivos en el modelo. P1 y P4 llegan al camino mínimo en casi todas las semillas; P2 y P3 quedan unos movimientos por encima, por el término de acercamiento de la recompensa, que acelera el aprendizaje a cambio de caminos algo más largos. Este modelo se usó para diseñar el agente antes de tener el robot; los resultados reales están en la pestaña Pruebas.' });
   } else falta('tabla-resultados');
 
   // Barrido

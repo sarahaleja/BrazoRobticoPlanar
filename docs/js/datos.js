@@ -48,3 +48,21 @@ window.cargarDatos = (async () => {
   });
   return { params, alc, meta, resumen, episodios, barrido, tray, valor };
 })();
+
+// Recuadro de lectura debajo de una gráfica: qué muestra, qué se observa y qué se concluye.
+// Se reemplaza cada vez que la gráfica cambia (selector de objetivo, episodio, etc.).
+window.explicar = (cont, partes) => {
+  const c = typeof cont === 'string' ? document.getElementById(cont) : cont;
+  if (!c) return;
+  // En una fila de dos gráficas, las explicaciones van debajo de la fila, en el mismo orden
+  const fila = c.parentElement.classList.contains('dos') ? c.parentElement : null, ancla = fila || c, id = c.id;
+  let d = null, ultimo = ancla;
+  for (let n = ancla.nextElementSibling; n && n.classList.contains('lectura'); n = n.nextElementSibling) { if (n.dataset.de === id) d = n; ultimo = n; }
+  if (!d) { d = document.createElement('div'); d.className = 'lectura'; d.dataset.de = id;
+    if (fila) { const t = c.querySelector('h4'); d.dataset.titulo = t ? t.textContent : ''; }
+    ultimo.after(d); }
+  if (fila) { const t = c.querySelector('h4'); if (t) partes = { ...partes, titulo: t.textContent }; }
+  const r = [['Qué muestra', partes.muestra], ['Qué se observa', partes.observa], ['Conclusión', partes.conclusion]].filter(([, t]) => t);
+  d.innerHTML = (partes.titulo ? `<p class="lectura-tit">${partes.titulo}</p>` : '') + r.map(([k, t]) => `<p><b>${k}:</b> ${t}</p>`).join('');
+  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([d]).catch(() => {});
+};

@@ -76,6 +76,9 @@
     <p class="nota">TEÓRICO. Geometría, rangos operativos y consignas leídos de <a href="#codigo=config/robot_params.json"><code>robot_params.json</code></a> (<code>montaje_experimental</code>). Convención en <a href="#codigo=04_modelado/cinematica_experimental.md"><code>cinematica_experimental.md</code></a>.</p>
   </div>
 </div>
+<div class="lectura"><p><b>Qué muestra:</b> el tablero visto desde arriba, con el origen en el eje del hombro. El brazo azul se dibuja con la cinemática directa a partir de las consignas β₁ y β₂ de los controles. Las siluetas tenues son las consignas de P1, P2 y P3, y el arco punteado, el alcance máximo (L₁ + L₂ = 200 mm).</p>
+<p><b>Cómo usarla en la sustentación:</b> en la pose inicial (90°, 90°) el brazo apunta recto hacia adelante. Mover β₁ gira todo el brazo alrededor del hombro, y mover β₂ dobla el codo. El agente nunca hace este cálculo al revés (de posición a ángulos): solo prueba movimientos de ±5° o ±15° y observa la recompensa.</p>
+<p><b>Conclusión:</b> la cinemática directa sirve para dibujar y estimar la distancia al objetivo; el aprendizaje no la necesita.</p></div>
 <table id="tabla-consignas" class="datos"></table>
 <p class="nota">Las consignas de P1, P2 y P3 se fijaron moviendo el brazo hasta cada objetivo. La diferencia con el diseño es una discrepancia nominal, no un error medido: la posición real de la punta no se midió con metrología.</p>
 
@@ -294,6 +297,9 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
   <canvas id="tr-lienzo" width="560" height="360" aria-label="Trayectoria del brazo en simulación"></canvas>
   <div class="tr-controles"><button id="tr-play" type="button">Reproducir</button><input id="tr-paso" type="range" min="0" value="0" aria-label="Paso"><span id="tr-info" class="mono"></span></div>
 </div>
+<div class="lectura"><p><b>Qué muestra:</b> el recorrido del brazo simulado en distintos momentos del entrenamiento del modelo de diseño: el episodio 1, los episodios 20, 40 y 100, y la política final sin exploración.</p>
+<p><b>Qué se observa:</b> en el episodio 1 el brazo deambula casi al azar; con los episodios el recorrido se vuelve cada vez más directo hasta el objetivo.</p>
+<p><b>Conclusión:</b> es la forma visual de ver el aprendizaje: la tabla Q va guardando qué movimiento conviene en cada pose y el agente deja de explorar caminos inútiles.</p></div>
 
 <h4>Curvas de aprendizaje</h4>
 <p>Cada panel es un objetivo. La línea es la mediana de las semillas y la banda, el rango entre la peor y la mejor.</p>

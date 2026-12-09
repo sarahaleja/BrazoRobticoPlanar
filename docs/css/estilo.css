@@ -102,3 +102,6 @@ ol.linea li::before{content:"";position:absolute;left:-7px;top:.45em;width:12px;
 .comando{display:flex;align-items:flex-start;gap:8px;background:var(--superficie);border:1px solid var(--borde);border-radius:6px;padding:.2em .6em}
 .comando pre{flex:1;margin:.5em 0;font-size:14px;overflow-x:auto}.comando .boton{margin-top:.6em}
 .galeria3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.lectura{background:var(--superficie);border:1px solid var(--borde);border-left:4px solid var(--acento);border-radius:6px;padding:.5em 1em;margin:.2em 0 1.2em;font-size:.95em}
+.lectura p{margin:.35em 0}.lectura b{font-family:system-ui,sans-serif;font-size:.92em;color:var(--acento)}
+.lectura-tit{font:600 13px system-ui,sans-serif;color:var(--tenue);margin-bottom:.2em}
