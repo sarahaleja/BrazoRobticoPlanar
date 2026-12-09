@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install numpy matplotlib
+      - run: pip install numpy matplotlib pandas
       - run: |
           mkdir -p _site && cp -r docs/. _site/ && mkdir -p _site/data
           cp config/robot_params.json _site/data/
@@ -26,6 +26,7 @@ jobs:
           cp $S/barrido_2026-12-01/barrido.csv _site/data/sim/
           python 05_simulacion/animacion.py --json _site/data/sim/trayectorias.json
           cp 03_electronica/figuras/*.svg _site/figuras/
+          python 07_validacion/analizar_caracterizacion_ldr.py
           python docs/construir_datos.py _site/data
       - uses: actions/upload-pages-artifact@v3
         with: {path: _site}

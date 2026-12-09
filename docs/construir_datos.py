@@ -72,6 +72,18 @@ def copiar(destino: Path) -> None:
                 t = destino / d / f.relative_to(RAIZ / o)
                 t.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(f, t)
+    # Salidas de 07_validacion/analizar_caracterizacion_ldr.py (el flujo de Pages lo ejecuta antes de este script)
+    graf, proc = VAL / "graficas" / "caracterizacion_ldr", VAL / "datos_procesados"
+    t = destino / "ldr_analisis"
+    t.mkdir(parents=True, exist_ok=True)
+    indice = {"graficas": [], "csv": []}
+    for f in sorted(graf.glob("*.png")) if graf.exists() else []:
+        shutil.copy2(f, t / f.name)
+        indice["graficas"].append(f.name)
+    for f in sorted(proc.glob("*.csv")):
+        shutil.copy2(f, t / f.name)
+        indice["csv"].append(f.name)
+    (t / "indice.json").write_text(json.dumps(indice, ensure_ascii=False, indent=1))
     # Estudios con marca de tiempo: se toma la corrida más reciente de cada uno
     for nombre in ("sensibilidad_hiperparametros", "analisis_convergencia"):
         corridas = sorted(p for p in (VAL / "resultados" / nombre).iterdir() if p.is_dir())

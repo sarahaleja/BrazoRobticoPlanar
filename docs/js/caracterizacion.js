@@ -73,3 +73,37 @@ window.desv = (a) => { const m = media(a); return Math.sqrt(a.reduce((s, x) => s
   $('tabla-ldr').innerHTML = '<tr><th>Objetivo</th><th>Fondo, media ± s</th><th>LED encendido, media</th><th>Rango del mapa 5×5</th><th>Celdas saturadas</th><th>Sensibilidad servo 1 [ADC/°]</th><th>Sensibilidad servo 2 [ADC/°]</th><th>Retorno, media ± s</th></tr>' +
     filas.map(f => `<tr>${f.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
 })();
+
+// Salidas de 07_validacion/analizar_caracterizacion_ldr.py (copiadas por docs/construir_datos.py)
+(async () => {
+  const $ = (id) => document.getElementById(id), base = 'data/ldr_analisis/';
+  const boton = $('copiar-cmd');
+  if (boton) boton.onclick = async () => {
+    const txt = boton.parentElement.querySelector('code').textContent;
+    try { await navigator.clipboard.writeText(txt); boton.textContent = 'Copiado'; } catch { boton.textContent = 'Selecciona y copia'; }
+    setTimeout(() => { boton.textContent = 'Copiar'; }, 1800);
+  };
+  const [ind, maxs] = await Promise.all([leerJSON(base + 'indice.json'), leerTabla(base + 'maximos_locales.csv')]);
+  if (!ind || !ind.graficas.length) {
+    $('an-galeria').innerHTML = '<p class="pend">Las gráficas se generan al publicar el sitio; en esta vista no están disponibles. Ejecuta el script para obtenerlas.</p>';
+  } else {
+    const TIPOS = { 'Mapas de calor': 'mapa', 'Superficies 3D': 'superficie', 'Barridos angulares': 'barridos', 'Repetibilidad': 'repetibilidad' };
+    selector($('sel-an-tipo'), Object.keys(TIPOS), (t) => {
+      const fs = ind.graficas.filter(g => g.startsWith(TIPOS[t] + '_'));
+      $('an-galeria').innerHTML = fs.map(f => `<figure class="fig"><a href="${base}${f}" target="_blank" rel="noopener"><img src="${base}${f}" alt="${t}, ${f.replace(/.*_(P\d)\.png/, '$1')}" loading="lazy"></a>
+        <figcaption>${f.replace(/.*_(P\d)\.png/, '$1')} · <code>${f}</code></figcaption></figure>`).join('');
+    });
+  }
+  if (maxs) {
+    $('tabla-maximos').innerHTML = '<tr><th>Objetivo</th><th>β₁ [°]</th><th>β₂ [°]</th><th>ADC</th><th>¿Global?</th></tr>' +
+      maxs.map(r => `<tr><td>${r.objetivo}</td><td>${fmt(r.servo1_deg, 2)}</td><td>${fmt(r.servo2_deg, 2)}</td><td>${fmt(r.adc, 2)}</td><td>${r.global_matriz === 'True' ? 'sí' : 'no'}</td></tr>`).join('');
+    // ¿El máximo global coincide con la consigna del objetivo?
+    const p = (await window.cargarDatos).params, c = p && p.montaje_experimental.consignas_deg;
+    if (c) $('an-max-nota').innerHTML = maxs.filter(r => r.global_matriz === 'True').map(r => {
+      const k = c[r.objetivo], igual = k && Math.abs(k[0] - r.servo1_deg) < .01 && Math.abs(k[1] - r.servo2_deg) < .01;
+      return `<b>${r.objetivo}:</b> el máximo global ${igual ? 'coincide con la consigna' : `está en (${fmt(r.servo1_deg, 2)}°, ${fmt(r.servo2_deg, 2)}°), no en la consigna (${fmt(k[0], 2)}°, ${fmt(k[1], 2)}°)`}.`;
+    }).join(' ');
+  } else $('tabla-maximos').outerHTML = '<p class="pend">La tabla de máximos locales se genera al publicar el sitio.</p>';
+  if (ind && ind.csv.length) $('an-csv').innerHTML = ind.csv.map(f => `<a class="boton" href="${base}${f}" download>${f}</a>`).join('');
+  else $('an-csv').innerHTML = '<p class="pend">Los CSV se generan al publicar el sitio.</p>';
+})();

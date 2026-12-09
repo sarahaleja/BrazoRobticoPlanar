@@ -170,6 +170,42 @@
 <table id="tabla-ldr" class="datos"></table>
 <p class="nota">Sensibilidad: cambio medio del ADC por grado entre la consigna y ±5°. Mismo cálculo que <a href="#codigo=07_validacion/analizar_caracterizacion_ldr.py"><code>analizar_caracterizacion_ldr.py</code></a>. Datos crudos y condiciones en <a href="#codigo=07_validacion/datos_crudos/caracterizacion_ldr/README.md"><code>caracterizacion_ldr/README.md</code></a>. Sketch: <a href="#codigo=06_firmware/pruebas/CaracterizacionLDR/CaracterizacionLDR.ino"><code>CaracterizacionLDR.ino</code></a>.</p>
 <p><b>Qué se concluyó:</b> el LED satura la LDR solo en una vecindad de pocos grados alrededor de cada objetivo, así que una lectura alta confirma la llegada. El fondo cambia con la luz ambiente, pero se mantiene muy por debajo de los umbrales de llegada usados (4000 en P1 y P3, 3700 en P2).</p>
+
+<h3 id="analisis-ldr">6. Análisis reproducible: <code>analizar_caracterizacion_ldr.py</code></h3>
+<p>Todo el procesamiento de la caracterización está en un solo script de Python que usa NumPy, Pandas y Matplotlib. Lee los CSV crudos sin modificarlos y genera las gráficas y tablas de esta tabla:</p>
+<div class="botones">
+  <a class="boton primario" href="https://github.com/sarahaleja/BrazoRobticoPlanar/blob/main/07_validacion/analizar_caracterizacion_ldr.py" target="_blank" rel="noopener">Ver el código en GitHub</a>
+  <a class="boton" href="#codigo=07_validacion/analizar_caracterizacion_ldr.py">Ver el código aquí</a>
+  <a class="boton" href="https://github.com/sarahaleja/BrazoRobticoPlanar/tree/main/07_validacion/datos_crudos/caracterizacion_ldr" target="_blank" rel="noopener">Datos experimentales originales</a>
+</div>
+<table class="datos izq">
+<tr><th>Análisis</th><th>Archivos generados</th><th>Dónde quedan</th></tr>
+<tr><td>Mapas de calor</td><td>3 gráficas (<code>mapa_P*.png</code>)</td><td rowspan="4"><code>07_validacion/graficas/caracterizacion_ldr/</code></td></tr>
+<tr><td>Superficies de respuesta 3D</td><td>3 gráficas (<code>superficie_P*.png</code>)</td></tr>
+<tr><td>Barridos angulares</td><td>3 gráficas (<code>barridos_P*.png</code>)</td></tr>
+<tr><td>Análisis de repetibilidad</td><td>3 gráficas (<code>repetibilidad_P*.png</code>)</td></tr>
+<tr><td>Matrices experimentales 5 × 5</td><td>3 CSV (<code>matriz_P*.csv</code>)</td><td rowspan="4"><code>07_validacion/datos_procesados/</code></td></tr>
+<tr><td>Estadística descriptiva</td><td>1 CSV (<code>estadisticas_objetivos.csv</code>)</td></tr>
+<tr><td>Identificación de máximos locales</td><td>1 CSV (<code>maximos_locales.csv</code>)</td></tr>
+<tr><td>Sensibilidad angular</td><td>incluida en las estadísticas</td></tr>
+</table>
+<p>Para reproducir el análisis, desde la raíz del repositorio:</p>
+<div class="comando"><pre><code>git pull origin main
+python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="button" class="boton" id="copiar-cmd">Copiar</button></div>
+<p class="nota">Requiere Python 3 con <code>numpy</code>, <code>pandas</code> y <code>matplotlib</code> (<code>pip install numpy pandas matplotlib</code>). El sitio ejecuta este mismo script cada vez que se publica, así que las gráficas de abajo son sus salidas sin retocar.</p>
+
+<h4>Gráficas generadas por el script</h4>
+<div class="filtros" role="group" aria-label="Tipo de gráfica" id="sel-an-tipo"></div>
+<div id="an-galeria" class="galeria3"></div>
+
+<h4>Máximos locales del mapa 5 × 5</h4>
+<p>Celdas cuya lectura supera a sus cuatro vecinas. «Global» indica el máximo de todo el mapa del objetivo.</p>
+<table id="tabla-maximos" class="datos"></table>
+<p id="an-max-nota"></p>
+
+<h4>Archivos CSV generados</h4>
+<div id="an-csv" class="botones"></div>
+
 </div>
 </section>
 

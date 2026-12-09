@@ -96,3 +96,9 @@ ol.linea li::before{content:"";position:absolute;left:-7px;top:.45em;width:12px;
 @media (max-width:760px){.dos,.codigo{grid-template-columns:1fr}#cod-lista{position:static;max-height:40vh}header h1{font-size:1.5em}#pestanas button{padding:.5em .6em}}
 .aviso{font:14px/1.5 system-ui,sans-serif;border-left:3px solid var(--pend);padding:.4em .8em;background:var(--superficie)}
 .aviso:empty{display:none}
+.botones{display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0}.botones .boton{margin-left:0}
+.boton.primario{background:var(--acento);border-color:var(--acento);color:var(--superficie);font-weight:600}
+.boton:hover{border-color:var(--acento)}button.boton{cursor:pointer;background:var(--superficie);color:var(--acento)}
+.comando{display:flex;align-items:flex-start;gap:8px;background:var(--superficie);border:1px solid var(--borde);border-radius:6px;padding:.2em .6em}
+.comando pre{flex:1;margin:.5em 0;font-size:14px;overflow-x:auto}.comando .boton{margin-top:.6em}
+.galeria3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
