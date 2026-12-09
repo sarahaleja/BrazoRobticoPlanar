@@ -120,3 +120,39 @@ ol.linea li::before{content:"";position:absolute;left:-7px;top:.45em;width:12px;
 .med-pista{position:relative;height:16px;border-radius:8px;background:var(--fondo);border:1px solid var(--borde);margin:.5em 0 .2em;overflow:visible}
 .med-barra{height:100%;border-radius:8px;width:0;transition:width .4s,background .4s}
 .med-umbral{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--texto)}
+/* Teoría: diagramas técnicos (SVG con variables de color: válidos en modo claro y oscuro) */
+.indice-teo{font:14px system-ui,sans-serif;border:1px solid var(--borde);border-radius:8px;padding:.6em 1em;margin:1em 0;background:var(--superficie)}
+.indice-teo ol{columns:3 220px;margin:0;padding-left:1.4em}.indice-teo li{margin:.15em 0}
+.diag{margin:1.6em auto}.diag svg{width:100%;height:auto;display:block}
+.diag figcaption{font:13.5px/1.5 system-ui,sans-serif;color:var(--tenue);margin-top:.6em}
+.dg text{font:13px system-ui,sans-serif;fill:var(--texto)}
+.dg .b{font-weight:600}.dg .s,.dg .c{font-size:11.5px;fill:var(--tenue)}.dg .c{fill:var(--texto)}.dg .e{font-size:11.5px;fill:var(--tenue);font-style:italic}
+.dg .m{font:italic 15px Georgia,"Times New Roman",serif}.dg .blanco{fill:#fff;font-weight:600}
+.dg .caja{fill:var(--superficie);stroke:var(--texto);stroke-width:1.1}
+.dg .ag{stroke:var(--acento);stroke-width:1.7}.dg .en{stroke:var(--exp);stroke-width:1.7}.dg .inv{stroke:var(--malo);stroke-width:1.7}
+.dg .dec{fill:var(--fondo);stroke:var(--pend);stroke-width:1.5}.dg .ini{fill:var(--fondo);stroke:var(--texto);stroke-width:1.3}
+.dg .fl{fill:none;stroke:var(--texto);stroke-width:1.3;marker-end:url(#dg-fl)}.dg .fl.ret{stroke-dasharray:5 4;stroke:var(--tenue)}
+.dg .zona{fill:none;stroke:var(--tenue);stroke-width:1.1;stroke-dasharray:6 4}
+.dg .cota{stroke:var(--tenue);stroke-width:.9;fill:none;marker-start:url(#dg-ct);marker-end:url(#dg-ct)}
+.dg .aux{stroke:var(--tenue);stroke-width:.9;fill:none;stroke-dasharray:4 3}
+.dg .eje{stroke:var(--acento);stroke-width:.9;stroke-dasharray:10 3 2 3;fill:none}.dg .eje2{stroke:var(--tenue);stroke-width:1;fill:none}
+.dg .pieza{fill:var(--tablero);stroke:var(--texto);stroke-width:1.3}.dg .hueco{fill:var(--superficie);stroke:var(--texto);stroke-width:1}
+.dg .obj{fill:var(--c4);fill-opacity:.35;stroke:var(--texto);stroke-width:1.3}.dg .ldr,.dg .ldrp{fill:var(--c2);stroke:var(--texto);stroke-width:1}
+.dg .w{fill:none;stroke-width:2.2;stroke-linejoin:round}.dg .w-pot{stroke:var(--malo)}.dg .w-sig{stroke:var(--c1)}.dg .w-gnd{stroke:var(--c7)}
+.dg .sym{fill:none;stroke:var(--texto);stroke-width:1.5}.dg .nodo{fill:var(--texto)}
+.dg .vec1{stroke:var(--c1);stroke-width:4;stroke-linecap:round;fill:none}.dg .vec2{stroke:var(--c2);stroke-width:4;stroke-linecap:round;fill:none}
+.dg .dist{stroke:var(--malo);stroke-width:1.5;stroke-dasharray:5 3;fill:none}.dg .arco{fill:none;stroke:var(--texto);stroke-width:1}
+.dg .marco{fill:none;stroke:var(--borde)}.dg .vec{fill:none;stroke:var(--acento);stroke-width:1.6}.dg .ini0{fill:var(--acento);stroke:var(--superficie);stroke-width:1.5}
+.dg .pt{fill:var(--tenue)}.dg .ac5{stroke:var(--c3);stroke-width:3.5;marker-end:url(#dg-f3);fill:none}.dg .ac15{stroke:var(--c1);stroke-width:2;stroke-dasharray:6 3;marker-end:url(#dg-f1);fill:none}
+.dg .greedy{fill:var(--acento)}.dg .explora{fill:var(--pend)}
+.teo-tarjetas{margin:1em 0}
+table.req td:first-child{font-weight:600}
+details.fn{border:1px solid var(--borde);border-radius:8px;margin:.6em 0;background:var(--superficie)}
+details.fn>summary{cursor:pointer;padding:.55em .9em;font:600 14.5px system-ui,sans-serif}
+details.fn[open]>summary{border-bottom:1px solid var(--borde)}
+details.fn .fn-tabla{margin:.8em .9em;width:calc(100% - 1.8em);font-size:14px}.fn-tabla th{width:200px;text-align:left;vertical-align:top}.fn-tabla td{text-align:left}
+details.fn .fn-codigo{padding:0 .9em .8em}.fn-fuente{font:12.5px system-ui,sans-serif;color:var(--tenue);margin:.3em 0}
+.fn-pre{max-height:520px;overflow:auto;border:1px solid var(--borde);border-radius:6px;margin:.3em 0 .6em}.fn-pre code{font-size:13px}
+h4.modulo{margin-top:1.4em}
+.dg .etq-fondo{fill:var(--superficie);fill-opacity:.92;stroke:var(--borde)}
+.dg .ac5{stroke-width:2.6}

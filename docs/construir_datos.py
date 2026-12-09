@@ -44,7 +44,8 @@ GRUPOS_CODIGO = [
                                                               "06_firmware/BrazoQLearningFinal/*.h"]),
     ("Firmware del ESP32 (versión de diseño, 4 acciones)", ["06_firmware/BrazoQLearning/*", "06_firmware/platformio.ini",
                                                 "06_firmware/test/paridad/*.cpp", "06_firmware/README.md"]),
-    ("Electrónica", ["03_electronica/calculos_electronica.py", "03_electronica/generar_figuras.py"]),
+    ("Mecánica", ["02_mecanica/inventario_cad.md", "02_mecanica/scripts/analizar_stl.py"]),
+    ("Electrónica", ["03_electronica/README.md", "03_electronica/calculos_electronica.py", "03_electronica/generar_figuras.py"]),
     ("Informes de las pruebas físicas", ["07_validacion/resultados/entrenamiento_fisico/*/README.md"]),
     ("Este sitio web", ["docs/construir_datos.py", "docs/js/*.js", ".github/workflows/pages.yml"]),
 ]

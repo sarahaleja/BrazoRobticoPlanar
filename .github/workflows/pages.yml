@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["docs/**", "config/**", "04_modelado/**", "03_electronica/**", "05_simulacion/**", "06_firmware/**", "07_validacion/**", ".github/workflows/pages.yml"]
+    paths: ["docs/**", "02_mecanica/**", "config/**", "04_modelado/**", "03_electronica/**", "05_simulacion/**", "06_firmware/**", "07_validacion/**", ".github/workflows/pages.yml"]
 permissions: {contents: read, pages: write, id-token: write}
 jobs:
   deploy:
