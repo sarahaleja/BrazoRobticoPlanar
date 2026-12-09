@@ -1,6 +1,6 @@
 // =====================================================================
 // config.h — GENERADO AUTOMÁTICAMENTE. NO EDITAR A MANO.
-// Fuente: config/robot_params.json  (huella sha256 6368fc04ff8d)
+// Fuente: config/robot_params.json  (huella sha256 8c06d6e6b3d6)
 // Regenerar: python3 04_modelado/scripts/generar_config_h.py
 // =====================================================================
 #pragma once
@@ -67,4 +67,4 @@ constexpr int LDR_UMBRAL_DELTA = 400;
 constexpr int MODO_EXITO = 1;
 constexpr int GUARDAR_CADA_EPISODIOS = 10;
 
-#define CONFIG_HUELLA "6368fc04ff8d"
+#define CONFIG_HUELLA "8c06d6e6b3d6"
