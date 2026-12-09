@@ -3,189 +3,283 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Brazo Planar Q-Learning</title>
-<meta name="description" content="Memoria técnica del brazo robótico planar de 2 GDL con un agente Q-Learning tabular en ESP32.">
+<meta name="description" content="Brazo robótico planar de 2 GDL con un agente Q-Learning tabular en ESP32: teoría, caracterización, pruebas en el robot, simulación y código.">
 <link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],tags:'ams'}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/languages/arduino.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script defer src="js/datos.js"></script>
-<script defer src="js/tablas.js"></script>
+<script defer src="js/graficos.js"></script>
+<script defer src="js/tablero.js"></script>
 <script defer src="js/cinematica.js"></script>
+<script defer src="js/caracterizacion.js"></script>
+<script defer src="js/pruebas.js"></script>
+<script defer src="js/tablas.js"></script>
 <script defer src="js/trayectorias.js"></script>
 <script defer src="js/curvas.js"></script>
+<script defer src="js/estudios.js"></script>
+<script defer src="js/codigo.js"></script>
+<script defer src="js/pestanas.js"></script>
 </head>
 <body>
 <header>
   <p class="sub">Diseño de Agentes Inteligentes 2026-2 · Ingeniería Física · Universidad del Cauca</p>
-  <h1>Brazo robótico planar de 2 DOF que aprende a alcanzar objetivos con Q-Learning</h1>
-  <p class="lead">Un agente de Q-Learning tabular, ejecutado en un ESP32, aprende por ensayo y error a mover dos servomotores para llevar la punta del brazo hasta un botón iluminado. No conoce la cinemática inversa: solo recibe recompensas.</p>
+  <h1>Brazo robótico planar de 2 GDL que aprende a alcanzar objetivos con Q-Learning</h1>
+  <p class="lead">Un agente de Q-Learning tabular, ejecutado en un ESP32, aprende por ensayo y error a mover dos servomotores hasta que la fotorresistencia del objetivo detecta la luz del LED del brazo. No usa cinemática inversa: solo recibe recompensas.</p>
   <div class="etiquetas">
     <span class="et teo">TEÓRICO: modelo y cálculos</span>
     <span class="et sim">SIMULADO: resultados en Python</span>
-    <span class="et exp">EXPERIMENTAL: pendiente</span>
+    <span class="et exp">EXPERIMENTAL: medido en el robot</span>
   </div>
-  <p class="enlaces"><a href="https://github.com/sarahaleja/BrazoRobticoPlanar">Repositorio</a> · <a href="https://colab.research.google.com/github/sarahaleja/BrazoRobticoPlanar/blob/main/05_simulacion/Robot2GDL_QLearning_Proceso.ipynb">Cuaderno en Colab</a> · <a href="#codigo">Dónde está cada código</a></p>
+  <p class="enlaces"><a href="https://github.com/sarahaleja/BrazoRobticoPlanar">Repositorio en GitHub</a> · <a href="https://colab.research.google.com/github/sarahaleja/BrazoRobticoPlanar/blob/main/05_simulacion/Robot2GDL_QLearning_Proceso.ipynb">Cuaderno en Colab</a></p>
 </header>
-<nav id="indice" aria-label="Índice"></nav>
+
+<nav id="pestanas" role="tablist" aria-label="Secciones">
+  <button role="tab" data-tab="teoria" aria-controls="teoria">Teoría y proceso</button>
+  <button role="tab" data-tab="caracterizacion" aria-controls="caracterizacion">Caracterización</button>
+  <button role="tab" data-tab="pruebas" aria-controls="pruebas">Pruebas</button>
+  <button role="tab" data-tab="simulacion" aria-controls="simulacion">Simulación</button>
+  <button role="tab" data-tab="codigo" aria-controls="codigo">Código</button>
+</nav>
+
 <main>
-
-<section id="resumen"><h2>1. Resumen</h2>
+<!-- ======================= TEORÍA Y PROCESO ======================= -->
+<section id="teoria" class="pestana" role="tabpanel" aria-label="Teoría y proceso">
+<h2>Teoría y proceso</h2>
 <div class="tarjetas" id="tarjetas"></div>
-<p>El brazo tiene dos eslabones de <span data-p="geometria.L1_mm"></span> mm y <span data-p="geometria.L2_mm"></span> mm movidos por servos SG90. En el extremo del eslabón 2 va una fotorresistencia (LDR) y en el botón objetivo, un LED rojo. El botón se coloca a mano en una de cuatro posiciones (P1 a P4). El agente parte siempre de la pose <span data-p="articulaciones.q_inicial_deg"></span> y aprende, con una tabla Q por objetivo, qué movimiento de ±<span data-p="mdp_preliminar.delta_q_deg"></span>° conviene en cada pose. Llega cuando la LDR ve la luz del LED.</p>
-<p>Esta página reúne el modelo, la simulación y la implementación. Cada resultado indica su naturaleza: <b>teórico</b> (sale del modelo), <b>simulado</b> (sale de la simulación en Python) o <b>experimental</b> (medido en el robot; aún no hay mediciones). Los parámetros se leen en vivo de <code>config/robot_params.json</code>, la fuente única del proyecto.</p>
-</section>
 
-<section id="problema"><h2>2. Problema y restricciones</h2>
+<h3 id="problema">1. Problema y restricciones</h3>
 <ul>
-  <li><b>Tarea:</b> llevar la punta desde la pose inicial hasta el objetivo activo con el menor número de movimientos.</li>
-  <li><b>Algoritmo:</b> solo Q-Learning tabular con política ε-greedy, como se pide en la asignatura.</li>
-  <li><b>Prohibida la cinemática inversa:</b> el agente nunca calcula qué ángulos corresponden a un punto. La cinemática directa (ángulos → posición) solo se usa para dibujar el brazo y, en simulación, para estimar la distancia al objetivo.</li>
-  <li><b>Demostración:</b> al menos dos posiciones del objetivo en el robot real; informe IEEE de máximo 6 páginas.</li>
+  <li><b>Tarea:</b> llevar el extremo del brazo desde la pose inicial hasta el objetivo activo del tablero en el menor número de movimientos.</li>
+  <li><b>Algoritmo:</b> solo Q-Learning tabular con política ε-greedy, como exige la asignatura.</li>
+  <li><b>Prohibida la cinemática inversa:</b> el agente nunca calcula qué ángulos corresponden a un punto. La cinemática directa (ángulos → posición) solo se usa para dibujar el brazo y estimar la distancia al objetivo.</li>
+  <li><b>Demostración:</b> al menos dos posiciones del objetivo en el robot real e informe IEEE de máximo 6 páginas.</li>
 </ul>
-</section>
 
-<section id="arquitectura"><h2>3. Arquitectura del sistema</h2>
-<figure class="fig"><img src="figuras/fig1_arquitectura.svg" alt="Diagrama de bloques: PC, ESP32, servos, brazo, LDR y LED" loading="lazy">
-<figcaption><b>Figura 1.</b> Arquitectura funcional. El ESP32 ejecuta el agente, genera el PWM de los servos, enciende el LED y lee la LDR. El PC solo envía comandos y registra datos por USB.</figcaption></figure>
-</section>
+<h3 id="montaje">2. Montaje experimental y cinemática directa</h3>
+<p>El brazo tiene dos eslabones de <span data-p="montaje_experimental.geometria.L1_mm"></span> mm y <span data-p="montaje_experimental.geometria.L2_mm"></span> mm movidos por servos SG90, sobre un tablero de <span data-p="montaje_experimental.geometria.tablero_mm.0"></span> × <span data-p="montaje_experimental.geometria.tablero_mm.1"></span> mm. El origen está en el eje del hombro: \(y\) apunta hacia el brazo extendido en la pose (90°, 90°) y \(x\) hacia la derecha mirando desde la base. Los servos reciben consignas \(\beta_1, \beta_2\), que se convierten en ángulos geométricos así:</p>
+<p>\[ \theta_1 = 180^\circ - \beta_1,\qquad \theta_2 = 90^\circ - \beta_2 \]</p>
+<p>\[ x = L_1\cos\theta_1 + L_2\cos(\theta_1+\theta_2),\qquad y = L_1\sin\theta_1 + L_2\sin(\theta_1+\theta_2) \quad [\mathrm{mm}] \]</p>
+<p>Mueve los controles para ver la pose. Avanzan de 5° en 5°, igual que la malla de estados del agente. Las siluetas tenues marcan las consignas medidas de cada objetivo.</p>
+<div class="fk" id="fk-exp">
+  <canvas id="fk-lienzo" width="520" height="440" aria-label="Tablero y brazo dibujados con cinemática directa"></canvas>
+  <div class="controles">
+    <label>β₁ (servo 1) <input id="b1" type="range"> <output id="b1v"></output>°</label>
+    <label>β₂ (servo 2) <input id="b2" type="range"> <output id="b2v"></output>°</label>
+    <p class="mono" id="fk-th"></p>
+    <p>Punta: <span class="mono" id="fk-xy"></span></p>
+    <p>Distancia a cada objetivo: <span id="fk-d"></span></p>
+    <p class="nota">TEÓRICO. Geometría, rangos operativos y consignas leídos de <a href="#codigo=config/robot_params.json"><code>robot_params.json</code></a> (<code>montaje_experimental</code>). Convención en <a href="#codigo=04_modelado/cinematica_experimental.md"><code>cinematica_experimental.md</code></a>.</p>
+  </div>
+</div>
+<table id="tabla-consignas" class="datos"></table>
+<p class="nota">Las consignas de P1, P2 y P3 se fijaron moviendo el brazo hasta cada objetivo. La diferencia con el diseño es una discrepancia nominal, no un error medido: la posición real de la punta no se midió con metrología.</p>
 
-<section id="cinematica"><h2>4. Geometría y cinemática directa</h2>
-<p>Con \(q_1\) medido desde el eje \(x\) y \(q_2\) relativo al eslabón 1, la posición de la punta es:</p>
-<p>\[ x = L_1\cos q_1 + L_2\cos(q_1+q_2),\qquad y = L_1\sin q_1 + L_2\sin(q_1+q_2) \quad [\mathrm{mm}] \]</p>
-<p>Mueve los controles para ver la pose y la distancia a cada objetivo. Los controles avanzan de 5° en 5°, igual que la malla del MDP.</p>
-<div class="fk"><canvas id="lienzo" width="520" height="340" aria-label="Brazo planar dibujado con cinemática directa"></canvas>
-<div class="controles"><label>q₁ <input id="q1" type="range" min="0" max="180" step="5"> <output id="q1v"></output>°</label>
-<label>q₂ <input id="q2" type="range" min="0" max="150" step="5"> <output id="q2v"></output>°</label>
-<p id="fkout" class="mono"></p><p class="nota">TEÓRICO. Rangos articulares y objetivos leídos de <code>robot_params.json</code> (estado provisional).</p></div></div>
-<h3>Alcanzabilidad de los objetivos</h3>
-<p>Como los ángulos solo toman múltiplos de 5°, la punta no puede llegar exactamente a cualquier punto. La tabla da, para cada objetivo, el estado de la malla más cercano (obtenido por barrido de cinemática directa, solo como verificación) y el error residual.</p>
-<table id="tabla-alc" class="datos"></table>
-</section>
+<h3 id="optica">3. Detección óptica de la llegada</h3>
+<p>Un LED en el extremo del eslabón 2 ilumina el objetivo, y una fotorresistencia (LDR) fija en el objetivo forma un divisor de tensión con una resistencia de <span data-p="montaje_experimental.ldr.resistencia_divisor_ohm"></span> Ω a <span data-p="montaje_experimental.ldr.alimentacion_v"></span> V. El ESP32 la lee en el GPIO <span data-p="montaje_experimental.ldr.gpio"></span> con el ADC de <span data-p="montaje_experimental.ldr.adc_bits"></span> bits (0–<span data-p="montaje_experimental.ldr.adc_max"></span>). Cada lectura promedia <span data-p="montaje_experimental.ldr.muestras"></span> muestras separadas <span data-p="montaje_experimental.ldr.intervalo_ms"></span> ms, tras esperar <span data-p="montaje_experimental.ldr.asentamiento_ms"></span> ms a que el servo se asiente. Cuanto más cerca está el LED, mayor es la lectura.</p>
+<p>\[ \text{llegó} \iff n_{\text{ADC}} \ge U \ \text{ y } \ d \le 30\ \text{mm} \]</p>
+<p>En las pruebas se usó \(U = 4000\) en P1 y P3, y \(U = 3700\) en P2. Ambos valores quedan muy por encima del fondo medido (pestaña <a href="#caracterizacion">Caracterización</a>). La distancia \(d\) es la nominal que da la cinemática directa.</p>
+<p class="nota">La disposición LED en el brazo y LDR en el objetivo es la que se usó en las pruebas, según <code>montaje_experimental.ldr</code> y el informe de caracterización. Invierte la decisión de diseño D-12.</p>
 
-<section id="mdp"><h2>5. El entorno como proceso de decisión de Markov</h2>
-<p>Para aplicar Q-Learning, el problema se formula como un MDP: un conjunto de estados, de acciones, una regla de transición y una recompensa.</p>
-<h3>Estados</h3>
-<p>El estado es la pose discreta \(s=(i_1,i_2)\), con \(q_1 = 5\,i_1\) y \(q_2 = 5\,i_2\) en grados. Con los rangos articulares actuales hay <b><span id="n-estados"></span></b> estados. Cada estado se guarda con el índice plano \(s = i_1 N_2 + i_2\), idéntico en Python y en el firmware.</p>
-<h3>Acciones</h3>
-<p>Cuatro acciones: subir o bajar \(q_1\) 5°, o subir o bajar \(q_2\) 5°. No existe «quedarse quieto»: con un costo por paso nunca conviene.</p>
-<h3>Transición</h3>
-<p>Es determinista en el modelo: \(s' = s + \Delta(a)\). Si el movimiento saldría del rango articular, el brazo no se mueve (\(s'=s\)) y se penaliza.</p>
-<h3>Recompensa</h3>
-<p>\[ R(s,a,s') = r_{\text{paso}} + r_{\text{límite}}\,[\text{fuera de rango}] + r_{\text{meta}}\,[s'\ \text{es meta}] + \underbrace{\gamma\,\Phi(s') - \Phi(s)}_{F(s,s')},\qquad \Phi(s) = -\frac{d(s,P_k)}{\lambda} \]</p>
-<table id="tabla-recompensa" class="datos izq"></table>
-<p>El término \(F\) es una <b>recompensa de acercamiento basada en potencial</b> (Ng, Harada y Russell, 1999): orienta la exploración hacia el objetivo sin cambiar cuál es la mejor política. Se comprobó numéricamente que, en cualquier trayectoria, \(\sum_t \gamma^t F_t = \gamma^T\Phi(s_T) - \Phi(s_0)\).</p>
-<h3>Fin del episodio</h3>
+<h3 id="mdp">4. El problema como proceso de decisión de Markov</h3>
+<p>Para aplicar Q-Learning, el problema se formula como un MDP: estados, acciones, transición y recompensa. Esta es la formulación que corre en el robot (informes de <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P1/README.md">P1</a> y <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P2/README.md">P2</a>).</p>
 <ul>
-  <li><b>Meta (terminal):</b> en simulación, cuando la punta queda a menos de <span data-p="entorno.tolerancia_exito_mm"></span> mm del objetivo; en el robot, cuando la LDR detecta el LED.</li>
-  <li><b>Truncamiento:</b> a los <span data-p="mdp_preliminar.max_pasos_episodio"></span> pasos. No es terminal: el agente sigue estimando el valor del último estado.</li>
+  <li><b>Estados:</b> la pose discreta \(s=(\beta_1,\beta_2)\) en una malla de 5° dentro de los rangos operativos <span data-p="montaje_experimental.servos.rangos_operativos_deg.0"></span> y <span data-p="montaje_experimental.servos.rangos_operativos_deg.1"></span>: <b><span data-calc="estados"></span></b> estados. La tabla Q de 8 acciones ocupa <span data-calc="bytesQ"></span> en la RAM del ESP32.</li>
+  <li><b>Acciones:</b> 8, mover un servo ±5° o ±15°. La convención se comprobó con los propios registros seriales: cada acción produjo siempre el mismo cambio de consigna.</li>
+  <li><b>Transición:</b> el servo se mueve a la nueva consigna. Si la acción saldría del rango operativo, el brazo no se mueve (\(s'=s\)) y recibe −1.</li>
+  <li><b>Recompensa:</b> premia acercarse y aumentar la luz detectada, cobra un pequeño costo por movimiento y da +1 al llegar:</li>
 </ul>
-<table id="tabla-metas" class="datos"></table>
-<p class="nota">TEÓRICO. Los pasos mínimos son la distancia en la malla entre la pose inicial y el estado meta.</p>
-</section>
+<p>\[ r = \frac{d_{t} - d_{t+1}}{400} + \frac{n_{t+1} - n_{t}}{4095} - 0{,}01 + \mathbb{1}[\text{llegó}] \]</p>
+<ul>
+  <li><b>Fin del episodio:</b> al llegar (estado terminal) o al cumplir 100 pasos (truncamiento).</li>
+</ul>
+<table id="tabla-acciones" class="datos"></table>
+<p class="nota">EXPERIMENTAL. Conteo de transiciones válidas en los registros seriales de P1 y P2, extraídas por <a href="#codigo=docs/construir_datos.py"><code>docs/construir_datos.py</code></a>.</p>
 
-<section id="qlearning"><h2>6. El agente: Q-Learning tabular</h2>
-<p>El agente guarda una tabla \(Q(s,a)\) que estima la recompensa futura de tomar la acción \(a\) en el estado \(s\). Después de cada movimiento, la corrige con la diferencia temporal:</p>
+<h3 id="qlearning">5. El agente: Q-Learning tabular</h3>
+<p>El agente guarda una tabla \(Q(s,a)\) que estima la recompensa futura de tomar la acción \(a\) en el estado \(s\). Después de cada movimiento la corrige con la diferencia temporal:</p>
 <p>\[ Q(s,a) \leftarrow Q(s,a) + \alpha\Big[r + \gamma \max_{a'} Q(s',a') - Q(s,a)\Big] \]</p>
-<p>Si \(s'\) es terminal, el término \(\gamma \max_{a'} Q(s',a')\) vale cero. Para elegir la acción usa una política <b>ε-greedy</b>: con probabilidad \(\varepsilon\) explora al azar y, en caso contrario, toma la acción de mayor \(Q\). La exploración se reduce episodio a episodio:</p>
-<p>\[ \varepsilon_k = \max\big(\varepsilon_{\min},\ \varepsilon_0\,\delta^{k}\big) \]</p>
-<table id="tabla-hiper" class="datos izq"></table>
-<details><summary>Un episodio, paso a paso</summary>
+<p>Si \(s'\) es terminal, el término \(\gamma \max_{a'} Q(s',a')\) vale cero. Para elegir la acción usa una política <b>ε-greedy</b>: con probabilidad \(\varepsilon\) explora al azar y, si no, toma la acción de mayor \(Q\), con empates resueltos al azar. En el robot se usaron \(\alpha = 0{,}1\), \(\gamma = 0{,}99\) y \(\varepsilon = 0{,}2\) constante durante el entrenamiento (<code>TRAIN n</code>), con la tabla iniciada en cero. En la validación (<code>RUN</code>) se usa \(\varepsilon = 0\) y no se actualiza Q.</p>
+<details><summary>Un episodio en el robot, paso a paso</summary>
 <ol>
-  <li>Llevar el brazo a la pose inicial y elegir el objetivo \(P_k\).</li>
-  <li>Elegir la acción \(a\) con ε-greedy sobre la tabla \(Q_k\).</li>
-  <li>Mover el servo: el estado pasa a \(s'\).</li>
-  <li>Comprobar si llegó (distancia en simulación, LDR en el robot).</li>
-  <li>Calcular la recompensa \(r\) y actualizar \(Q_k(s,a)\).</li>
-  <li>Repetir desde el paso 2 hasta llegar o agotar los pasos.</li>
+  <li>Llevar el brazo a la pose inicial (90°, 90°) y encender el LED.</li>
+  <li>Elegir la acción \(a\) con ε-greedy sobre la tabla del objetivo activo.</li>
+  <li>Mover el servo, esperar <span data-p="montaje_experimental.ldr.asentamiento_ms"></span> ms y leer la LDR (promedio de 20 muestras).</li>
+  <li>Calcular la distancia nominal por cinemática directa y la recompensa \(r\).</li>
+  <li>Actualizar \(Q(s,a)\) y repetir hasta llegar o cumplir 100 pasos.</li>
 </ol></details>
+
+<h3 id="electronica">6. Electrónica</h3>
+<p>Los servos (GPIO <span data-p="montaje_experimental.servos.gpio.0"></span> y <span data-p="montaje_experimental.servos.gpio.1"></span>, PWM a <span data-p="montaje_experimental.servos.frecuencia_hz"></span> Hz) se alimentan con una fuente externa (<span data-p="montaje_experimental.fuente_servos"></span>). El ESP32 se alimenta por USB, que también sirve para enviarle comandos y registrar datos a <span data-p="montaje_experimental.serial_baud"></span> baudios.</p>
+<div class="galeria">
+<figure class="fig"><img src="figuras/fig1_arquitectura.svg" alt="Diagrama de bloques: PC, ESP32, servos, brazo, LDR y LED" loading="lazy"><figcaption><b>Figura 1.</b> Arquitectura funcional.</figcaption></figure>
+<figure class="fig"><img src="figuras/fig7_interaccion_agente_hardware.svg" alt="Un paso de interacción entre el agente y el hardware" loading="lazy"><figcaption><b>Figura 2.</b> Un paso de interacción agente–hardware.</figcaption></figure>
+</div>
+<p class="nota">Figuras de la fase de diseño (<a href="#codigo=03_electronica/generar_figuras.py"><code>generar_figuras.py</code></a>). Los pines y la ubicación del LED y la LDR de las pruebas son los que se indican en el texto. La memoria técnica completa está en <a href="https://github.com/sarahaleja/BrazoRobticoPlanar/blob/main/03_electronica/README.md"><code>03_electronica/README.md</code></a>.</p>
+
+<h3 id="proceso">7. Lo que hicimos</h3>
+<ol class="linea">
+  <li><b>1 dic. Requisitos y modelo de diseño.</b> Enunciado consolidado, MDP formalizado, entorno y agente en Python con pruebas, simulación de los cuatro objetivos y firmware para ESP32, que compila en integración continua. Ver la pestaña <a href="#simulacion">Simulación</a>.</li>
+  <li><b>2 dic. Electrónica.</b> Memoria técnica con cálculos del divisor de la LDR, el LED y la alimentación, y figuras generadas por código.</li>
+  <li><b>3–4 dic. Servos sobre el tablero.</b> Calibración del pulso PWM de cada servo por tramos (D-14) y sketch de prueba con offsets e inversión para recorrer P1–P4.</li>
+  <li><b>7 dic. Caracterización de la LDR y convención cinemática.</b> 174 lecturas ADC en P1, P2 y P3: fondo, LED encendido, barridos de cada servo, mapas 5 × 5 y repetibilidad. Ver <a href="#caracterizacion">Caracterización</a>.</li>
+  <li><b>8 dic. Q-Learning sobre el mapa medido.</b> Entrenamiento y validación del agente usando como entorno las lecturas reales, análisis de sensibilidad de α, γ y ε y estabilización numérica de la tabla Q. Ver <a href="#ql-local">Pruebas</a> y <a href="#estudios">Simulación</a>.</li>
+  <li><b>8 dic. Entrenamiento en el robot.</b> El ESP32 aprendió P1 y P2 interactuando con el brazo real, y la política greedy final alcanzó ambos objetivos. Ver <a href="#fisico">Pruebas</a>.</li>
+</ol>
+
+<h3>8. Referencias</h3>
+<ul>
+<li>R. S. Sutton y A. G. Barto, <i>Reinforcement Learning: An Introduction</i>, 2.ª ed., MIT Press, 2018.</li>
+<li>A. Y. Ng, D. Harada y S. Russell, «Policy invariance under reward transformations: theory and application to reward shaping», <i>ICML</i>, 1999.</li>
+<li>Material de la asignatura Diseño de Agentes Inteligentes (no publicado; citado por documento y página en el repositorio).</li>
+</ul>
 </section>
 
-<section id="simulacion"><h2>7. Simulación</h2>
-<p>Antes de usar el robot, el agente se entrena en un modelo en Python que reproduce el MDP. Cada objetivo se entrena con <span data-m="config.semillas"></span> semillas aleatorias distintas y <span data-m="config.episodios"></span> episodios por semilla. La lógica del firmware se compiló en el PC y se comparó con esta simulación: calculan lo mismo (prueba de paridad).</p>
-<p class="nota">Todos los resultados de esta sección son SIMULADOS: suponen servos exactos y detección por distancia. Experimento <code id="exp-id"></code>, commit <code id="exp-commit"></code>.</p>
+<!-- ======================= CARACTERIZACIÓN ======================= -->
+<section id="caracterizacion" class="pestana" role="tabpanel" aria-label="Caracterización" hidden>
+<h2>Caracterización del hardware</h2>
+<p>Antes de entrenar se midió cómo responden los servos y el sensor óptico. Todos los resultados de esta pestaña son <b>EXPERIMENTALES</b>. Los ángulos son consignas, no posiciones medidas de forma independiente, y la iluminación ambiente no estaba controlada.</p>
 
-<h3 id="reproductor">7.1 Mira aprender al agente</h3>
-<p>Elige un objetivo y un momento del entrenamiento. Al principio el agente se mueve casi al azar; con los episodios aprende un camino cada vez más corto. La última opción es la política aprendida, sin exploración.</p>
+<h3>1. Calibración PWM de los servos</h3>
+<p>Cada servo se llevó a ángulos de referencia y se anotó el pulso que los produce. Entre esos puntos, el firmware interpola linealmente por tramos. Los dos servos resultaron invertidos: a mayor ángulo, menor pulso.</p>
+<div id="g-pwm"></div>
+<table id="tabla-pwm" class="datos"></table>
+<p class="nota">Fuente: <code>montaje_experimental.servos</code> en <a href="#codigo=config/robot_params.json"><code>robot_params.json</code></a>. Sketches: <a href="#codigo=06_firmware/pruebas/CalibracionServo1/CalibracionServo1.ino">servo 1</a>, <a href="#codigo=06_firmware/pruebas/CalibracionServo2/CalibracionServo2.ino">servo 2</a>, <a href="#codigo=06_firmware/pruebas/CalibracionServosJuntos/CalibracionServosJuntos.ino">ambos</a>.</p>
+
+<div id="ldr-datos">
+<h3>2. Fondo y LED encendido</h3>
+<p>Con el brazo en la consigna de cada objetivo se tomaron cinco lecturas con el LED apagado (solo luz ambiente) y cinco con el LED encendido. La raya horizontal es la media.</p>
+<div id="g-fondo"></div>
+<p>Con el LED encendido y el brazo en la consigna, las 15 lecturas saturaron en 4095. El fondo, en cambio, varía mucho de una lectura a otra porque depende de la luz del cuarto.</p>
+
+<h3>3. Barridos de un servo</h3>
+<p>Con un servo fijo en la consigna, el otro se movió entre −15° y +15° (pasos de 1° cerca de la consigna y de 5° lejos de ella). La lectura cae rápido al alejarse: es lo que le permite al agente distinguir si se acerca.</p>
+<div id="g-barridos" class="multiples"></div>
+
+<h3>4. Mapa conjunto y repetibilidad</h3>
+<p>Se midió una malla de 5 × 5 consignas de 5° alrededor de cada objetivo. La celda con borde es la consigna del objetivo. Luego se alejó el brazo y se volvió a la consigna cinco veces para ver si la lectura se repite.</p>
+<div class="filtros" role="group" aria-label="Objetivo" id="sel-mapa"></div>
+<div class="dos"><div id="g-mapa"></div><div id="g-rep"></div></div>
+
+<h3>5. Resumen por objetivo</h3>
+<table id="tabla-ldr" class="datos"></table>
+<p class="nota">Sensibilidad: cambio medio del ADC por grado entre la consigna y ±5°. Mismo cálculo que <a href="#codigo=07_validacion/analizar_caracterizacion_ldr.py"><code>analizar_caracterizacion_ldr.py</code></a>. Datos crudos y condiciones en <a href="#codigo=07_validacion/datos_crudos/caracterizacion_ldr/README.md"><code>caracterizacion_ldr/README.md</code></a>. Sketch: <a href="#codigo=06_firmware/pruebas/CaracterizacionLDR/CaracterizacionLDR.ino"><code>CaracterizacionLDR.ino</code></a>.</p>
+<p><b>Qué se concluyó:</b> el LED satura la LDR solo en una vecindad de pocos grados alrededor de cada objetivo, así que una lectura alta confirma la llegada. El fondo cambia con la luz ambiente, pero se mantiene muy por debajo de los umbrales de llegada usados (4000 en P1 y P3, 3700 en P2).</p>
+</div>
+</section>
+
+<!-- ======================= PRUEBAS ======================= -->
+<section id="pruebas" class="pestana" role="tabpanel" aria-label="Pruebas" hidden>
+<h2>Resultados de las pruebas</h2>
+
+<h3 id="fisico">A. Entrenamiento y validación en el robot <span class="et exp">EXPERIMENTAL</span></h3>
+<p>El ESP32 entrenó el agente interactuando con el brazo real: cada paso movió un servo, esperó a que se asentara y leyó la LDR. Se ejecutaron bloques <code>TRAIN n</code> sin borrar la tabla entre bloques y, al final, una validación <code>RUN</code> con la política greedy (ε = 0).</p>
+<div class="filtros" role="group" aria-label="Objetivo" id="sel-fis"></div>
+<div id="fis-contenido">
+<div class="tarjetas" id="fis-tarjetas"></div>
+<div class="dos"><div id="g-fis-pasos"></div><div id="g-fis-ret"></div></div>
+<p class="nota">Punto relleno: el episodio llegó al objetivo. Punto hueco: se agotaron los 100 pasos. El retorno es la suma, sin descontar, de las recompensas del episodio.</p>
+
+<h4>Reproducir un episodio</h4>
+<p>Elige un episodio para ver el recorrido del brazo sobre el tablero (reconstruido por cinemática directa a partir de las consignas registradas), junto con la lectura de la LDR y la distancia en cada paso.</p>
+<div class="reproductor">
+  <select id="fis-episodio" aria-label="Episodio"></select>
+  <canvas id="fis-lienzo" width="560" height="470" aria-label="Recorrido del brazo en el episodio elegido"></canvas>
+  <div class="tr-controles"><button id="fis-play" type="button">Reproducir</button><input id="fis-paso" type="range" min="0" value="0" aria-label="Paso"></div>
+  <p id="fis-info" class="mono"></p>
+</div>
+<div class="dos"><div id="g-fis-adc"></div><div id="g-fis-dist"></div></div>
+
+<h4>Política aprendida</h4>
+<div id="g-fis-pol"></div>
+<p class="nota">Cada celda es un estado (β₁, β₂). La flecha es la acción greedy (simple = 5°, doble = 15°; ↑/↓ cambian β₁ y →/← cambian β₂) y el color, el mayor valor Q del estado. Celdas con borde: la pose inicial y la consigna del objetivo. Fuente: última exportación <code>EXPORT</code> de la tabla Q.</p>
+
+<details><summary>Ver todos los episodios en tabla</summary><table id="tabla-fis" class="datos"></table></details>
+<p><b>Qué muestran los datos:</b> en ambos objetivos el agente pasa de no llegar en los primeros episodios a llegar con frecuencia, y la validación greedy final alcanza el objetivo. Sin embargo, cerca del objetivo la política oscila entre dos estados vecinos hasta que la lectura supera el umbral, porque la misma consigna no siempre da la misma lectura de la LDR. Son pocos episodios dependientes entre sí: muestran aprendizaje en el robot, no convergencia ni reproducibilidad.</p>
+<p class="nota">Fuentes: informes de <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P1/README.md">P1</a> y <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P2/README.md">P2</a>, con los registros seriales completos. Las distancias son nominales (cinemática directa), no mediciones metrológicas. El firmware que se ejecutó en estas sesiones no está publicado en el repositorio; la configuración se toma de los informes.</p>
+</div>
+
+<h3 id="ql-local">B. Q-Learning sobre el mapa medido <span class="et sim">SIMULADO con datos medidos</span></h3>
+<p>Antes de entrenar en el robot, el agente se entrenó en un entorno que usa como «mundo» las 25 lecturas reales del mapa 5 × 5 de cada objetivo. El estado es la celda del mapa, las acciones mueven un servo ±5° y la recompensa es el cambio de lectura menos un costo de 0,01 por paso. Llegar a una celda con lectura sobre el umbral da +1, y salir del mapa, −1. Se entrenaron 1000 episodios por objetivo con α = 0,1, γ = 0,99 y ε = 0,1, partiendo de estados iniciales al azar.</p>
+<div id="ql-contenido">
+<table id="tabla-ql" class="datos"></table>
+<div class="filtros" role="group" aria-label="Métrica" id="sel-ql-met"></div>
+<div id="g-ql-curvas"></div>
+<h4>Política greedy sobre el mapa</h4>
+<div class="filtros" role="group" aria-label="Objetivo" id="sel-ql-pol"></div>
+<div id="g-ql-pol"></div>
+<p class="nota">★ = estado terminal. Las flechas indican la acción greedy aprendida en cada celda (↑/↓ cambian β₁ y →/← cambian β₂).</p>
+<h4>Validación de la política desde cada estado inicial</h4>
+<table id="tabla-ql-val" class="datos"></table>
+<p class="nota">Eficiencia: pasos mínimos entre pasos del agente. Código: <a href="#codigo=05_simulacion/entorno_experimental.py"><code>entorno_experimental.py</code></a>, <a href="#codigo=05_simulacion/q_learning_experimental.py"><code>q_learning_experimental.py</code></a>, <a href="#codigo=05_simulacion/entrenamiento_local.py"><code>entrenamiento_local.py</code></a>, <a href="#codigo=05_simulacion/validacion_local.py"><code>validacion_local.py</code></a>.</p>
+</div>
+</section>
+
+<!-- ======================= SIMULACIÓN ======================= -->
+<section id="simulacion" class="pestana" role="tabpanel" aria-label="Simulación" hidden>
+<h2>Simulación</h2>
+
+<h3 id="estudios">1. Estudios sobre el mapa medido <span class="et sim">SIMULADO</span></h3>
+<div id="sens">
+<h4>Sensibilidad a los hiperparámetros</h4>
+<p id="sens-meta"></p>
+<table id="tabla-sens" class="datos"></table>
+<details><summary>Configuraciones evaluadas</summary><table id="tabla-sens-conf" class="datos"></table></details>
+<div id="sens-graf"></div>
+<p class="nota">Código: <a href="#codigo=05_simulacion/sensibilidad_hiperparametros.py"><code>sensibilidad_hiperparametros.py</code></a>.</p>
+</div>
+<div id="conv">
+<h4>Estabilización numérica de la tabla Q</h4>
+<p>Se comparan las tablas Q obtenidas tras distintos números de episodios. Si los valores siguen cambiando pero la acción greedy de cada estado no cambia, la política ya está estable aunque Q no haya convergido del todo.</p>
+<table id="tabla-conv" class="datos"></table>
+<div id="conv-graf"></div>
+<p class="nota">Código: <a href="#codigo=05_simulacion/analisis_convergencia.py"><code>analisis_convergencia.py</code></a>.</p>
+</div>
+
+<h3 id="diseno">2. Modelo de diseño (fase inicial, 1 dic.) <span class="et sim">SIMULADO</span></h3>
+<p class="nota">Esta simulación corresponde al modelo con el que se planeó el proyecto, antes de armar y caracterizar el robot: otra convención de ángulos (\(q_1, q_2\)), pose inicial <span data-p="articulaciones.q_inicial_deg"></span>, 4 acciones de ±<span data-p="mdp_preliminar.delta_q_deg"></span>° y llegada por distancia. Se conserva porque guió el diseño del agente y del firmware. Los resultados del montaje real están en <a href="#pruebas">Pruebas</a>.</p>
+<p>En ese modelo el estado es la pose discreta (<span id="n-estados"></span> estados) y la recompensa incluye un término de acercamiento basado en potencial (Ng, Harada y Russell, 1999), que orienta la exploración sin cambiar cuál es la mejor política:</p>
+<p>\[ R(s,a,s') = r_{\text{paso}} + r_{\text{límite}}\,[\text{fuera de rango}] + r_{\text{meta}}\,[s'\ \text{es meta}] + \gamma\,\Phi(s') - \Phi(s),\qquad \Phi(s) = -\frac{d(s,P_k)}{\lambda} \]</p>
+<table id="tabla-recompensa" class="datos izq"></table>
+<table id="tabla-hiper" class="datos izq"></table>
+<p>Cada objetivo se entrenó con <span data-m="config.semillas"></span> semillas y <span data-m="config.episodios"></span> episodios por semilla. Experimento <code id="exp-id"></code>, commit <code id="exp-commit"></code>.</p>
+
+<h4 id="reproductor">Mira aprender al agente</h4>
 <div class="reproductor">
   <div class="filtros" role="group" aria-label="Objetivo" id="tr-objetivos"></div>
   <div class="filtros" role="group" aria-label="Momento del entrenamiento" id="tr-episodios"></div>
   <canvas id="tr-lienzo" width="560" height="360" aria-label="Trayectoria del brazo en simulación"></canvas>
   <div class="tr-controles"><button id="tr-play" type="button">Reproducir</button><input id="tr-paso" type="range" min="0" value="0" aria-label="Paso"><span id="tr-info" class="mono"></span></div>
 </div>
-<p class="nota">SIMULADO. Trayectorias generadas con <code>05_simulacion/animacion.py --json</code> (semilla 0, misma configuración del experimento base). El brazo se dibuja con cinemática directa.</p>
 
-<h3>7.2 Curvas de aprendizaje</h3>
-<p>Cada panel es un objetivo. La línea es la mediana de las <span data-m="config.semillas"></span> semillas y la banda, el rango entre la peor y la mejor. Pasa el cursor por un panel para ver los valores de un episodio.</p>
+<h4>Curvas de aprendizaje</h4>
+<p>Cada panel es un objetivo. La línea es la mediana de las semillas y la banda, el rango entre la peor y la mejor.</p>
 <div class="filtros" role="group" aria-label="Métrica" id="cv-metricas"></div>
 <div class="filtros" role="group" aria-label="Rango de episodios" id="cv-rango"></div>
 <div id="curvas" class="multiples"></div>
 <details><summary>Ver los datos en tabla</summary><div id="curvas-tabla"></div></details>
 
-<h3>7.3 Resultados por objetivo</h3>
+<h4>Resultados por objetivo</h4>
 <table id="tabla-resultados" class="datos"></table>
-<p class="nota">SIMULADO. «Episodio de convergencia»: primer episodio a partir del cual la política sin exploración llega siempre. Fuente: <code>07_validacion/resultados/sim/sim_base_2026-12-01/resumen.csv</code>.</p>
-
-<h3>7.4 Qué se aprendió de la simulación</h3>
-<ul>
-  <li><b>El agente aprende los cuatro objetivos</b> en pocas decenas de episodios y después no vuelve a fallar.</li>
-  <li><b>P1 y P4 convergen al camino mínimo; P2 y P3 quedan unos movimientos por encima.</b> No se corrige con más entrenamiento. La causa es el término de acercamiento: empuja a reducir de inmediato la distancia en línea recta, el agente se pasa del objetivo y luego corrige, y la acción realmente óptima casi no se explora.</li>
-  <li><b>Hay un compromiso entre velocidad y optimalidad.</b> Con acercamiento fuerte se aprende mucho más rápido, a cambio de caminos algo más largos. Como cada movimiento en el robot real cuesta tiempo, es la configuración recomendada.</li>
-</ul>
-<details><summary>Barrido de configuraciones (tabla completa)</summary><div id="tabla-barrido"></div>
-<p class="nota">SIMULADO, 5 semillas por configuración. Fuente: <code>07_validacion/resultados/sim/barrido_2026-12-01/barrido.csv</code>.</p></details>
-<p>El proceso completo, explicado paso a paso, está en el <a href="https://colab.research.google.com/github/sarahaleja/BrazoRobticoPlanar/blob/main/05_simulacion/Robot2GDL_QLearning_Proceso.ipynb">cuaderno de Colab</a>, y el análisis detallado en <a href="https://github.com/sarahaleja/BrazoRobticoPlanar/blob/main/07_validacion/resultados/resumen_simulacion.md"><code>resumen_simulacion.md</code></a>.</p>
+<details><summary>Barrido de configuraciones</summary><div id="tabla-barrido"></div></details>
+<p class="nota">Análisis completo en <a href="#codigo=05_simulacion/experimentos.py"><code>experimentos.py</code></a> y <a href="https://github.com/sarahaleja/BrazoRobticoPlanar/blob/main/07_validacion/resultados/resumen_simulacion.md"><code>resumen_simulacion.md</code></a>. Proceso explicado en el <a href="https://colab.research.google.com/github/sarahaleja/BrazoRobticoPlanar/blob/main/05_simulacion/Robot2GDL_QLearning_Proceso.ipynb">cuaderno de Colab</a>.</p>
 </section>
 
-<section id="electronica"><h2>8. Electrónica e instrumentación</h2>
-<p>Los servos se alimentan con una fuente externa (<span data-p="hardware.fuente_servos"></span>), con tierra común con el ESP32, que se alimenta por USB. La LDR forma un divisor de tensión con una resistencia fija y se lee con el ADC; el LED se enciende desde un GPIO a través de una resistencia de <span data-p="hardware.r_led_ohm"></span> Ω.</p>
-<figure class="fig"><img src="figuras/fig5_esquema_completo.svg" alt="Esquema eléctrico completo" loading="lazy">
-<figcaption><b>Figura 2.</b> Esquema eléctrico completo. Las etiquetas con el mismo nombre están unidas eléctricamente.</figcaption></figure>
-<h3>Cómo se detecta la llegada</h3>
-<p>La LDR se lee dos veces: con el LED apagado (solo luz ambiente) y encendido. La diferencia elimina la luz del cuarto:</p>
-<p>\[ \Delta = n_{\text{encendido}} - n_{\text{apagado}},\qquad \text{llegó} \iff \Delta \ge U \]</p>
-<p>La resistencia fija que maximiza la señal es la media geométrica de las resistencias de la LDR en ambos estados, \(R^* = \sqrt{R_{on}R_{off}}\). Su valor definitivo depende de mediciones que aún no se han hecho.</p>
-<div class="galeria">
-<figure class="fig"><img src="figuras/fig3_divisor_ldr.svg" alt="Divisor de tensión de la LDR" loading="lazy"><figcaption><b>Figura 3.</b> Divisor de la LDR hacia GPIO<span data-p="hardware.pin_ldr"></span>.</figcaption></figure>
-<figure class="fig"><img src="figuras/fig4_led.svg" alt="Circuito del LED del botón" loading="lazy"><figcaption><b>Figura 4.</b> LED del botón en GPIO<span data-p="hardware.pin_led_boton"></span>.</figcaption></figure>
+<!-- ======================= CÓDIGO ======================= -->
+<section id="codigo" class="pestana" role="tabpanel" aria-label="Código" hidden>
+<h2>Código</h2>
+<p>Haz clic en un archivo para verlo aquí mismo. Cada archivo tiene un enlace a su versión en GitHub. <span class="pend">El firmware que corrió en el entrenamiento físico (8 acciones) aún no está publicado; el que aparece aquí es la versión de diseño (4 acciones).</span></p>
+<div class="codigo">
+  <aside id="cod-lista" aria-label="Archivos"></aside>
+  <div class="cod-panel">
+    <div class="cod-cab"><b id="cod-titulo" class="mono"></b><span id="cod-acciones"></span></div>
+    <div id="cod-visor"></div>
+  </div>
 </div>
-<figure class="fig"><img src="figuras/fig2_alimentacion.svg" alt="Alimentación y desacoplo de los servos" loading="lazy">
-<figcaption><b>Figura 5.</b> Alimentación de los servos con capacitores de desacoplo.</figcaption></figure>
-<p class="nota">Cálculos TEÓRICOS. La memoria técnica completa, con las ecuaciones y la trazabilidad entre hardware y código, está en <a href="https://github.com/sarahaleja/BrazoRobticoPlanar/blob/main/03_electronica/README.md"><code>03_electronica/README.md</code></a>.</p>
-</section>
-
-<section id="firmware"><h2>9. Implementación en el ESP32</h2>
-<p>El firmware ejecuta el mismo entorno y el mismo agente que la simulación, pero mueve los servos reales y usa la LDR para decidir la llegada. La tabla Q de cada objetivo (<span id="bytes-tabla"></span>) se guarda en la memoria flash cada <span data-p="hardware.guardar_cada_episodios"></span> episodios, para retomar el aprendizaje después de apagar la placa.</p>
-<figure class="fig"><img src="figuras/fig7_interaccion_agente_hardware.svg" alt="Diagrama de flujo de un paso del agente en el robot" loading="lazy" class="angosta">
-<figcaption><b>Figura 6.</b> Un paso de interacción entre el agente y el hardware.</figcaption></figure>
-<figure class="fig"><img src="figuras/fig6_arquitectura_firmware.svg" alt="Módulos del firmware" loading="lazy">
-<figcaption><b>Figura 7.</b> Módulos del firmware. <code>entorno</code> y <code>agente</code> no dependen de Arduino y se comparan con Python.</figcaption></figure>
-<p class="nota">El firmware compila con PlatformIO en integración continua y su lógica coincide con la simulación. <span class="pend">Aún no se ha probado en la placa</span>, y la compilación con Arduino IDE no está verificada.</p>
-</section>
-
-<section id="validacion"><h2>10. Validación experimental</h2>
-<p class="pend">Pendiente: todavía no hay mediciones en el robot.</p>
-<p>Los pulsos de los servos ya fueron calibrados por la propietaria (decisión D-14; ambos servos resultaron invertidos). Antes de entrenar en el robot se calibrarán los offsets y el tiempo de asentamiento de los servos, la respuesta temporal de la LDR, su resistencia con el LED encendido y apagado, y el umbral de detección en función de la distancia. Los procedimientos están en la sección 10 de la memoria de electrónica. Los datos se registrarán con <code>07_validacion/registrar_serial.py</code> y se compararán con la simulación.</p>
-</section>
-
-<section id="codigo"><h2>11. Dónde está cada código</h2>
-<table class="datos izq">
-<tr><th>Parte</th><th>Ubicación en el repositorio</th></tr>
-<tr><td>Parámetros (fuente única)</td><td><a href="https://github.com/sarahaleja/BrazoRobticoPlanar/blob/main/config/robot_params.json"><code>config/robot_params.json</code></a></td></tr>
-<tr><td>Formulación del MDP</td><td><a href="https://github.com/sarahaleja/BrazoRobticoPlanar/blob/main/04_modelado/MDP.md"><code>04_modelado/MDP.md</code></a></td></tr>
-<tr><td>Simulación en Python</td><td><a href="https://github.com/sarahaleja/BrazoRobticoPlanar/tree/main/05_simulacion"><code>05_simulacion/</code></a>: <code>entorno.py</code>, <code>q_learning.py</code>, <code>experimentos.py</code>, <code>animacion.py</code>, <code>tests/</code></td></tr>
-<tr><td>Cuaderno explicado</td><td><a href="https://colab.research.google.com/github/sarahaleja/BrazoRobticoPlanar/blob/main/05_simulacion/Robot2GDL_QLearning_Proceso.ipynb"><code>Robot2GDL_QLearning_Proceso.ipynb</code></a> (Colab)</td></tr>
-<tr><td>Resultados y gráficas</td><td><a href="https://github.com/sarahaleja/BrazoRobticoPlanar/tree/main/07_validacion"><code>07_validacion/</code></a></td></tr>
-<tr><td>Electrónica</td><td><a href="https://github.com/sarahaleja/BrazoRobticoPlanar/tree/main/03_electronica"><code>03_electronica/</code></a></td></tr>
-<tr><td>Firmware del ESP32</td><td><a href="https://github.com/sarahaleja/BrazoRobticoPlanar/tree/main/06_firmware/BrazoQLearning"><code>06_firmware/BrazoQLearning/</code></a> y la guía <a href="https://github.com/sarahaleja/BrazoRobticoPlanar/blob/main/06_firmware/README.md"><code>06_firmware/README.md</code></a></td></tr>
-<tr><td>Estado del proyecto</td><td><a href="https://github.com/sarahaleja/BrazoRobticoPlanar/blob/main/01_gestion/estado_proyecto.md"><code>01_gestion/estado_proyecto.md</code></a></td></tr>
-</table>
-</section>
-
-<section id="referencias"><h2>12. Referencias</h2>
-<ul>
-<li>R. S. Sutton y A. G. Barto, <i>Reinforcement Learning: An Introduction</i>, 2.ª ed., MIT Press, 2018.</li>
-<li>A. Y. Ng, D. Harada y S. Russell, «Policy invariance under reward transformations: theory and application to reward shaping», <i>ICML</i>, 1999.</li>
-<li>Material de la asignatura Diseño de Agentes Inteligentes (no publicado; citado por documento y página en el repositorio).</li>
-</ul>
 </section>
 </main>
 <footer>Autoría: Sarah Alejandra Cabeza Longo y demás integrantes del equipo (por confirmar). Sustentación: 9 de diciembre de 2026.</footer>

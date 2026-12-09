@@ -5,6 +5,7 @@ window.mediana = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >
   const D = await window.cargarDatos;
   const { params: p, alc, meta, resumen, barrido } = D;
   const $ = (id) => document.getElementById(id);
+  const set = (id, t) => { const e = $(id); if (e) e.textContent = t; };
   const tabla = (id, cab, filas) => { const t = $(id); if (!t) return;
     t.innerHTML = `<tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr>` + filas.map(f => `<tr>${f.map(c => `<td>${c}</td>`).join('')}</tr>`).join(''); };
   const falta = (id) => { const t = $(id); if (t) t.outerHTML = '<p class="pend">datos no disponibles en esta vista</p>'; };
@@ -14,9 +15,9 @@ window.mediana = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >
   const [q1a, q1b] = v(p.articulaciones.q1_rango_deg), [q2a, q2b] = v(p.articulaciones.q2_rango_deg);
   const dq = v(p.mdp_preliminar.delta_q_deg), q0 = v(p.articulaciones.q_inicial_deg);
   const N1 = (q1b - q1a) / dq + 1, N2 = (q2b - q2a) / dq + 1, nS = N1 * N2, nA = v(p.entorno.acciones).length;
-  $('n-estados').textContent = `${N1} × ${N2} = ${nS.toLocaleString('es-CO')}`;
+  set('n-estados', `${N1} × ${N2} = ${nS.toLocaleString('es-CO')}`);
   const bytes = nS * nA * 4;
-  $('bytes-tabla').textContent = `${nS.toLocaleString('es-CO')} estados × ${nA} acciones × 4 bytes = ${bytes.toLocaleString('es-CO')} bytes`;
+  set('bytes-tabla', `${nS.toLocaleString('es-CO')} estados × ${nA} acciones × 4 bytes = ${bytes.toLocaleString('es-CO')} bytes`);
 
   // Alcanzabilidad
   const objs = Object.entries(p.objetivos_mm).filter(([k]) => k.startsWith('P'));
@@ -52,7 +53,7 @@ window.mediana = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >
       ['Exploración inicial', '\\(\\varepsilon_0\\)', fmt(c.eps0, 2)], ['Exploración mínima', '\\(\\varepsilon_{\\min}\\)', fmt(c.eps_min, 2)],
       ['Decaimiento por episodio', '\\(\\delta\\)', fmt(c.eps_decaimiento, 2)], ['Episodios por semilla', '—', c.episodios],
       ['Semillas por objetivo', '—', c.semillas.length]]);
-    $('exp-id').textContent = meta.exp_id; $('exp-commit').textContent = meta.commit;
+    set('exp-id', meta.exp_id); set('exp-commit', meta.commit);
   } else falta('tabla-hiper');
 
   // Resultados simulados por objetivo
@@ -65,14 +66,6 @@ window.mediana = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >
         rs.filter(r => r.pasos_greedy_final === r.pasos_minimos).length + ' de ' + rs.length];
     });
     tabla('tabla-resultados', ['Objetivo', 'Episodio de convergencia (mediana / peor)', 'Movimientos de la política aprendida / mínimo', 'Éxito en los últimos 50 episodios', 'Semillas con camino mínimo'], filas);
-    const aprendidos = filas.filter(f => f[3] === '100 %').length;
-    const convTodos = resumen.map(r => r.episodio_converge);
-    $('tarjetas').innerHTML = [
-      [`${nS.toLocaleString('es-CO')}`, 'estados (poses discretas)'],
-      [`${nA}`, 'acciones de ±' + dq + '°'],
-      [`${aprendidos} de ${filas.length}`, 'objetivos aprendidos (SIMULADO)'],
-      [`${Math.min(...convTodos)}–${Math.max(...convTodos)}`, 'episodios hasta converger (SIMULADO)'],
-      ['Pendiente', 'pruebas en el robot (EXPERIMENTAL)']].map(([a, b]) => `<div class="tarjeta"><b>${a}</b><span>${b}</span></div>`).join('');
   } else falta('tabla-resultados');
 
   // Barrido
@@ -80,7 +73,7 @@ window.mediana = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >
     const cols = [['aproximacion', 'Acercamiento'], ['escala_mm', 'λ [mm]'], ['eps_min', 'ε mín.'], ['eps_decaimiento', 'δ'],
       ['episodios_hasta_llegar_med', 'Episodios hasta llegar (mediana)'], ['movimientos_hasta_llegar_med', 'Movimientos hasta llegar (mediana)'],
       ['exceso_medio_pasos', 'Exceso medio sobre el óptimo [mov.]'], ['corridas_optimas', 'Corridas óptimas']];
-    $('tabla-barrido').innerHTML = `<table class="datos"><tr>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr>` +
+    if ($('tabla-barrido')) $('tabla-barrido').innerHTML = `<table class="datos"><tr>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr>` +
       barrido.map(r => `<tr>${cols.map(([k]) => `<td>${k === 'aproximacion' ? (r[k] === 'True' ? 'sí' : 'no')
         : k === 'corridas_optimas' ? `${r[k]} de ${r.corridas}` : typeof r[k] === 'number' ? fmt(r[k], Number.isInteger(r[k]) ? 0 : 2) : r[k]}</td>`).join('')}</tr>`).join('') + '</table>';
   }
