@@ -1,166 +1,127 @@
-// Pestaña «Pruebas»: (A) entrenamiento y validación en el robot (EXPERIMENTAL, data/fisico.json extraído de los
-// registros seriales) y (B) Q-Learning sobre el mapa de la LDR medido (SIMULADO con datos medidos, data/qlocal/).
+// Pestaña «Pruebas», secciones 3 y 4 (SIMULADO CON DATOS EXPERIMENTALES):
+// Q-Learning sobre los mapas 5 × 5 medidos de la LDR (data/qlocal, data/ldr) y estudios de hiperparámetros
+// (data/sensibilidad_hiperparametros, data/analisis_convergencia). Las secciones del robot físico están en fisico.js.
 (async () => {
   const $ = (id) => document.getElementById(id);
-  const D = await window.cargarDatos, p = D.params;
-  const tabla = (id, cab, filas) => { $(id).innerHTML = `<tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr>` + filas.map(f => `<tr>${f.map(c => `<td>${c}</td>`).join('')}</tr>`).join(''); };
-  // Umbral óptico de llegada usado en cada sesión (informes de entrenamiento_fisico/P1, P2 y P3; entorno_experimental.py)
-  const UMBRAL = { P1: 4000, P2: 3700, P3: 4000 }, DIST_MAX = 30;
-  // Advertencias de cada sesión, tomadas de los informes de 07_validacion/resultados/entrenamiento_fisico/
-  const NOTAS = {
-    P1: 'Los bloques TRAIN 5 y TRAIN 10 se ejecutaron seguidos sin borrar la tabla Q.',
-    P2: 'Los bloques se ejecutaron sin borrar la tabla Q; el registro 2 repetía la validación inicial del registro 1 y se cuenta una sola vez. La primera validación greedy no llegó; la final sí.',
-    P3: 'El registro 2 (TRAIN 10 interrumpido) se hizo con el servo 1 desconectado: se conserva, pero <b>no es entrenamiento físico válido</b>. Antes de los registros 3 y 4 se borró la tabla (CLEAR), así que esos bloques no son acumulativos. La política final sale solo del registro 4.'
-  };
-  const FLECHA = ['↑', '↓', '→', '←', '⇑', '⇓', '⇒', '⇐'];
-  const NOMBRE_ACC = ['β₁ +5°', 'β₁ −5°', 'β₂ +5°', 'β₂ −5°', 'β₁ +15°', 'β₁ −15°', 'β₂ +15°', 'β₂ −15°'];
-
-  // ---------- (A) Robot físico ----------
-  let animar = null;
-  window.rehacerLienzo = (id) => { const v = $(id), n = v.cloneNode(false); n.width = +(v.dataset.w || v.width); n.height = +(v.dataset.h || v.height); delete n.dataset.w; delete n.dataset.h; n.removeAttribute('style'); v.replaceWith(n); return n; };
-  const fis = await leerJSON('data/fisico.json');
-  if (!fis) $('fis-contenido').innerHTML = '<p class="pend">Los registros del entrenamiento físico no están disponibles en esta vista.</p>';
-  else selector($('sel-fis'), Object.keys(fis), (o) => mostrarFisico(o, fis[o]));
-
-  function mostrarFisico(o, v) {
-    const tr = v.episodios.filter(e => e.entrenar), val = v.episodios.filter(e => !e.entrenar);
-    tr.forEach((e, i) => { e.n = i + 1; });
-    const ult = val[val.length - 1], horas = tr.reduce((s, e) => s + e.duracion_s, 0) / 3600;
-    $('fis-tarjetas').innerHTML = [
-      [`${tr.length}`, 'episodios de entrenamiento'], [`${tr.filter(e => e.exito).length} (${fmt(100 * tr.filter(e => e.exito).length / tr.length, 0)} %)`, 'episodios que llegaron'],
-      [`${tr.reduce((s, e) => s + e.pasos, 0)}`, 'movimientos del robot'], [`${fmt(horas, 2)} h`, 'de entrenamiento cronometrado'],
-      [ult ? (ult.exito ? `llegó en ${ult.pasos} pasos` : `no llegó (${ult.pasos} pasos)`) : '—', 'validación greedy final (ε = 0)']]
-      .map(([a, b]) => `<div class="tarjeta"><b>${a}</b><span>${b}</span></div>`).join('');
-    $('fis-nota').innerHTML = NOTAS[o] ? '<b>Cómo leer esta sesión:</b> ' + NOTAS[o] : '';
-    const bloques = [...new Set(tr.map(e => e.registro))];
-    const vrefs = bloques.slice(1).map(r => { const e0 = tr.find(e => e.registro === r); return { x: e0.n - .5, etq: 'reg. ' + r }; });
-    tabla('tabla-fis-bloques', ['Registro', 'Episodios de entrenamiento', 'Llegaron', 'Pasos medios', 'Retorno medio', 'Validaciones greedy'],
-      [...new Set(v.episodios.map(e => e.registro))].map(r => { const t = tr.filter(e => e.registro === r), g = val.filter(e => e.registro === r);
-        return [r, t.length || '—', t.length ? `${t.filter(e => e.exito).length} (${fmt(100 * t.filter(e => e.exito).length / t.length, 0)} %)` : '—',
-          t.length ? fmt(media(t.map(e => e.pasos)), 1) : '—', t.length ? fmt(media(t.map(e => e.retorno)), 3) : '—',
-          g.length ? g.map(e => e.exito ? `llegó en ${e.pasos} pasos` : `no llegó (${e.pasos})`).join('; ') : '—']; }));
-    const pts = (k, d) => tr.map(e => ({ x: e.n, y: e[k], hueco: !e.exito, etq: `${fmt(e[k], d)} ${e.exito ? '(llegó)' : '(no llegó)'}` }));
-    G.lineas($('g-fis-pasos'), { titulo: `Movimientos por episodio — ${o}`, ex: 'Episodio de entrenamiento', ey: 'Movimientos', ymin: 0, alto: 230, vrefs,
-      series: [{ nombre: 'Movimientos', color: COLOR[o], puntos: true, pts: pts('pasos', 0) }], refs: [{ y: 100, etq: 'máximo de pasos (truncamiento)' }] });
-    G.lineas($('g-fis-ret'), { titulo: `Recompensa acumulada (retorno) por episodio — ${o}`, ex: 'Episodio de entrenamiento', ey: 'Retorno', alto: 230, vrefs,
-      series: [{ nombre: 'Retorno', color: COLOR[o], puntos: true, pts: pts('retorno', 3) }], refs: [{ y: 0, etq: '0' }] });
-    {
-      const blq = bloques.map(r => tr.filter(e => e.registro === r)), pri = blq[0], ult = blq[blq.length - 1];
-      const ok = tr.filter(e => e.exito), no = tr.filter(e => !e.exito);
-      const tasa = (b) => `${b.filter(e => e.exito).length} de ${b.length}`;
-      explicar('g-fis-pasos', {
-        muestra: `cuántos movimientos necesitó el robot en cada episodio de entrenamiento de ${o}, en orden cronológico. Si el episodio llegó, el punto está relleno; si se agotaron los 100 pasos sin llegar (truncamiento), está hueco. Las líneas verticales separan las sesiones de captura (registros).`,
-        observa: `en el primer registro llegaron ${tasa(pri)} episodios y en el último, ${tasa(ult)}. Los episodios exitosos usaron en promedio ${fmt(media(ok.map(e => e.pasos)), 1)} movimientos${ok.length ? ` (el más corto, ${Math.min(...ok.map(e => e.pasos))})` : ''}. Los que no llegaron se cortaron siempre a los 100.`,
-        conclusion: `la bajada de los puntos por debajo de 100 a medida que avanza el entrenamiento es la evidencia de aprendizaje: la tabla Q acumula experiencia y el agente encuentra el objetivo con menos movimientos. Como ε = 0,2 durante el entrenamiento, uno de cada cinco movimientos es aleatorio, así que la curva no baja de forma monótona: hay episodios malos incluso al final. Son pocos episodios dependientes entre sí, así que es una tendencia, no una convergencia demostrada.${o === 'P3' ? ' En P3 los registros 3 y 4 empezaron con la tabla borrada, por lo que el aprendizaje no se acumula entre ellos.' : ''}` });
-      explicar('g-fis-ret', {
-        muestra: 'la recompensa total (retorno) de cada episodio: la suma de todas las recompensas recibidas, sin descuento. Cada paso suma lo que se acercó, lo que subió la luz y un costo de −0,01; llegar suma +1 y una acción fuera de rango, −1.',
-        observa: `los episodios que llegaron tienen retorno medio ${fmt(media(ok.map(e => e.retorno)), 2)}, y los que no llegaron, ${no.length ? fmt(media(no.map(e => e.retorno)), 2) : '—'}. Los valores más negativos coinciden con episodios con varias acciones inválidas (${fmt(Math.max(...tr.map(e => e.invalidas)), 0)} como máximo), porque cada una resta 1.`,
-        conclusion: 'el retorno separa con claridad los episodios buenos de los malos y sube cuando el agente aprende a evitar los límites y a llegar. Es la curva de «recompensa acumulada contra episodios» que pide el enunciado, medida en el robot real.' });
-    }
-    tabla('tabla-fis', ['Registro', 'Episodio', 'Tipo', 'Pasos', 'Retorno', '¿Llegó?', 'Inválidas', 'ADC final', 'Duración [s]'],
-      v.episodios.map(e => [e.registro, e.entrenar ? e.n : '—', e.entrenar ? 'entrenamiento' : 'validación (greedy)', e.pasos, fmt(e.retorno, 3), e.exito ? 'sí' : 'no', e.invalidas, fmt(e.adc_final, 2), fmt(e.duracion_s, 1)]));
-
-    // Reproductor de episodios
-    const con = v.episodios.filter(e => e.trayectoria.length);
-    const sel = $('fis-episodio');
-    sel.innerHTML = con.map((e, i) => `<option value="${i}">${e.entrenar ? `Entrenamiento ${e.n}` : 'Validación greedy (registro ' + e.registro + ')'} — ${e.pasos} pasos, ${e.exito ? 'llegó' : 'no llegó'}</option>`).join('');
-    sel.value = con.length - 1;
-    const T = crearTablero(rehacerLienzo('fis-lienzo'), p), slider = $('fis-paso'), info = $('fis-info');
-    let e = null, timer = null;
-    const parar = () => { clearInterval(timer); timer = null; $('fis-play').textContent = 'Reproducir'; };
-    function cuadro(k) {
-      const t = e.trayectoria, color = T.col('--c-' + o);
-      T.base(o); T.trazo(t.slice(0, k + 1).map(q => fkExp(q.b1, q.b2)[1]), color); T.brazo(t[k].b1, t[k].b2, color);
-      const q = t[k];
-      info.innerHTML = `Paso <b>${q.paso}</b>/${t.length} · acción ${q.accion} (${NOMBRE_ACC[q.accion]})${q.invalida ? ' <span class="pend">inválida</span>' : ''} · β = (${q.b1}°, ${q.b2}°) · ADC <b>${fmt(q.adc, 0)}</b> · d = ${fmt(q.dist, 1)} mm · r = ${fmt(q.r, 3)}${q.terminal ? ' · <b>llegó</b>' : ''}`;
-    }
-    function cargar() {
-      parar(); e = con[+sel.value]; slider.max = e.trayectoria.length - 1; slider.value = 0; cuadro(0);
-      const t = e.trayectoria;
-      G.lineas($('g-fis-adc'), { titulo: 'Lectura de la LDR en cada paso', ex: 'Paso', ey: 'ADC', ymin: 0, ymax: 4200, alto: 200, dy: 0,
-        series: [{ nombre: 'ADC', color: COLOR[o], pts: t.map(q => ({ x: q.paso, y: q.adc })) }], refs: [{ y: UMBRAL[o], etq: `umbral de llegada ${UMBRAL[o]}` }] });
-      G.lineas($('g-fis-dist'), { titulo: 'Distancia nominal al objetivo (cinemática directa)', ex: 'Paso', ey: 'Distancia [mm]', ymin: 0, alto: 200, dy: 1,
-        series: [{ nombre: 'Distancia', color: COLOR[o], pts: t.map(q => ({ x: q.paso, y: q.dist })) }], refs: [{ y: DIST_MAX, etq: `${DIST_MAX} mm` }] });
-      const iC = t.findIndex(q => q.dist <= DIST_MAX), iU = t.findIndex(q => q.adc >= UMBRAL[o]);
-      let osc = 0; for (let k = 2; k < t.length; k++) if (t[k].b1 === t[k - 2].b1 && t[k].b2 === t[k - 2].b2 && (t[k].b1 !== t[k - 1].b1 || t[k].b2 !== t[k - 1].b2)) osc++;
-      const amax = Math.max(...t.map(q => q.adc)), dmin = Math.min(...t.map(q => q.dist)), fin = t[t.length - 1];
-      const tipo = e.entrenar ? `el episodio de entrenamiento ${e.n}` : 'la validación greedy (sin exploración ni aprendizaje)';
-      explicar('g-fis-adc', {
-        muestra: `la lectura de la LDR después de cada movimiento en ${tipo} de ${o}. La línea discontinua es el umbral de llegada (${UMBRAL[o]}).`,
-        observa: `la lectura empieza en ${fmt(t[0].adc, 0)}, llega a un máximo de ${fmt(amax, 0)} y ${iU >= 0 ? `supera el umbral por primera vez en el paso ${t[iU].paso}` : 'nunca supera el umbral'}. ${osc ? `Hay ${osc} pasos en los que el brazo vuelve a la pose de dos pasos antes: oscila entre poses vecinas mientras la lectura sube y baja.` : 'El recorrido no tiene idas y vueltas entre poses vecinas.'}`,
-        conclusion: fin.terminal ? `el episodio termina en el paso ${fin.paso} porque se cumplen las dos condiciones: lectura ≥ ${UMBRAL[o]} y distancia ≤ ${DIST_MAX} mm. ${osc ? 'La oscilación muestra la limitación del sistema: con la misma consigna la LDR no siempre da la misma lectura, así que el agente repite movimientos hasta que una lectura supera el umbral.' : ''}` : `el episodio se cortó a los ${t.length} pasos sin cumplir la condición de llegada.` });
-      explicar('g-fis-dist', {
-        muestra: 'la distancia entre la punta y el objetivo después de cada movimiento, calculada con la cinemática directa a partir de las consignas (no es una medición con regla). La línea discontinua marca 30 mm, la condición geométrica de llegada.',
-        observa: `la distancia baja de ${fmt(t[0].dist, 0)} mm a un mínimo de ${fmt(dmin, 1)} mm. ${iC >= 0 ? `La punta entra a menos de 30 mm en el paso ${t[iC].paso}` : 'Nunca entra a menos de 30 mm'}${iC >= 0 && iU >= 0 && t[iU].paso > t[iC].paso ? `, pero la luz no supera el umbral hasta el paso ${t[iU].paso}` : ''}.`,
-        conclusion: 'al comparar las dos gráficas se ve por qué la llegada se confirma con la luz y no solo con la geometría: estar cerca según la cinemática directa no garantiza que el LED ilumine la LDR. La distancia sí ayuda en la recompensa a orientar al agente en las primeras etapas, cuando la LDR todavía no ve el LED.' });
-    }
-    sel.onchange = cargar; slider.oninput = () => { parar(); cuadro(+slider.value); };
-    $('fis-play').onclick = () => {
-      if (timer) return parar();
-      if (+slider.value >= +slider.max) slider.value = 0;
-      $('fis-play').textContent = 'Pausa';
-      timer = setInterval(() => { if (+slider.value >= +slider.max) return parar(); slider.value = +slider.value + 1; cuadro(+slider.value); }, 180);
-    };
-    animar = parar; cargar();
-
-    // Mapa de la política aprendida (última exportación de la tabla Q)
-    if (!v.q_final) { $('g-fis-pol').innerHTML = `<p class="pend">No hay una exportación de la tabla Q de ${o} en el repositorio; el mapa de la política queda pendiente.</p>`; return; }
-    const filas = v.q_final.filas, b1s = [...new Set(filas.map(r => r[0]))].sort((a, b) => a - b), b2s = [...new Set(filas.map(r => r[1]))].sort((a, b) => a - b);
-    const idx = new Map(filas.map(r => [r[0] + ',' + r[1], r.slice(2)]));
-    const z = b1s.map(a => b2s.map(b => { const q = idx.get(a + ',' + b); return q && q.some(x => x !== 0) ? Math.max(...q) : null; }));
-    const vals = z.flat().filter(x => x != null), visit = vals.length;
-    const c = p.montaje_experimental.consignas_deg, ini = c.inicio;
-    G.calor($('g-fis-pol'), { titulo: `Política greedy aprendida en ${o} (estados con Q ≠ 0: ${visit} de ${filas.length})${v.q_final.origen ? ' — tabla ' + v.q_final.origen : ''}`, ex: 'β₂ [°]', ey: 'β₁ [°]',
-      unidad: 'máx. Q del estado', filas: b1s, cols: b2s, z, vmin: Math.min(...vals), vmax: Math.max(...vals), ancho: 760, celda: 15, minTexto: 10,
-      resalta: (i, j) => (b1s[i] === ini[0] && b2s[j] === ini[1]) || (c[o] && Math.abs(b1s[i] - c[o][0]) <= 2.5 && Math.abs(b2s[j] - c[o][1]) <= 2.5),
-      texto: (i, j, x) => { if (x == null) return ''; const q = idx.get(b1s[i] + ',' + b2s[j]); return FLECHA[q.indexOf(Math.max(...q))]; },
-      info: (i, j, x) => { const q = idx.get(b1s[i] + ',' + b2s[j]); if (!q || x == null) return `β = (${b1s[i]}°, ${b2s[j]}°)<br>sin visitar (Q = 0)`;
-        const a = q.indexOf(Math.max(...q)); return `β = (${b1s[i]}°, ${b2s[j]}°)<br>acción greedy: <b>${a} (${NOMBRE_ACC[a]})</b><br>máx. Q = ${fmt(x, 3)}`; } });
-    const top10 = filas.filter(r => r.slice(2).some(x => x !== 0)).sort((u, w) => Math.max(...w.slice(2)) - Math.max(...u.slice(2))).slice(0, 10);
-    explicar('g-fis-pol', {
-      muestra: `${v.q_final.origen ? `la tabla Q de ${o} ${v.q_final.origen}: se obtuvo repitiendo, con la misma regla de Q-Learning, las ${tr.reduce((q, e) => q + e.pasos, 0)} transiciones del entrenamiento registradas por el puerto serie (en P1 no se guardó una exportación EXPORT). Se comprobó que coincide exactamente con la que carga el firmware de validación final.` : `la tabla Q que exportó el ESP32 al terminar el entrenamiento de ${o}.`} Se muestra como mapa de estados. Cada celda es una pose (β₁ en filas, β₂ en columnas); la flecha es la acción que el agente elegiría sin explorar (la de mayor Q) y el color, ese valor máximo de Q. Las celdas vacías son estados que el agente nunca visitó (Q sigue en 0). Las celdas con borde son la pose inicial y la consigna del objetivo.`,
-      observa: `el agente visitó ${visit} de ${filas.length} estados (${fmt(100 * visit / filas.length, 0)} %); el resto del espacio de trabajo quedó sin explorar. ${c[o] ? (() => { const n = top10.filter(r => Math.hypot(r[0] - c[o][0], r[1] - c[o][1]) <= 15).length, r0 = top10[0];
-        return `El estado con mayor Q es (${r0[0]}°, ${r0[1]}°). De los 10 estados con mayor Q, ${n} están a menos de 15° de la consigna (${c[o].join('°, ')}°)${n >= 6 ? ': el valor se concentra cerca del objetivo, desde donde se propaga hacia atrás con cada actualización.' : '; el resto está en zonas que el agente recorrió al explorar, porque con tan pocos episodios los valores todavía no se han propagado de forma ordenada desde el objetivo.'}`; })() : ''}`,
-      conclusion: 'con pocos episodios el agente no necesita explorar todo el espacio: aprende caminos desde la pose inicial. La contrapartida es que en los estados no visitados la política no está definida, y si el brazo empezara desde otra pose no sabría qué hacer. Por eso la validación se hace desde la misma pose inicial del entrenamiento.' });
-  }
-  document.addEventListener('pestana', (e) => { if (e.detail !== 'pruebas' && animar) animar(); });
-
-  // ---------- (B) Q-Learning sobre el mapa medido ----------
+  const tabla = (id, cab, filas) => { const t = $(id); if (t) t.innerHTML = `<thead><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>` + filas.map(f => `<tr>${f.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') + '</tbody>'; };
   const objs = ['P1', 'P2', 'P3'];
+  const FLECHA4 = ['↑', '↓', '→', '←'], NOMBRE4 = ['β₁ +5°', 'β₁ −5°', 'β₂ +5°', 'β₂ −5°'];
+  const enlace = (ruta, txt) => `<a href="#codigo=${ruta}"><code>${txt}</code></a>`;
+
+  // Constantes leídas de los archivos fuente copiados al sitio (no se escriben a mano)
+  const fuente = async (r) => { try { const x = await fetch('data/codigo/' + r); return x.ok ? x.text() : null; } catch { return null; } };
+  const [srcEnt, srcEnv] = await Promise.all([fuente('05_simulacion/entrenamiento_local.py'), fuente('05_simulacion/entorno_experimental.py')]);
+  const cte = (src, n) => { const m = src && new RegExp('^' + n + '\\s*=\\s*([^\\n#]+)', 'm').exec(src); return m ? m[1].trim() : null; };
+  const umbralesLocales = (() => { const m = srcEnv && /UMBRALES\s*=\s*\{([^}]*)\}/.exec(srcEnv); if (!m) return null;
+    return Object.fromEntries([...m[1].matchAll(/"(P\d)"\s*:\s*([\d.]+)/g)].map(x => [x[1], +x[2]])); })();
+  const U = umbralesLocales || {};
+
   const [res, val, conj, ...resto] = await Promise.all([leerTabla('data/qlocal/resumen_general.csv'), leerTabla('data/qlocal/validacion_politica/resumen_validacion.csv'),
     leerTabla('data/ldr/caracterizacion_conjunta.csv'),
     ...objs.map(o => leerTabla(`data/qlocal/${o}_entrenamiento.csv`)), ...objs.map(o => leerTabla(`data/qlocal/${o}_tabla_Q.csv`))]);
   const ent = Object.fromEntries(objs.map((o, i) => [o, resto[i]])), tq = Object.fromEntries(objs.map((o, i) => [o, resto[3 + i]]));
-  if (!res) { $('ql-contenido').innerHTML = '<p class="pend">Los resultados del Q-Learning local no están disponibles en esta vista.</p>'; return; }
-  tabla('tabla-ql', ['Objetivo', 'Episodios', 'Éxito en los últimos 100', 'Pasos medios (primeros 100 → últimos 100)', 'Estados iniciales evaluados', 'Éxito greedy', 'Pasos greedy medios', 'Trayectorias mínimas'],
-    res.map(r => [r.objetivo, r.episodios, fmt(r.exito_ultimos_100_pct, 0) + ' %', `${fmt(r.pasos_primeros_100, 2)} → ${fmt(r.pasos_ultimos_100, 2)}`, r.estados_evaluados, fmt(r.exito_greedy_pct, 0) + ' %', fmt(r.pasos_greedy_promedio, 2), fmt(r.trayectorias_minimas_pct, 1) + ' %']));
-  if (val) tabla('tabla-ql-val', ['Objetivo', 'Estados terminales', 'Estados evaluados', 'Éxitos', 'Ciclos', 'Pasos medios / mínimos', 'Eficiencia media', 'Trayectorias óptimas'],
-    val.map(r => [r.objetivo, r.estados_terminales, r.estados_evaluados, `${r.exitos} (${fmt(r.tasa_exito_pct, 0)} %)`, r.ciclos, `${fmt(r.pasos_promedio, 2)} / ${fmt(r.pasos_minimos_promedio, 2)}`, fmt(r.eficiencia_promedio_pct, 1) + ' %', `${r.trayectorias_optimas} (${fmt(r.trayectorias_optimas_pct, 1)} %)`]));
-  const VENT = 20, movil = (t, k) => t.map((r, i) => { const w = t.slice(Math.max(0, i - VENT + 1), i + 1); return { x: r.episodio, y: media(w.map(q => q[k])) }; });
-  const METR = { 'Recompensa por episodio': ['recompensa_total', 3], 'Pasos por episodio': ['pasos', 2] };
-  selector($('sel-ql-met'), Object.keys(METR), (m) => {
-    const [k, d] = METR[m];
-    G.lineas($('g-ql-curvas'), { titulo: `${m} (media móvil de ${VENT} episodios)`, ex: 'Episodio', ey: m.split(' ')[0], alto: 260, dy: d,
-      series: objs.filter(o => ent[o]).map(o => ({ nombre: o, color: COLOR[o], pts: movil(ent[o], k) })) });
-    const ini = (o) => media(ent[o].slice(0, 100).map(r => r[k])), fin = (o) => media(ent[o].slice(-100).map(r => r[k]));
-    explicar('g-ql-curvas', {
-      muestra: `${m.toLowerCase()} durante los 1000 episodios de entrenamiento sobre el mapa medido, una curva por objetivo. Para que la tendencia se lea mejor, cada punto es el promedio de los últimos ${VENT} episodios (media móvil).`,
-      observa: `promedio en los primeros 100 episodios frente a los últimos 100: ${objs.filter(o => ent[o]).map(o => `${o}: ${fmt(ini(o), d)} → ${fmt(fin(o), d)}`).join('; ')}. ${k === 'pasos' ? 'El número de pasos baja y se estabiliza.' : 'La recompensa sube muy rápido en los primeros episodios y luego se mantiene con pequeñas fluctuaciones.'}`,
-      conclusion: k === 'pasos' ? 'el agente aprende caminos más cortos hasta la celda iluminada. Los pasos no llegan al mínimo teórico porque se sigue explorando con ε = 0,1 y los estados iniciales son aleatorios; la política sin exploración se evalúa en la tabla de validación.' : 'como el mapa es pequeño (25 estados) el aprendizaje es casi inmediato: en pocas decenas de episodios la recompensa alcanza su nivel final. Las fluctuaciones posteriores se deben a la exploración (ε = 0,1) y a que cada episodio empieza en un estado distinto, no a que el agente olvide.' });
-  });
-  if (conj) selector($('sel-ql-pol'), objs, (o) => {
-    const t = conj.filter(r => r.objetivo === o), a1 = [...new Set(t.map(r => r.servo1_deg))].sort((a, b) => a - b), a2 = [...new Set(t.map(r => r.servo2_deg))].sort((a, b) => a - b);
-    const z = a1.map(x => a2.map(y => t.find(r => r.servo1_deg === x && r.servo2_deg === y).adc)), Q = tq[o];
-    const accion = (i, j) => { const f = Q[i * 5 + j], q = [f['S1 +5'], f['S1 -5'], f['S2 +5'], f['S2 -5']]; return q.indexOf(Math.max(...q)); };
-    G.calor($('g-ql-pol'), { titulo: `Política greedy sobre el mapa medido de ${o} (borde = estado terminal, ADC ≥ ${UMBRAL[o]})`, ex: 'Servo 2, β₂ [°]', ey: 'Servo 1, β₁ [°]', unidad: 'ADC',
-      filas: a1.map(x => fmt(x, 2)), cols: a2.map(x => fmt(x, 2)), z, vmin: 1400, vmax: 4095,
-      resalta: (i, j) => z[i][j] >= UMBRAL[o],
-      texto: (i, j, v) => v >= UMBRAL[o] ? '★' : FLECHA[accion(i, j)],
-      info: (i, j, v) => `β = (${fmt(a1[i], 2)}°, ${fmt(a2[j], 2)}°) · ADC ${fmt(v, 0)}<br>${v >= UMBRAL[o] ? '<b>estado terminal</b>' : `acción greedy: <b>${NOMBRE_ACC[accion(i, j)]}</b>`}` });
-    const term = z.flat().filter(v => v >= UMBRAL[o]).length, vr = (val || []).find(r => r.objetivo === o);
-    explicar('g-ql-pol', {
-      muestra: `la política aprendida sobre el mapa medido de ${o}: el color de fondo es la lectura real de la LDR en cada celda y la flecha, la acción de mayor Q en ese estado. La estrella marca los estados terminales (lectura ≥ ${UMBRAL[o]}).`,
-      observa: `hay ${term} estado${term === 1 ? '' : 's'} terminal${term === 1 ? '' : 'es'}. Siguiendo las flechas desde cualquier celda se llega a una estrella: las flechas «apuntan» hacia la zona más iluminada.${vr ? ` En la validación, la política llegó desde ${vr.exitos} de ${vr.estados_evaluados} estados iniciales, sin ciclos, y en el ${fmt(vr.trayectorias_optimas_pct, 0)} % de los casos por el camino más corto.` : ''}`,
-      conclusion: 'el agente aprendió a llegar sin conocer dónde está el objetivo ni usar cinemática inversa: solo con la recompensa basada en la luz. Esta prueba, con datos reales pero sin mover el robot, sirvió para comprobar que la recompensa estaba bien diseñada antes de gastar tiempo de robot.' });
-  });
+  const mapa = (o) => { const t = conj.filter(r => r.objetivo === o), a1 = [...new Set(t.map(r => r.servo1_deg))].sort((a, b) => a - b), a2 = [...new Set(t.map(r => r.servo2_deg))].sort((a, b) => a - b);
+    return { a1, a2, z: a1.map(x => a2.map(y => t.find(r => r.servo1_deg === x && r.servo2_deg === y).adc)) }; };
+
+  // ---------- 3.1 Mapas medidos con el umbral ----------
+  if (conj && umbralesLocales) {
+    const info = {};
+    objs.forEach(o => {
+      const { a1, a2, z } = mapa(o), plano = z.flat(); info[o] = { term: plano.filter(v => v >= U[o]).length, max: Math.max(...plano), min: Math.min(...plano), sat: plano.filter(v => v >= 4095).length };
+      G.calor($('g-map-' + o), { titulo: `${o}: ADC medido (★ ≥ ${U[o]})`, ex: 'β₂ [°]', ey: 'β₁ [°]', unidad: 'ADC', filas: a1.map(x => fmt(x, 2)), cols: a2.map(x => fmt(x, 2)), z, vmin: 1400, vmax: 4095, ancho: 300,
+        resalta: (i, j) => z[i][j] >= U[o], texto: (i, j, v) => v >= U[o] ? '★' : fmt(v / 1000, 1),
+        info: (i, j, v) => `β = (${fmt(a1[i], 2)}°, ${fmt(a2[j], 2)}°)<br>ADC <b>${fmt(v, 1)}</b>${v >= U[o] ? '<br>estado terminal' : ''}` });
+    });
+    explicar('lect-mapas', {
+      evalua: 'si cada mapa medido tiene una zona iluminada que el agente pueda identificar solo con la lectura de la LDR. Cada celda es una consigna (β₁, β₂) de la malla de 5° alrededor del objetivo; el número es el ADC en miles y la estrella, una lectura igual o superior al umbral Uₖ que el entorno local usa como condición terminal.',
+      observa: objs.map(o => `${o}: ADC entre ${fmt(info[o].min, 0)} y ${fmt(info[o].max, 0)}, ${info[o].term} celda${info[o].term === 1 ? '' : 's'} terminal${info[o].term === 1 ? '' : 'es'} y ${info[o].sat} saturada${info[o].sat === 1 ? '' : 's'} (4095)`).join('; ') + '.',
+      interpreta: 'la lectura crece de forma aproximadamente monótona hacia la zona iluminada, lo que da un gradiente que la recompensa puede aprovechar. La saturación en 4095 elimina ese gradiente justo en la zona de llegada: varias celdas vecinas pueden dar la misma lectura máxima.',
+      conclusion: 'los tres mapas tienen al menos un estado terminal alcanzable desde todas las celdas, condición necesaria para que el entrenamiento local tenga sentido. Son 25 lecturas por objetivo medidas una vez; no representan la variabilidad entre repeticiones.' });
+  } else $('g-mapas').innerHTML = '<p class="pend">Los mapas medidos no están disponibles en esta vista.</p>';
+
+  // ---------- 3.2 Configuración del entrenamiento local ----------
+  if (srcEnt && srcEnv) {
+    tabla('tabla-ql-conf', ['Parámetro', 'Valor', 'Archivo'], [
+      ['Episodios por objetivo', cte(srcEnt, 'EPISODIOS'), enlace('05_simulacion/entrenamiento_local.py', 'entrenamiento_local.py')],
+      ['Tasa de aprendizaje α', cte(srcEnt, 'ALPHA'), enlace('05_simulacion/entrenamiento_local.py', 'entrenamiento_local.py')],
+      ['Factor de descuento γ', cte(srcEnt, 'GAMMA'), enlace('05_simulacion/entrenamiento_local.py', 'entrenamiento_local.py')],
+      ['Exploración ε (constante)', cte(srcEnt, 'EPSILON'), enlace('05_simulacion/entrenamiento_local.py', 'entrenamiento_local.py')],
+      ['Semilla', cte(srcEnt, 'SEMILLA'), enlace('05_simulacion/entrenamiento_local.py', 'entrenamiento_local.py')],
+      ['Estados / acciones', `25 celdas / ${(srcEnv.match(/^\s+\d+:\s*\(/gm) || []).length} acciones (±5° por servo)`, enlace('05_simulacion/entorno_experimental.py', 'entorno_experimental.py')],
+      ['Umbral terminal Uₖ', objs.map(o => `${o}: ${U[o]}`).join(' · '), enlace('05_simulacion/entorno_experimental.py', 'entorno_experimental.py')],
+      ['Costo por paso / recompensa terminal', `${cte(srcEnv, 'COSTO_ACCION')} / ${cte(srcEnv, 'RECOMPENSA_TERMINAL')}`, enlace('05_simulacion/entorno_experimental.py', 'entorno_experimental.py')],
+      ['Penalización por salir del mapa', `−${cte(srcEnv, 'PENALIZACION_LIMITE')}`, enlace('05_simulacion/entorno_experimental.py', 'entorno_experimental.py')],
+      ['Máximo de pasos por episodio', cte(srcEnv, 'MAX_PASOS'), enlace('05_simulacion/entorno_experimental.py', 'entorno_experimental.py')],
+      ['Estado inicial', 'aleatorio entre las celdas no terminales', enlace('05_simulacion/entorno_experimental.py', 'entorno_experimental.py')]]);
+  }
+
+  // ---------- 3.3 Resultados y curvas ----------
+  if (!res) { $('ql-contenido').innerHTML = '<p class="pend">Los resultados del Q-Learning local no están disponibles en esta vista.</p>'; }
+  else {
+    tabla('tabla-ql', ['Objetivo', 'Episodios', 'Éxito en entrenamiento', 'Éxito en los últimos 100', 'Pasos medios (primeros 100 → últimos 100)', 'Estados iniciales evaluados', 'Éxito greedy', 'Pasos greedy medios', 'Trayectorias mínimas'],
+      res.map(r => [r.objetivo, r.episodios, fmt(r.exito_entrenamiento_pct, 1) + ' %', fmt(r.exito_ultimos_100_pct, 0) + ' %', `${fmt(r.pasos_primeros_100, 2)} → ${fmt(r.pasos_ultimos_100, 2)}`, r.estados_evaluados, fmt(r.exito_greedy_pct, 0) + ' %', fmt(r.pasos_greedy_promedio, 2), fmt(r.trayectorias_minimas_pct, 1) + ' %']));
+    if (val) tabla('tabla-ql-val', ['Objetivo', 'Estados terminales', 'Estados evaluados', 'Éxitos', 'Ciclos', 'Pasos medios / mínimos', 'Eficiencia media', 'Trayectorias óptimas'],
+      val.map(r => [r.objetivo, r.estados_terminales, r.estados_evaluados, `${r.exitos} (${fmt(r.tasa_exito_pct, 0)} %)`, r.ciclos, `${fmt(r.pasos_promedio, 2)} / ${fmt(r.pasos_minimos_promedio, 2)}`, fmt(r.eficiencia_promedio_pct, 1) + ' %', `${r.trayectorias_optimas} (${fmt(r.trayectorias_optimas_pct, 1)} %)`]));
+    const VENT = 20, movil = (t, k) => t.map((r, i) => { const w = t.slice(Math.max(0, i - VENT + 1), i + 1); return { x: r.episodio, y: media(w.map(q => q[k])) }; });
+    const METR = { 'Recompensa por episodio': ['recompensa_total', 3], 'Pasos por episodio': ['pasos', 2], 'Acciones inválidas por episodio': ['acciones_invalidas', 2] };
+    selector($('sel-ql-met'), Object.keys(METR), (m) => {
+      const [k, d] = METR[m];
+      G.lineas($('g-ql-curvas'), { titulo: `${m} (media móvil de ${VENT} episodios)`, ex: 'Episodio', ey: m.split(' ')[0], alto: 260, dy: d,
+        series: objs.filter(o => ent[o]).map(o => ({ nombre: o, color: COLOR[o], pts: movil(ent[o], k) })) });
+      const ini = (o) => media(ent[o].slice(0, 100).map(r => r[k])), fin = (o) => media(ent[o].slice(-100).map(r => r[k]));
+      explicar('g-ql-curvas', {
+        evalua: `cómo cambia ${m.toLowerCase()} a lo largo de los episodios de entrenamiento sobre el mapa medido. Cada punto es la media de los últimos ${VENT} episodios, para que la tendencia no quede oculta por la variación entre episodios (cada uno empieza en una celda aleatoria).`,
+        observa: `media en los primeros 100 episodios → últimos 100: ${objs.filter(o => ent[o]).map(o => `${o}: ${fmt(ini(o), d)} → ${fmt(fin(o), d)}`).join('; ')}.`,
+        interpreta: k === 'recompensa_total' ? 'la recompensa sube en las primeras decenas de episodios y luego se estabiliza: con 25 estados y 4 acciones, la tabla Q se llena muy pronto. Las fluctuaciones posteriores provienen de la exploración (ε constante) y del estado inicial aleatorio, no de un olvido.'
+          : k === 'pasos' ? 'el agente aprende caminos más cortos hasta la zona iluminada; no llega al mínimo teórico porque sigue explorando durante el entrenamiento. La política sin exploración se evalúa en §3.4.'
+          : 'las salidas del mapa se vuelven raras: la penalización enseña al agente a no mover los servos fuera de la región medida.',
+        conclusion: 'en el entorno local el aprendizaje es rápido y estable. Es evidencia de que la recompensa basada en la LDR está bien planteada, pero no de que el robot aprenda igual de rápido: allí el espacio de estados es 46 veces mayor y cada episodio dura minutos.' });
+    });
+
+    // ---------- 3.4 Política local ----------
+    if (conj) selector($('sel-ql-pol'), objs, (o) => {
+      const { a1, a2, z } = mapa(o), Q = tq[o];
+      const accion = (i, j) => { const f = Q[i * 5 + j], q = [f['S1 +5'], f['S1 -5'], f['S2 +5'], f['S2 -5']]; return q.indexOf(Math.max(...q)); };
+      G.calor($('g-ql-pol'), { titulo: `Política greedy sobre el mapa medido de ${o} (borde y ★: ADC ≥ ${U[o]})`, ex: 'Servo 2, β₂ [°]', ey: 'Servo 1, β₁ [°]', unidad: 'ADC',
+        filas: a1.map(x => fmt(x, 2)), cols: a2.map(x => fmt(x, 2)), z, vmin: 1400, vmax: 4095,
+        resalta: (i, j) => z[i][j] >= U[o], texto: (i, j, v) => v >= U[o] ? '★' : FLECHA4[accion(i, j)],
+        info: (i, j, v) => `β = (${fmt(a1[i], 2)}°, ${fmt(a2[j], 2)}°) · ADC ${fmt(v, 0)}<br>${v >= U[o] ? '<b>estado terminal</b>' : `acción greedy: <b>${NOMBRE4[accion(i, j)]}</b>`}` });
+      const vr = (val || []).find(r => r.objetivo === o);
+      explicar('g-ql-pol', {
+        evalua: `la política aprendida sobre el mapa de ${o}: el fondo es la lectura medida y la flecha, la acción con mayor Q (↑/↓ cambian β₁, →/← cambian β₂).`,
+        observa: vr ? `siguiendo las flechas desde cualquier celda se llega a una estrella. En la validación sin exploración la política llegó desde ${vr.exitos} de ${vr.estados_evaluados} estados iniciales, con ${vr.ciclos} ciclos, eficiencia media de ${fmt(vr.eficiencia_promedio_pct, 1)} % y el camino más corto en el ${fmt(vr.trayectorias_optimas_pct, 0)} % de los casos.` : '',
+        interpreta: 'las flechas apuntan hacia la zona más iluminada sin que el agente conozca la posición del objetivo ni use cinemática inversa: la dirección se aprende solo de la recompensa.',
+        conclusion: 'el nivel 2 de la estrategia se cumple: con lecturas reales, Q-Learning tabular encuentra una política que llega desde todos los estados. Esa política no se usa en el robot; lo que se traslada es el diseño de la recompensa.' });
+    });
+  }
+
+  // ---------- 4. Hiperparámetros ----------
+  const [ms, porConf, conv, idxC] = await Promise.all([leerJSON('data/sensibilidad_hiperparametros/metadatos_experimento.json'),
+    leerTabla('data/sensibilidad_hiperparametros/estadisticas_por_configuracion.csv'), leerTabla('data/analisis_convergencia/estadisticas_convergencia.csv'), leerJSON('data/analisis_convergencia/indice.json')]);
+  if (ms && porConf) {
+    const b = ms.configuracion_base;
+    $('hiper-meta').innerHTML = `<b>Sensibilidad (${ms.metodo}).</b> Base α = ${b.alpha}, γ = ${b.gamma}, ε = ${b.epsilon}, ${b.episodios} episodios; se cambia un factor a la vez: ${ms.configuraciones.length} configuraciones × ${ms.semillas.length} semillas × ${ms.objetivos.length} objetivos (corrida <code>${ms.experimento}</code>). ` +
+      (conv ? `<b>Estabilización de Q.</b> Se comparan las tablas obtenidas con distinto número de episodios (${[...new Set(conv.map(r => r.comparacion))].join(', ')}) para cada objetivo (corrida <code>${idxC ? idxC.corrida : '—'}</code>).` : '');
+    const rango = (o, k) => { const v = porConf.filter(r => r.objetivo === o).map(r => r[k]); return [Math.min(...v), Math.max(...v)]; };
+    const fr = (a, d, u = '') => a[0] === a[1] ? fmt(a[0], d) + u : `${fmt(a[0], d)}–${fmt(a[1], d)}${u}`;
+    const cv = (o) => conv && conv.filter(r => r.objetivo === o).map(r => r.coincidencia_politica_pct_mean);
+    tabla('tabla-hiper-rango', ['Objetivo', 'Configuraciones', 'Éxito greedy (rango entre configuraciones)', 'Eficiencia greedy', 'Trayectorias mínimas', 'Coincidencia de la política greedy entre tablas de distinto nº de episodios'],
+      objs.map(o => [o, porConf.filter(r => r.objetivo === o).length, fr(rango(o, 'exito_greedy_pct_mean'), 0, ' %'), fr(rango(o, 'eficiencia_pct_mean'), 1, ' %'), fr(rango(o, 'trayectorias_minimas_pct_mean'), 1, ' %'),
+        cv(o) && cv(o).length ? fr([Math.min(...cv(o)), Math.max(...cv(o))], 1, ' %') : '—']));
+    const ex = objs.map(o => rango(o, 'exito_greedy_pct_mean')), ef = objs.map(o => rango(o, 'eficiencia_pct_mean'));
+    explicar('lect-hiper', {
+      evalua: 'cuánto cambian los indicadores de la política greedy al variar α, γ, ε y el número de episodios. Los valores son medias sobre las semillas; la tabla muestra el rango entre todas las configuraciones probadas.',
+      observa: `${Math.min(...ex.map(r => r[0])) === Math.max(...ex.map(r => r[1])) ? `el éxito greedy es ${fmt(ex[0][0], 0)} % en todas las configuraciones y objetivos` : `el éxito greedy varía entre ${fmt(Math.min(...ex.map(r => r[0])), 0)} % y ${fmt(Math.max(...ex.map(r => r[1])), 0)} %`}; lo que cambia es la eficiencia, entre ${fmt(Math.min(...ef.map(r => r[0])), 1)} % y ${fmt(Math.max(...ef.map(r => r[1])), 1)} %.`,
+      interpreta: 'el éxito greedy no discrimina entre configuraciones: en un entorno de 25 estados todas aprenden a llegar. Las diferencias aparecen en la calidad del camino (eficiencia y trayectorias mínimas), pero con pocas semillas por configuración y un diseño de un factor a la vez, que no explora interacciones, no permiten declarar una configuración óptima.',
+      conclusion: 'los hiperparámetros del robot se eligieron por criterios del problema físico (tabla siguiente) y no como resultado de una optimización. Esta es una limitación declarada.' });
+  } else $('tabla-hiper-rango').outerHTML = '<p class="pend">Los estudios de hiperparámetros no están disponibles en esta vista.</p>';
+  // Tabla de la configuración seleccionada: los valores del robot salen del firmware (fisico.js publica window.FIRMWARE)
+  const fw = await (window.firmwareGlobal || Promise.resolve(null));
+  const vf = (n) => fw && fw.cte[n] ? `<a href="${fw.url(fw.cte[n].linea)}" target="_blank" rel="noopener">${fw.cte[n].valor}</a>` : '—';
+  tabla('tabla-hiper-sel', ['Parámetro', 'Robot (firmware)', 'Entorno local', 'Evidencia que respalda la elección', 'Limitación'], [
+    ['α (tasa de aprendizaje)', vf('ALPHA'), cte(srcEnt, 'ALPHA') ?? '—', 'Valor base del estudio de sensibilidad; en el entorno local, α = 0,3 y 0,5 no mejoran el éxito greedy (tabla anterior). Un α pequeño amortigua la variación de la lectura de la LDR entre visitas a la misma transición.', 'Con pocas visitas por par (s, a), un α pequeño propaga el valor lentamente.'],
+    ['γ (factor de descuento)', vf('GAMMA'), cte(srcEnt, 'GAMMA') ?? '—', 'Episodios de hasta 100 pasos: γ cercano a 1 mantiene visible la recompensa terminal desde lejos (γ⁹⁹ ≈ 0,37).', 'No se estudió en el robot.'],
+    ['ε (exploración, constante)', vf('EPSILON'), cte(srcEnt, 'EPSILON') ?? '—', 'La configuración con ε = 0,2 está entre las evaluadas en el estudio OFAT. En el robot se usó un valor mayor que en el entorno local porque el espacio es 46 veces más grande.', 'ε constante: no hay decaimiento, así que el entrenamiento nunca deja de explorar.'],
+    ['Máximo de pasos', vf('MAX_PASOS'), cte(srcEnv, 'MAX_PASOS') ?? '—', 'Acota la duración de cada episodio físico (cada paso incluye la espera de estabilización).', 'Un episodio truncado no aporta la recompensa terminal.'],
+    ['Episodios', 'bloques TRAIN de 5 y 10 (§5.4)', cte(srcEnt, 'EPISODIOS') ?? '—', 'Limitado por el tiempo de robot disponible.', 'Muy pocos episodios para estabilizar Q (§6).']]);
 })();

@@ -62,7 +62,8 @@ window.explicar = (cont, partes) => {
     if (fila) { const t = c.querySelector('h4'); d.dataset.titulo = t ? t.textContent : ''; }
     ultimo.after(d); }
   if (fila) { const t = c.querySelector('h4'); if (t) partes = { ...partes, titulo: t.textContent }; }
-  const r = [['Qué muestra', partes.muestra], ['Qué se observa', partes.observa], ['Conclusión', partes.conclusion]].filter(([, t]) => t);
+  // Forma de cuatro partes (pestaña Pruebas): qué se evalúa, qué se observa, interpretación y conclusión
+  const r = [['Qué se evalúa', partes.evalua], ['Qué muestra', partes.muestra], ['Qué se observa', partes.observa], ['Interpretación', partes.interpreta], ['Conclusión', partes.conclusion]].filter(([, t]) => t);
   d.innerHTML = (partes.titulo ? `<p class="lectura-tit">${partes.titulo}</p>` : '') + r.map(([k, t]) => `<p><b>${k}:</b> ${t}</p>`).join('');
   if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([d]).catch(() => {});
 };

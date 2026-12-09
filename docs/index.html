@@ -18,6 +18,7 @@
 <script defer src="js/cinematica.js"></script>
 <script defer src="js/caracterizacion.js"></script>
 <script defer src="js/pruebas.js"></script>
+<script defer src="js/fisico.js"></script>
 <script defer src="js/tablas.js"></script>
 <script defer src="js/trayectorias.js"></script>
 <script defer src="js/curvas.js"></script>
@@ -49,10 +50,11 @@
 </nav>
 
 <main>
+<!-- Marcadores SVG compartidos por los diagramas de Teoría y Pruebas (fuera de las pestañas para que se rendericen aunque una esté oculta) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="dg-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--texto)"/></marker><marker id="dg-ct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1L10,5L0,9z" style="fill:var(--tenue)"/></marker><marker id="dg-f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--c1)"/></marker><marker id="dg-f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--c2)"/></marker><marker id="dg-f3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--c3)"/></marker><marker id="dg-fm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--malo)"/></marker><pattern id="dg-malla" x="64.5" y="90.5" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="5.5" cy="5.5" r="1.9" style="fill:var(--tenue)"/></pattern><clipPath id="dg-clip-tab"><rect x="60" y="40" width="640" height="540"/></clipPath></defs></svg>
 <!-- ======================= TEORÍA Y PROCESO ======================= -->
 <section id="teoria" class="pestana" role="tabpanel" aria-label="Teoría y proceso">
 <h2>Teoría y proceso</h2>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="dg-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--texto)"/></marker><marker id="dg-ct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1L10,5L0,9z" style="fill:var(--tenue)"/></marker><marker id="dg-f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--c1)"/></marker><marker id="dg-f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--c2)"/></marker><marker id="dg-f3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--c3)"/></marker><marker id="dg-fm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--malo)"/></marker><pattern id="dg-malla" x="64.5" y="90.5" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="5.5" cy="5.5" r="1.9" style="fill:var(--tenue)"/></pattern><clipPath id="dg-clip-tab"><rect x="60" y="40" width="640" height="540"/></clipPath></defs></svg>
 <div class="tarjetas" id="tarjetas"></div>
 <nav class="indice-teo" aria-label="Contenido de la teoría"><ol>
 <li><a href="#problema">Problema y requisitos</a></li><li><a href="#metodo">Metodología</a></li><li><a href="#mecanica">Diseño mecánico</a></li>
@@ -437,56 +439,128 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
 
 <!-- ======================= PRUEBAS ======================= -->
 <section id="pruebas" class="pestana" role="tabpanel" aria-label="Pruebas" hidden>
-<h2>Resultados de las pruebas</h2>
+<h2>Pruebas y resultados experimentales</h2>
+<p class="intro">Esta pestaña reúne la evidencia con la que se evalúa el agente: qué se probó, con qué método, qué se obtuvo y qué permite concluir cada resultado. Los valores numéricos no están escritos a mano: el navegador los calcula a partir de los registros seriales originales del ESP32, de los CSV de las simulaciones y del propio firmware. Cada resultado lleva una etiqueta de procedencia:</p>
+<p class="leyenda-proc"><span class="et exp">EXPERIMENTAL</span> medido en el robot · <span class="et sim">SIMULADO</span> calculado con el modelo · <span class="et simexp">SIMULADO CON DATOS EXPERIMENTALES</span> simulación cuyo «mundo» son lecturas medidas · <span class="et calc">CALCULADO A PARTIR DE DATOS EXPERIMENTALES</span> métrica derivada de los registros del robot · <span class="et pendv">PENDIENTE DE VALIDACIÓN</span> aún sin evidencia física</p>
+<nav class="indice-teo" aria-label="Contenido de las pruebas"><ol>
+<li><a href="#vv">Estrategia de verificación y validación</a></li><li><a href="#verif-modelo">Verificación del modelo matemático</a></li>
+<li><a href="#ql-local">Entrenamiento sobre los mapas LDR medidos</a></li><li><a href="#hiper">Evaluación de hiperparámetros</a></li>
+<li><a href="#fisico">Entrenamiento físico</a></li><li><a href="#por-objetivo">Análisis por objetivo (P1, P2, P3)</a></li>
+<li><a href="#validacion-final">Validación final</a></li><li><a href="#comparacion">Comparación entre objetivos</a></li>
+<li><a href="#requisitos">Matriz de requisitos</a></li><li><a href="#conclusiones">Discusión, limitaciones y conclusiones</a></li></ol></nav>
 
-<h3 id="fisico">A. Entrenamiento y validación en el robot <span class="et exp">EXPERIMENTAL</span></h3>
-<p>El ESP32 entrenó el agente interactuando con el brazo real: cada paso movió un servo, esperó a que se asentara y leyó la LDR. Se ejecutaron bloques <code>TRAIN n</code> sin borrar la tabla entre bloques y, al final, una validación <code>RUN</code> con la política greedy (ε = 0).</p>
+<!-- 1 -->
+<h3 id="vv">1. Estrategia de verificación y validación</h3>
+<p><b>Verificar</b> es comprobar que el sistema se construyó bien: que las ecuaciones, el algoritmo y el firmware hacen lo que dice el modelo. <b>Validar</b> es comprobar que se construyó el sistema correcto: que el brazo real, con sus holguras y su respuesta óptica, alcanza los objetivos. La evidencia se organizó en cuatro niveles de abstracción decreciente.</p>
+<figure class="diag" style="max-width:940px"><svg viewBox="0 0 940 306" class="dg" role="img" aria-label="Estrategia de verificación y validación en cuatro niveles"><rect x="8" y="40" width="214" height="164" rx="8" class="caja ag"/><text x="115.0" y="62.0" text-anchor="middle" class="s">Nivel 1</text><text x="115.0" y="80.0" text-anchor="middle" class="b">Modelo matemático</text><text x="115.0" y="97.0" text-anchor="middle" class="s">SIMULADO</text><line x1="22" y1="107" x2="208" y2="107" class="aux"/><text x="115.0" y="129.0" text-anchor="middle" class="c">¿Las ecuaciones y el algoritmo</text><text x="115.0" y="145.0" text-anchor="middle" class="c">están bien implementados?</text><text x="115.0" y="172.0" text-anchor="middle" class="e">Pruebas unitarias;</text><text x="115.0" y="188.0" text-anchor="middle" class="e">paridad Python ↔ C++</text><path d="M222.0,122.0 L240.0,122.0" class="fl"/><rect x="242" y="40" width="214" height="164" rx="8" class="caja ag"/><text x="349.0" y="62.0" text-anchor="middle" class="s">Nivel 2</text><text x="349.0" y="80.0" text-anchor="middle" class="b">Entorno con datos medidos</text><text x="349.0" y="97.0" text-anchor="middle" class="s">SIMULADO CON DATOS EXP.</text><line x1="256" y1="107" x2="442" y2="107" class="aux"/><text x="349.0" y="129.0" text-anchor="middle" class="c">¿La recompensa óptica permite</text><text x="349.0" y="145.0" text-anchor="middle" class="c">aprender a llegar?</text><text x="349.0" y="172.0" text-anchor="middle" class="e">Mapas LDR 5 × 5 medidos;</text><text x="349.0" y="188.0" text-anchor="middle" class="e">1000 episodios por objetivo</text><path d="M456.0,122.0 L474.0,122.0" class="fl"/><rect x="476" y="40" width="214" height="164" rx="8" class="caja en"/><text x="583.0" y="62.0" text-anchor="middle" class="s">Nivel 3</text><text x="583.0" y="80.0" text-anchor="middle" class="b">Entrenamiento físico</text><text x="583.0" y="97.0" text-anchor="middle" class="s">EXPERIMENTAL</text><line x1="490" y1="107" x2="676" y2="107" class="aux"/><text x="583.0" y="129.0" text-anchor="middle" class="c">¿El agente aprende interactuando</text><text x="583.0" y="145.0" text-anchor="middle" class="c">con el robot real?</text><text x="583.0" y="172.0" text-anchor="middle" class="e">TRAIN n en el ESP32;</text><text x="583.0" y="188.0" text-anchor="middle" class="e">registros PASO / EPISODIO</text><path d="M690.0,122.0 L708.0,122.0" class="fl"/><rect x="710" y="40" width="214" height="164" rx="8" class="caja en"/><text x="817.0" y="62.0" text-anchor="middle" class="s">Nivel 4</text><text x="817.0" y="80.0" text-anchor="middle" class="b">Validación greedy física</text><text x="817.0" y="97.0" text-anchor="middle" class="s">EXPERIMENTAL</text><line x1="724" y1="107" x2="910" y2="107" class="aux"/><text x="817.0" y="129.0" text-anchor="middle" class="c">¿La política aprendida llega</text><text x="817.0" y="145.0" text-anchor="middle" class="c">sin explorar ni aprender?</text><text x="817.0" y="172.0" text-anchor="middle" class="e">RUN (ε = 0)</text><text x="817.0" y="188.0" text-anchor="middle" class="e">desde (90°, 90°)</text><text x="474.0" y="24.0" text-anchor="middle" class="s">Cada nivel reduce la abstracción y aumenta el costo de la prueba: lo que falla en un nivel no se lleva al siguiente</text><rect x="710" y="232" width="214" height="64" rx="8" class="caja inv" style="stroke-dasharray:6 4"/><text x="817.0" y="256.0" text-anchor="middle" class="b">Firmware de validación final</text><text x="817.0" y="274.0" text-anchor="middle" class="s">BrazoQLearningFinal: compila en CI;</text><text x="817.0" y="289.0" text-anchor="middle" class="s">sin prueba física (pendiente)</text><path d="M817.0,204.0 L817.0,230.0" class="fl ret"/><rect x="8" y="232" width="680" height="64" rx="8" class="caja"/><text x="348.0" y="256.0" text-anchor="middle" class="b">Trazabilidad común a los cuatro niveles</text><text x="348.0" y="274.0" text-anchor="middle" class="s">Fuente única de parámetros (robot_params.json) · registros seriales originales conservados</text><text x="348.0" y="289.0" text-anchor="middle" class="s">· tablas Q reproducidas a partir de las transiciones registradas · código enlazado línea a línea</text></svg><figcaption>Figura P1. Niveles de verificación y validación. Los niveles 1 y 2 se ejecutan en Python; los niveles 3 y 4, en el ESP32 con el brazo. La validación con el firmware final (recuadro discontinuo) está implementada y compila, pero no tiene ensayo físico.</figcaption></figure>
+<table class="datos izq" id="tabla-vv"><thead><tr><th>Nivel</th><th>Pregunta</th><th>Método</th><th>Evidencia</th><th>Procedencia</th><th>Sección</th></tr></thead><tbody>
+<tr><td>1. Modelo matemático</td><td>¿Cinemática directa, transiciones, recompensa y regla TD están bien implementadas?</td><td>Pruebas unitarias automáticas; paridad Python ↔ C++</td><td><code>05_simulacion/tests/</code>, flujo <code>tests</code> de la integración continua</td><td><span class="et sim">SIMULADO</span></td><td><a href="#verif-modelo">§2</a></td></tr>
+<tr><td>2. Entorno con datos medidos</td><td>¿La recompensa basada en la LDR permite aprender a llegar a la zona iluminada?</td><td>Q-Learning sobre los mapas 5 × 5 medidos; validación greedy desde cada estado</td><td><code>07_validacion/resultados/q_learning_local/</code></td><td><span class="et simexp">SIMULADO CON DATOS EXPERIMENTALES</span></td><td><a href="#ql-local">§3–4</a></td></tr>
+<tr><td>3. Entrenamiento físico</td><td>¿El agente aprende en el robot real con ε-greedy?</td><td>Bloques <code>TRAIN n</code>; análisis de los registros PASO/EPISODIO; reproducción de la tabla Q</td><td>Informes P1–P3 con los registros seriales completos</td><td><span class="et exp">EXPERIMENTAL</span> <span class="et calc">CALCULADO A PARTIR DE DATOS EXPERIMENTALES</span></td><td><a href="#fisico">§5–6</a></td></tr>
+<tr><td>4. Validación greedy física</td><td>¿La política aprendida alcanza el objetivo sin explorar ni aprender?</td><td><code>RUN</code> (ε = 0) con el firmware de entrenamiento; verificación óptica y geométrica</td><td>Línea EPISODIO con entrenar = 0</td><td><span class="et exp">EXPERIMENTAL</span></td><td><a href="#validacion-final">§7</a></td></tr>
+</tbody></table>
+
+<!-- 2 -->
+<h3 id="verif-modelo">2. Verificación del modelo matemático <span class="et sim">SIMULADO</span></h3>
+<p>El modelo de diseño (fase inicial) se verificó con pruebas automáticas que se ejecutan en cada cambio del repositorio. Comprueban la cinemática directa con casos analíticos y su jacobiano con diferencias finitas, que las transiciones sean deterministas, que un límite articular no mueva el brazo y penalice, que el truncamiento no se trate como estado terminal, que el estado terminal no haga <i>bootstrap</i>, que el desempate greedy sea aleatorio y que el entorno no use cinemática inversa. Una prueba de paridad compila el código C++ del firmware de diseño en el PC y comprueba que calcula lo mismo que Python.</p>
+<p class="aviso">Alcance: estas pruebas verifican el modelo de diseño y su firmware (<code>06_firmware/BrazoQLearning</code>, 4 acciones), no el sketch que se ejecutó en el robot (<code>BrazoQLearningGlobal.ino</code>, 8 acciones). La coherencia de este último con la regla de Q-Learning se verifica de otra forma, con sus propios registros: <a href="#verif-q">§5.4</a>.</p>
+<p>Las gráficas de esa simulación (curvas de aprendizaje, reproductor y barrido) están en la pestaña <a href="#diseno">Simulación → Modelo de diseño</a>; aquí no se repiten.</p>
+<p class="traza"><a class="boton-t" href="#codigo=05_simulacion/tests/test_entorno.py"><span>Código</span>Pruebas unitarias</a><a class="boton-t" href="#codigo=05_simulacion/tests/test_paridad_firmware.py"><span>Código</span>Paridad Python ↔ C++</a><a class="boton-t" href="https://github.com/sarahaleja/BrazoRobticoPlanar/actions/workflows/tests.yml" target="_blank" rel="noopener"><span>Procedimiento</span>Flujo tests (CI)</a><a class="boton-t" href="#diseno"><span>Datos</span>Resultados de la simulación</a></p>
+
+<!-- 3 -->
+<h3 id="ql-local">3. Entrenamiento sobre los mapas LDR medidos <span class="et simexp">SIMULADO CON DATOS EXPERIMENTALES</span></h3>
+<p>Antes de usar tiempo de robot se comprobó que la recompensa óptica permite aprender. El «mundo» del agente son las 25 lecturas reales del mapa 5 × 5 medido alrededor de cada objetivo (pestaña <a href="#caracterizacion">Caracterización</a>). El estado es la celda; las acciones mueven un servo ±5°; la recompensa es el cambio normalizado de la lectura menos un costo por paso; una celda con lectura ≥ Uₖ es terminal.</p>
+<figure class="diag" style="max-width:944px"><svg viewBox="0 0 944 134" class="dg" role="img" aria-label="Flujo del entrenamiento sobre los mapas LDR medidos"><rect x="6" y="22" width="172" height="76" rx="6" class="caja en"/><text x="92.0" y="46.0" text-anchor="middle" class="b">Medición en el robot</text><text x="92.0" y="63.0" text-anchor="middle" class="s">mapa 5 × 5 por objetivo</text><text x="92.0" y="82.0" text-anchor="middle" class="s">con el LED encendido</text><path d="M178.0,60.0 L192.0,60.0" class="fl"/><rect x="194" y="22" width="172" height="76" rx="6" class="caja en"/><text x="280.0" y="46.0" text-anchor="middle" class="b">caracterizacion_</text><text x="280.0" y="63.0" text-anchor="middle" class="b">conjunta.csv</text><text x="280.0" y="82.0" text-anchor="middle" class="s">β₁, β₂ y ADC medido</text><path d="M366.0,60.0 L380.0,60.0" class="fl"/><rect x="382" y="22" width="172" height="76" rx="6" class="caja ag"/><text x="468.0" y="46.0" text-anchor="middle" class="b">entorno_</text><text x="468.0" y="63.0" text-anchor="middle" class="b">experimental.py</text><text x="468.0" y="82.0" text-anchor="middle" class="s">MDP local de 25 estados</text><path d="M554.0,60.0 L568.0,60.0" class="fl"/><rect x="570" y="22" width="172" height="76" rx="6" class="caja ag"/><text x="656.0" y="46.0" text-anchor="middle" class="b">entrenamiento_</text><text x="656.0" y="63.0" text-anchor="middle" class="b">local.py</text><text x="656.0" y="82.0" text-anchor="middle" class="s">Q-Learning tabular</text><path d="M742.0,60.0 L756.0,60.0" class="fl"/><rect x="758" y="22" width="172" height="76" rx="6" class="caja ag"/><text x="844.0" y="46.0" text-anchor="middle" class="b">validacion_</text><text x="844.0" y="63.0" text-anchor="middle" class="b">local.py</text><text x="844.0" y="82.0" text-anchor="middle" class="s">política greedy por estado</text><text x="92.0" y="120.0" text-anchor="middle" class="s">EXPERIMENTAL</text><text x="280.0" y="120.0" text-anchor="middle" class="s">EXPERIMENTAL (dato crudo)</text><text x="656.0" y="124.0" text-anchor="middle" class="s">SIMULADO CON DATOS EXPERIMENTALES</text><path d="M382,112 L382,106 L930,106 L930,112" class="aux"/></svg><figcaption>Figura P2. Flujo del entrenamiento local: de la medición en el robot a la validación de la política. Solo la primera etapa mueve el robot.</figcaption></figure>
+<h4>3.1 Mapas medidos con el umbral de llegada</h4>
+<div class="tres" id="g-mapas"><div id="g-map-P1"></div><div id="g-map-P2"></div><div id="g-map-P3"></div></div>
+<div id="lect-mapas"></div>
+<h4>3.2 Configuración del entrenamiento local</h4>
+<table id="tabla-ql-conf" class="datos izq"></table>
+<p class="nota">Valores leídos en el navegador de los archivos fuente (<code>entrenamiento_local.py</code> y <code>entorno_experimental.py</code>), no copiados.</p>
+<div id="ql-contenido">
+<h4>3.3 Resultados del entrenamiento y curvas de aprendizaje</h4>
+<table id="tabla-ql" class="datos"></table>
+<div class="filtros" role="group" aria-label="Métrica" id="sel-ql-met"></div>
+<div id="g-ql-curvas"></div>
+<h4>3.4 Política local y validación desde cada estado inicial</h4>
+<div class="filtros" role="group" aria-label="Objetivo" id="sel-ql-pol"></div>
+<div id="g-ql-pol"></div>
+<table id="tabla-ql-val" class="datos"></table>
+<p class="nota">Eficiencia = pasos mínimos ÷ pasos del agente. Ciclo: la política vuelve a un estado ya visitado sin llegar.</p>
+</div>
+<p class="traza"><a class="boton-t" href="https://github.com/sarahaleja/BrazoRobticoPlanar/blob/main/07_validacion/datos_crudos/caracterizacion_ldr/caracterizacion_conjunta.csv" target="_blank" rel="noopener"><span>Datos</span>Mapa medido (CSV)</a><a class="boton-t" href="#codigo=05_simulacion/entorno_experimental.py"><span>Código</span>entorno_experimental.py</a><a class="boton-t" href="#codigo=05_simulacion/entrenamiento_local.py"><span>Código</span>entrenamiento_local.py</a><a class="boton-t" href="#codigo=05_simulacion/validacion_local.py"><span>Código</span>validacion_local.py</a><a class="boton-t" href="https://github.com/sarahaleja/BrazoRobticoPlanar/blob/main/07_validacion/resultados/q_learning_local" target="_blank" rel="noopener"><span>Tabla Q</span>Tablas Q locales</a></p>
+
+<!-- 4 -->
+<h3 id="hiper">4. Evaluación de hiperparámetros <span class="et simexp">SIMULADO CON DATOS EXPERIMENTALES</span></h3>
+<p>Se ejecutaron dos estudios, ambos sobre los mapas medidos: un análisis de sensibilidad de un factor a la vez (OFAT) y un análisis de estabilización numérica de la tabla Q con distinto número de episodios. No se hizo búsqueda de hiperparámetros en el robot: cada episodio físico dura minutos.</p>
+<p id="hiper-meta"></p>
+<table id="tabla-hiper-rango" class="datos"></table>
+<div id="lect-hiper"></div>
+<h4>Configuración seleccionada para el entrenamiento físico</h4>
+<table id="tabla-hiper-sel" class="datos izq"></table>
+<p class="aviso">Ninguna configuración se declara «óptima». En el entorno de 25 estados casi todas las configuraciones alcanzan el mismo éxito greedy, de modo que el estudio no discrimina entre ellas; además, ese entorno usa 4 acciones y otro límite de pasos, por lo que sus conclusiones no se trasladan directamente al robot (1155 estados, 8 acciones). Las gráficas completas de ambos estudios están en <a href="#estudios">Simulación → Estudios sobre el mapa medido</a>.</p>
+<p class="traza"><a class="boton-t" href="https://github.com/sarahaleja/BrazoRobticoPlanar/blob/main/07_validacion/resultados/sensibilidad_hiperparametros" target="_blank" rel="noopener"><span>Datos</span>Sensibilidad (CSV)</a><a class="boton-t" href="https://github.com/sarahaleja/BrazoRobticoPlanar/blob/main/07_validacion/resultados/analisis_convergencia" target="_blank" rel="noopener"><span>Datos</span>Convergencia (CSV)</a><a class="boton-t" href="#codigo=05_simulacion/sensibilidad_hiperparametros.py"><span>Código</span>sensibilidad_hiperparametros.py</a><a class="boton-t" href="#codigo=05_simulacion/analisis_convergencia.py"><span>Código</span>analisis_convergencia.py</a><a class="boton-t" href="#fn-config"><span>Firmware</span>Constantes del agente</a></p>
+
+<!-- 5 -->
+<h3 id="fisico">5. Entrenamiento físico en el robot <span class="et exp">EXPERIMENTAL</span></h3>
+<p>El ESP32 entrenó el agente interactuando con el brazo real. En cada paso elige una acción ε-greedy, mueve un servo, espera a que el brazo y la LDR se estabilicen, lee el ADC, calcula la recompensa y actualiza la tabla Q. Al terminar cada episodio el brazo vuelve a (90°, 90°).</p>
+<h4>5.1 Montaje</h4>
+<figure class="diag" style="max-width:900px"><svg viewBox="0 0 790.0 445.5" class="dg" role="img" aria-label="Esquema a escala del montaje experimental"><defs><clipPath id="dg-clip-mont"><rect x="20" y="20.0" width="464.0" height="391.5"/></clipPath></defs><rect x="20" y="20.0" width="464.0" height="391.5" class="pieza"/><text x="252.0" y="429.5" text-anchor="middle" class="s">Tablero 320 × 270 mm (a escala)</text><path d="M-38.0,339.0 A290.0,290.0 0 0 1 542.0,339.0" class="aux" clip-path="url(#dg-clip-mont)"/><text x="34.5" y="382.5" text-anchor="start" class="e">alcance nominal L₁ + L₂ = 200 mm</text><circle cx="78.0" cy="165.0" r="13.0" style="fill:var(--c1);fill-opacity:.25;stroke:var(--c1);stroke-width:2"/><circle cx="78.0" cy="165.0" r="3.5" style="fill:var(--c1)"/><text x="78.0" y="145.9" text-anchor="middle" class="b">P1 (-120, 120)</text><circle cx="252.0" cy="78.0" r="13.0" style="fill:var(--c2);fill-opacity:.25;stroke:var(--c2);stroke-width:2"/><circle cx="252.0" cy="78.0" r="3.5" style="fill:var(--c2)"/><text x="252.0" y="59.0" text-anchor="middle" class="b">P2 (0, 180)</text><circle cx="426.0" cy="165.0" r="13.0" style="fill:var(--c3);fill-opacity:.25;stroke:var(--c3);stroke-width:2"/><circle cx="426.0" cy="165.0" r="3.5" style="fill:var(--c3)"/><text x="426.0" y="145.9" text-anchor="middle" class="b">P3 (120, 120)</text><text x="78.0" y="194.1" text-anchor="middle" class="e">botón con LED</text><path d="M252.0,339.0 L301.6,202.7 L446.6,202.7" style="fill:none;stroke:var(--texto);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.85"/><rect x="239.0" y="330.0" width="26" height="18" rx="3" class="caja"/><text x="252.0" y="343.0" text-anchor="middle" class="c">S1</text><circle cx="301.6" cy="202.7" r="9" class="caja"/><text x="301.6" y="206.7" text-anchor="middle" class="c">S2</text><circle cx="446.6" cy="202.7" r="6" class="ldr"/><path d="M416.6,262.7 L442.6,210.7" class="fl"/><text x="414.6" y="276.7" text-anchor="middle" class="c">LDR en la punta</text><text x="414.6" y="290.7" text-anchor="middle" class="c">del eslabón 2</text><text x="268.0" y="365.0" text-anchor="start" class="e">eje del hombro: origen (0, 0)</text><text x="287.6" y="190.7" text-anchor="end" class="e">codo</text><text x="34.5" y="362.2" text-anchor="start" class="e">pose ilustrativa (β₁, β₂) = (110°, 160°)</text><rect x="530.0" y="30" width="250" height="56" rx="6" class="caja"/><text x="655.0" y="54.5" text-anchor="middle" class="b">Fuente externa 5 V</text><text x="655.0" y="70.5" text-anchor="middle" class="s">alimenta los servos; tierra común</text><rect x="530.0" y="128" width="250" height="96" rx="6" class="caja ag"/><text x="655.0" y="156.5" text-anchor="middle" class="b">ESP32 (Arduino)</text><text x="655.0" y="172.5" text-anchor="middle" class="s">GPIO 18 → servo 1 (PWM 50 Hz)</text><text x="655.0" y="188.5" text-anchor="middle" class="s">GPIO 19 → servo 2 (PWM 50 Hz)</text><text x="655.0" y="204.5" text-anchor="middle" class="s">GPIO 34 ← divisor LDR (ADC 12 bit)</text><rect x="530.0" y="270" width="250" height="72" rx="6" class="caja en"/><text x="655.0" y="294.5" text-anchor="middle" class="b">PC · puerto serie 115 200 baud</text><text x="655.0" y="310.5" text-anchor="middle" class="s">comandos: TRAIN n, RUN, EXPORT</text><text x="655.0" y="326.5" text-anchor="middle" class="s">registros PASO / EPISODIO / Q</text><path d="M655.0,86.0 L655.0,126.0" class="fl"/><path d="M643.0,268.0 L643.0,226.0" class="fl"/><path d="M667.0,226.0 L667.0,268.0" class="fl"/><path d="M530.0,176.0 L500.0,176.0 L500.0,339.0 L267.0,339.0" class="fl ret"/><text x="490.0" y="331.0" text-anchor="end" class="e">PWM y ADC</text></svg><figcaption>Figura P3. Esquema a escala del montaje. El brazo se dibuja en una pose ilustrativa. La LDR va en la punta del eslabón 2 y cada objetivo es un botón con LED. Las coordenadas se miden desde el eje del hombro. El montaje no usa el objetivo P4 del modelo de diseño.</figcaption></figure>
+<h4>5.2 Condiciones experimentales verificadas contra el firmware</h4>
+<table id="tabla-cond" class="datos izq"></table>
+<p class="nota">Cada valor se extrae en el navegador del archivo <code>BrazoQLearningGlobal.ino</code>, con enlace a su línea. Si el firmware cambiara, la tabla cambiaría con él.</p>
+<h4>5.3 Registro serial y su procesamiento</h4>
+<p>Fragmento real (sin editar) de la validación greedy de P3, tomado del informe:</p>
+<pre id="log-ejemplo" class="mono log-ej"></pre>
+<table class="datos izq"><thead><tr><th>Campo de PASO</th><th>Significado</th><th>Campo de EPISODIO</th><th>Significado</th></tr></thead><tbody>
+<tr><td>objetivo, episodio, paso</td><td>Identificación; el episodio 0 es una validación (RUN)</td><td>entrenar</td><td>1 = TRAIN (ε = 0,2, actualiza Q); 0 = RUN (greedy)</td></tr>
+<tr><td>acción</td><td>Índice 0–7: β₁ ±5°, β₂ ±5°, β₁ ±15°, β₂ ±15°</td><td>pasos</td><td>Pasos ejecutados, incluidas las acciones inválidas</td></tr>
+<tr><td>β₁, β₂</td><td>Consignas después de la acción [°]</td><td>retorno</td><td>R = Σ r, suma <b>sin descontar</b> de las recompensas</td></tr>
+<tr><td>ADC</td><td>Promedio de 20 lecturas de la LDR tras la espera</td><td>éxito</td><td>1 si el último paso fue terminal</td></tr>
+<tr><td>distancia</td><td>d nominal punta–objetivo por cinemática directa [mm]</td><td>inválidas</td><td>Acciones que habrían salido de la malla</td></tr>
+<tr><td>recompensa</td><td>r del paso (−1 si la acción es inválida)</td><td>ADC final, duración</td><td>Última lectura; tiempo del episodio [ms]</td></tr>
+<tr><td>terminal, inválida</td><td>Banderas 0/1</td><td>interrumpido</td><td>1 si se detuvo con «!»</td></tr>
+</tbody></table>
+<figure class="diag" style="max-width:944px"><svg viewBox="0 0 944 186" class="dg" role="img" aria-label="Procesamiento de los registros seriales"><rect x="10" y="24" width="168" height="70" rx="6" class="caja en"/><text x="94.0" y="47.5" text-anchor="middle" class="b">ESP32: imprimirPaso()</text><text x="94.0" y="63.5" text-anchor="middle" class="s">PASO,obj,ep,paso,acción,β₁,β₂,</text><text x="94.0" y="79.5" text-anchor="middle" class="s">ADC,d,r,terminal,inválida</text><path d="M178.0,59.0 L194.0,59.0" class="fl"/><rect x="196" y="24" width="168" height="70" rx="6" class="caja en"/><text x="280.0" y="47.5" text-anchor="middle" class="b">Registro serial original</text><text x="280.0" y="63.5" text-anchor="middle" class="s">bloques ```text de los informes</text><text x="280.0" y="79.5" text-anchor="middle" class="s">P1, P2, P3 (README.md)</text><path d="M364.0,59.0 L380.0,59.0" class="fl"/><rect x="382" y="24" width="168" height="70" rx="6" class="caja ag"/><text x="466.0" y="47.5" text-anchor="middle" class="b">construir_datos.py</text><text x="466.0" y="63.5" text-anchor="middle" class="s">filtra objetivo; descarta líneas</text><text x="466.0" y="79.5" text-anchor="middle" class="s">corruptas; quita duplicados</text><path d="M550.0,59.0 L566.0,59.0" class="fl"/><rect x="568" y="24" width="168" height="70" rx="6" class="caja ag"/><text x="652.0" y="47.5" text-anchor="middle" class="b">fisico.json</text><text x="652.0" y="63.5" text-anchor="middle" class="s">episodios + trayectorias +</text><text x="652.0" y="79.5" text-anchor="middle" class="s">tablas Q + verificación</text><path d="M736.0,59.0 L752.0,59.0" class="fl"/><rect x="754" y="24" width="168" height="70" rx="6" class="caja ag"/><text x="838.0" y="47.5" text-anchor="middle" class="b">fisico.js (navegador)</text><text x="838.0" y="63.5" text-anchor="middle" class="s">métricas, cobertura, gráficas</text><text x="838.0" y="79.5" text-anchor="middle" class="s">y estados de requisitos</text><rect x="382" y="120" width="354" height="52" rx="6" class="caja inv"/><text x="559.0" y="142.5" text-anchor="middle" class="b">Reproducción de la tabla Q (verificación)</text><text x="559.0" y="158.5" text-anchor="middle" class="s">repetir las transiciones con la regla TD del firmware y comparar con EXPORT</text><path d="M466.0,94.0 L466.0,118.0" class="fl"/><path d="M652.0,118.0 L652.0,94.0" class="fl"/></svg><figcaption>Figura P4. De la línea serial a la gráfica. El script conserva los registros originales: solo filtra, descarta líneas ilegibles (contadas) y elimina episodios duplicados por capturas solapadas.</figcaption></figure>
+<p class="traza">Funciones del firmware que generan la evidencia: <a class="boton-t" data-fn="imprimirPaso"><span>Firmware</span>imprimirPaso()</a><a class="boton-t" data-fn="imprimirEstado"><span>Firmware</span>imprimirEstado()</a><a class="boton-t" data-fn="ejecutarEpisodio"><span>Firmware</span>ejecutarEpisodio()</a><a class="boton-t" data-fn="entrenarAgente"><span>Firmware</span>entrenarAgente()</a><a class="boton-t" data-fn="exportarQ"><span>Firmware</span>exportarQ()</a><a class="boton-t" href="#codigo=docs/construir_datos.py"><span>Código</span>construir_datos.py</a></p>
+<h4 id="verif-q">5.4 Sesiones de entrenamiento y origen de cada tabla Q <span class="et calc">CALCULADO A PARTIR DE DATOS EXPERIMENTALES</span></h4>
+<p>Los registros reinician la numeración en cada comando <code>TRAIN</code> y no imprimen los comandos ni los <code>CLEAR</code>. Para saber de qué episodios sale cada política no se confió en las notas: se repitieron las transiciones registradas con la misma regla del firmware (α = 0,1; γ = 0,99; aritmética de 32 bits; sin término futuro en el estado terminal; s′ = s si la acción es inválida) y se comparó el resultado con cada tabla exportada.</p>
+<table id="tabla-sesiones" class="datos"></table>
+<table id="tabla-verif-q" class="datos izq"></table>
+<div id="lect-verif-q"></div>
+<div id="fis-error"></div>
+
+<!-- 6 -->
+<h3 id="por-objetivo">6. Análisis por objetivo <span class="et exp">EXPERIMENTAL</span> <span class="et calc">CALCULADO A PARTIR DE DATOS EXPERIMENTALES</span></h3>
+<p>Los tres objetivos se analizan con la misma estructura: condiciones, indicadores, evolución por episodio, comparación de recorridos, política aprendida y cobertura del espacio de estados. Los indicadores de <b>entrenamiento</b> (ε = 0,2, la tabla cambia) y de <b>validación</b> (ε = 0, la tabla no cambia) se presentan por separado, porque responden a preguntas distintas.</p>
+<h4 id="obj-P1" class="obj-tit c-P1">6.1 Objetivo P1</h4><div class="an-obj" data-o="P1"></div>
+<h4 id="obj-P2" class="obj-tit c-P2">6.2 Objetivo P2</h4><div class="an-obj" data-o="P2"></div>
+<h4 id="obj-P3" class="obj-tit c-P3">6.3 Objetivo P3</h4><div class="an-obj" data-o="P3"></div>
+
+<h4 id="reproductor-fis">6.4 Herramienta complementaria: reproducir un episodio</h4>
+<p>Recorrido paso a paso de cualquier episodio con trayectoria registrada, sobre el tablero. Es una reconstrucción nominal por cinemática directa, no una medición de la posición.</p>
 <div class="filtros" role="group" aria-label="Objetivo" id="sel-fis"></div>
-<div id="fis-contenido">
-<div class="tarjetas" id="fis-tarjetas"></div>
-<p id="fis-nota" class="aviso"></p>
-<div class="dos"><div id="g-fis-pasos"></div><div id="g-fis-ret"></div></div>
-<p class="nota">Punto relleno: el episodio llegó al objetivo. Punto hueco: se agotaron los 100 pasos. El retorno es la suma, sin descontar, de las recompensas del episodio. Las líneas verticales separan los registros (sesiones de captura).</p>
-<table id="tabla-fis-bloques" class="datos"></table>
-
-<h4>Reproducir un episodio</h4>
-<p>Elige un episodio para ver el recorrido del brazo sobre el tablero (reconstruido por cinemática directa a partir de las consignas registradas), junto con la lectura de la LDR y la distancia en cada paso.</p>
 <div class="reproductor">
   <select id="fis-episodio" aria-label="Episodio"></select>
   <canvas id="fis-lienzo" width="560" height="470" aria-label="Recorrido del brazo en el episodio elegido"></canvas>
   <div class="tr-controles"><button id="fis-play" type="button">Reproducir</button><input id="fis-paso" type="range" min="0" value="0" aria-label="Paso"></div>
   <p id="fis-info" class="mono"></p>
 </div>
-<div class="dos"><div id="g-fis-adc"></div><div id="g-fis-dist"></div></div>
-
-<h4>Política aprendida</h4>
-<div id="g-fis-pol"></div>
-<p class="nota">Cada celda es un estado (β₁, β₂). La flecha es la acción greedy (simple = 5°, doble = 15°; ↑/↓ cambian β₁ y →/← cambian β₂) y el color, el mayor valor Q del estado. Celdas con borde: la pose inicial y la consigna del objetivo. Fuente: última exportación <code>EXPORT</code> de la tabla Q; en P1, la tabla reconstruida a partir de las transiciones registradas, que es la misma que carga el firmware de validación final.</p>
-
 <details><summary>Ver todos los episodios en tabla</summary><table id="tabla-fis" class="datos"></table></details>
-<p><b>Qué muestran los datos:</b> en los tres objetivos el agente pasa de no llegar en los primeros episodios a llegar en parte de los siguientes, y la validación greedy final alcanza el objetivo. Sin embargo, en las validaciones de P1 y P2 la política oscila cerca del objetivo entre dos estados vecinos hasta que la lectura supera el umbral, porque la misma consigna no siempre da la misma lectura de la LDR. Son pocos episodios dependientes entre sí: muestran aprendizaje en el robot, no convergencia ni reproducibilidad.</p>
-<p class="nota">Fuentes: informes de <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P1/README.md">P1</a>, <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P2/README.md">P2</a> y <a href="#codigo=07_validacion/resultados/entrenamiento_fisico/P3/README.md">P3</a>, con los registros seriales completos. Las distancias son nominales (cinemática directa), no mediciones metrológicas. Firmware que se ejecutó en estas sesiones: <a href="#codigo=06_firmware/BrazoQLearningGlobal/BrazoQLearningGlobal.ino"><code>BrazoQLearningGlobal.ino</code></a>.</p>
-</div>
 
-<h3 id="ql-local">B. Q-Learning sobre el mapa medido <span class="et sim">SIMULADO con datos medidos</span></h3>
-<p>Antes de entrenar en el robot, el agente se entrenó en un entorno que usa como «mundo» las 25 lecturas reales del mapa 5 × 5 de cada objetivo. El estado es la celda del mapa, las acciones mueven un servo ±5° y la recompensa es el cambio de lectura menos un costo de 0,01 por paso. Llegar a una celda con lectura sobre el umbral da +1, y salir del mapa, −1. Se entrenaron 1000 episodios por objetivo con α = 0,1, γ = 0,99 y ε = 0,1, partiendo de estados iniciales al azar.</p>
-<div id="ql-contenido">
-<table id="tabla-ql" class="datos"></table>
-<div class="filtros" role="group" aria-label="Métrica" id="sel-ql-met"></div>
-<div id="g-ql-curvas"></div>
-<h4>Política greedy sobre el mapa</h4>
-<div class="filtros" role="group" aria-label="Objetivo" id="sel-ql-pol"></div>
-<div id="g-ql-pol"></div>
-<p class="nota">★ = estado terminal. Las flechas indican la acción greedy aprendida en cada celda (↑/↓ cambian β₁ y →/← cambian β₂).</p>
-<h4>Validación de la política desde cada estado inicial</h4>
-<table id="tabla-ql-val" class="datos"></table>
-<p class="nota">Eficiencia: pasos mínimos entre pasos del agente. Código: <a href="#codigo=05_simulacion/entorno_experimental.py"><code>entorno_experimental.py</code></a>, <a href="#codigo=05_simulacion/q_learning_experimental.py"><code>q_learning_experimental.py</code></a>, <a href="#codigo=05_simulacion/entrenamiento_local.py"><code>entrenamiento_local.py</code></a>, <a href="#codigo=05_simulacion/validacion_local.py"><code>validacion_local.py</code></a>.</p>
-</div>
-<h3 id="validacion-final">C. Validación final en el robot <span class="et exp">EXPERIMENTAL</span></h3>
-<p>El firmware <a href="#codigo=06_firmware/BrazoQLearningFinal/BrazoQLearningFinal.ino"><code>BrazoQLearningFinal.ino</code></a> trae guardadas las tres tablas Q aprendidas (<a href="#codigo=06_firmware/BrazoQLearningFinal/tablas_q.h"><code>tablas_q.h</code></a>) y ejecuta la política de cada objetivo sin volver a entrenar: <code>RUN P1</code>, <code>RUN P2</code> y <code>RUN P3</code>. Las tablas se verificaron contra los datos: las de P2 y P3 son idénticas a las últimas exportaciones de los informes, y la de P1 coincide exactamente con la que se obtiene al repetir sus 1079 transiciones registradas.</p>
-<p class="aviso">Este firmware compila sin errores para ESP32 en la integración continua del repositorio (flujo <code>firmware</code>: RAM estática 60&nbsp;780&nbsp;B, flash 448&nbsp;147&nbsp;B, valores del compilador y no medidos en la placa). Compilar no garantiza que funcione: aún no se ha probado en el robot. Supervisa el brazo en todo momento y deja a mano el corte de alimentación de los servos. Al conectar el puerto, la placa se reinicia y el brazo salta a (90°, 90°).</p>
-
-<h4>1. Cargar el firmware en el ESP32</h4>
+<!-- 7 -->
+<h3 id="validacion-final">7. Validación final</h3>
+<figure class="diag" style="max-width:944px"><svg viewBox="0 0 944 150" class="dg" role="img" aria-label="Flujo de la validación final con el firmware de las políticas"><rect x="6" y="26" width="146" height="70" rx="6" class="caja ag"/><text x="79.0" y="49.5" text-anchor="middle" class="b">Tablas Q</text><text x="79.0" y="65.5" text-anchor="middle" class="s">EXPORT (P2, P3);</text><text x="79.0" y="81.5" text-anchor="middle" class="s">reconstrucción (P1)</text><path d="M152.0,61.0 L160.0,61.0" class="fl"/><rect x="162" y="26" width="146" height="70" rx="6" class="caja ag"/><text x="235.0" y="49.5" text-anchor="middle" class="b">tablas_q.h</text><text x="235.0" y="65.5" text-anchor="middle" class="s">3 × 1155 × 8</text><text x="235.0" y="81.5" text-anchor="middle" class="s">valores en flash</text><path d="M308.0,61.0 L316.0,61.0" class="fl"/><rect x="318" y="26" width="146" height="70" rx="6" class="caja ag"/><text x="391.0" y="49.5" text-anchor="middle" class="b">Objetivo</text><text x="391.0" y="65.5" text-anchor="middle" class="s">RUN P1 / P2 / P3</text><text x="391.0" y="81.5" text-anchor="middle" class="s">carga su tabla</text><path d="M464.0,61.0 L472.0,61.0" class="fl"/><rect x="474" y="26" width="146" height="70" rx="6" class="caja ag"/><text x="547.0" y="49.5" text-anchor="middle" class="b">Política greedy</text><text x="547.0" y="65.5" text-anchor="middle" class="s">a* = argmax Q(s, a)</text><text x="547.0" y="81.5" text-anchor="middle" class="s">ε = 0, Q fija</text><path d="M620.0,61.0 L628.0,61.0" class="fl"/><rect x="630" y="26" width="146" height="70" rx="6" class="caja en"/><text x="703.0" y="49.5" text-anchor="middle" class="b">Movimiento</text><text x="703.0" y="65.5" text-anchor="middle" class="s">moverRobot();</text><text x="703.0" y="81.5" text-anchor="middle" class="s">espera y lee la LDR</text><path d="M776.0,61.0 L784.0,61.0" class="fl"/><rect x="786" y="26" width="146" height="70" rx="6" class="caja en"/><text x="859.0" y="49.5" text-anchor="middle" class="b">Verificación</text><text x="859.0" y="65.5" text-anchor="middle" class="s">ADC ≥ Uₖ y d ≤ 30 mm</text><text x="859.0" y="81.5" text-anchor="middle" class="s">o 100 pasos</text><path d="M865.0,96.0 L865.0,124.0 L547.0,124.0 L547.0,98.0" class="fl ret"/><text x="706.0" y="140.0" text-anchor="middle" class="e">no terminal: siguiente paso</text></svg><figcaption>Figura P5. Cadena de la validación final: las tablas aprendidas se guardan en el firmware, el operador elige el objetivo y el robot ejecuta la política greedy hasta cumplir el criterio óptico y geométrico o agotar 100 pasos.</figcaption></figure>
+<p>Hay que distinguir dos ejecuciones de la política greedy:</p>
+<ul>
+<li><b>RUN en el firmware de entrenamiento</b> (<code>BrazoQLearningGlobal.ino</code>) <span class="et exp">EXPERIMENTAL</span>: se ejecutó al final de cada sesión, con la tabla recién aprendida todavía en la RAM. Es la validación física que existe y la que se resume en la tabla siguiente.</li>
+<li><b>Firmware de validación final</b> (<code>BrazoQLearningFinal.ino</code>) <span class="et pendv">PENDIENTE DE VALIDACIÓN</span>: guarda las tres tablas en la flash para ejecutar <code>RUN P1</code>, <code>RUN P2</code> y <code>RUN P3</code> sin volver a entrenar. Compila sin errores en la integración continua, pero <b>compilar no es funcionar</b>: todavía no se ha ejecutado en el robot.</li>
+</ul>
+<table id="tabla-val-comp" class="datos"></table>
+<div id="lect-val-comp"></div>
+<p class="aviso">Firmware final: compila para ESP32 en la integración continua (flujo <code>firmware</code>; RAM estática 60&nbsp;780&nbsp;B y flash 448&nbsp;147&nbsp;B según el compilador, no medidos en la placa). Supervisa el brazo en todo momento y deja a mano el corte de alimentación de los servos. Al conectar el puerto, la placa se reinicia y el brazo salta a (90°, 90°).</p>
+<p class="traza"><a class="boton-t" href="#codigo=06_firmware/BrazoQLearningFinal/BrazoQLearningFinal.ino"><span>Firmware</span>BrazoQLearningFinal.ino</a><a class="boton-t" href="#codigo=06_firmware/BrazoQLearningFinal/tablas_q.h"><span>Tabla Q</span>tablas_q.h</a><a class="boton-t" href="#codigo=06_firmware/BrazoQLearningFinal/README.md"><span>Procedimiento</span>Guía del firmware final</a><a class="boton-t" href="#fn-procesarComando"><span>Firmware</span>RUN en el firmware de entrenamiento</a></p>
+<h4>7.1 Cargar el firmware en el ESP32</h4>
 <ol>
   <li>En Arduino IDE, abre <code>06_firmware/BrazoQLearningFinal/BrazoQLearningFinal.ino</code>. El archivo <code>tablas_q.h</code> debe estar en la misma carpeta (el IDE lo abre como otra pestaña).</li>
   <li>Placa: <b>ESP32 Dev Module</b>. Librería: <b>ESP32Servo</b>. Las versiones verificadas están en la <a href="#codigo=06_firmware/README.md">guía del firmware</a>.</li>
@@ -494,7 +568,7 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
   <li><b>Cierra el Monitor Serie del IDE</b>: el puerto solo lo puede usar un programa a la vez.</li>
 </ol>
 
-<h4>2. Consola del robot (desde esta página)</h4>
+<h4>7.2 Consola del robot (desde esta página)</h4>
 <p>Con el ESP32 conectado por USB, pulsa <b>Conectar</b> y elige su puerto. Funciona en Google Chrome o Microsoft Edge en un computador. Secuencia sugerida para la sustentación: <b>ARM → RUN P1</b>, cambia el botón con LED de objetivo, <b>HOME → RUN P2</b>, y lo mismo con P3.</p>
 <div id="consola">
   <p id="con-aviso" class="aviso"></p>
@@ -534,7 +608,7 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
   <p class="nota">Mientras el robot ejecuta la política, cada línea <code>PASO</code> que envía la placa agrega un punto a la trayectoria de la punta, calculado con cinemática directa a partir de la pose (β₁, β₂). El color del punto indica el ADC medido en esa pose: más oscuro significa más luz del LED sobre la LDR, es decir, más cerca del objetivo. El dibujo avanza un paso a la vez, porque la placa reporta cada pose después de moverse y esperar 1 s a que la LDR se estabilice. <code>READ</code> y <code>MOVE</code> también actualizan el medidor. Guarda el registro con «Descargar registro» y súbelo a <code>07_validacion/resultados/</code> para que forme parte de la evidencia.</p>
 </div>
 
-<h4>3. Comandos del firmware</h4>
+<h4>7.3 Comandos del firmware</h4>
 <p>También se pueden enviar desde el Monitor Serie de Arduino IDE, a 115200 baudios y con fin de línea «Nueva línea».</p>
 <table class="datos izq">
 <tr><th>Comando</th><th>Qué hace</th><th></th></tr>
@@ -554,6 +628,46 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
 <tr><td><code>HELP</code></td><td>Muestra la lista de comandos.</td><td><button type="button" class="boton copiar" data-texto="HELP">Copiar</button></td></tr>
 </table>
 <p class="nota">Cada paso imprime <code>PASO,objetivo,episodio,paso,acción,β₁,β₂,ADC,distancia,recompensa,terminal,inválida</code> y cada episodio termina con <code>EPISODIO,objetivo,episodio,entrenar,pasos,retorno,éxito,inválidas,ADC_final,duración_ms,interrumpido</code>. Es el mismo formato de los registros de los informes, así que esta página puede analizarlos igual.</p>
+
+<!-- 8 -->
+<h3 id="comparacion">8. Comparación entre objetivos <span class="et calc">CALCULADO A PARTIR DE DATOS EXPERIMENTALES</span></h3>
+<p>Métricas, definidas sobre los episodios de entrenamiento válidos de cada objetivo (se excluye el registro 2 de P3, hecho con el servo 1 desconectado):</p>
+<p>\[ P_{\text{éxito}} = \frac{N_{\text{éxito}}}{N},\qquad f_{\text{inv}} = \frac{\sum_e n^{\text{inv}}_e}{\sum_e T_e},\qquad \bar T_{\text{éxito}} = \frac{1}{N_{\text{éxito}}}\sum_{e\,:\,\text{éxito}} T_e,\qquad R_e = \sum_{t=1}^{T_e} r_t,\qquad G_e = \sum_{t=1}^{T_e} \gamma^{\,t-1} r_t \]</p>
+<p>donde \(T_e\) son los pasos del episodio \(e\) (incluidas las acciones inválidas) y \(n^{\text{inv}}_e\) sus acciones inválidas. Media, mediana, desviación estándar, mínimo y máximo de \(T\) se dan solo para los episodios exitosos y cuando hay al menos tres; con tan pocos episodios dependientes entre sí (cada uno parte de la tabla que dejó el anterior) no se calculan intervalos de confianza ni pruebas de hipótesis.</p>
+<table id="tabla-comp" class="datos"></table>
+<div class="dos"><div id="g-comp-bloques"></div><div id="g-comp-pasos"></div></div>
+<p class="traza"><a class="boton-t" href="#codigo=docs/js/fisico.js"><span>Código</span>Cálculo de las métricas (fisico.js)</a></p>
+
+<!-- 9 -->
+<h3 id="requisitos">9. Matriz de requisitos</h3>
+<p>Cada requisito del planteamiento (<a href="#problema">Teoría §1</a>) se contrasta con su evidencia. El estado se asigna con reglas explícitas: <b>Verificado</b> si la evidencia cubre el requisito completo; <b>Parcialmente verificado</b> si lo cubre con una limitación declarada; <b>Pendiente de validación</b> si no hay evidencia física.</p>
+<table id="tabla-req" class="datos izq req"></table>
+
+<!-- 10 -->
+<h3 id="conclusiones">10. Discusión, limitaciones y conclusiones</h3>
+<h4>Discusión</h4>
+<div id="discusion"></div>
+<h4>Limitaciones</h4>
+<table class="datos izq"><thead><tr><th>Naturaleza</th><th>Limitación</th><th>Efecto observado o posible</th></tr></thead><tbody>
+<tr><td rowspan="2">Mecánica</td><td>Servos SG90 con holgura y sin realimentación de posición: el ángulo real no se mide.</td><td>La misma consigna no lleva siempre a la misma pose; contribuye a la variación de la lectura óptica.</td></tr>
+<tr><td>Malla discreta de 5°: la consigna más cercana a cada objetivo queda a unos milímetros del centro del botón.</td><td>La distancia nominal mínima alcanzable no es cero.</td></tr>
+<tr><td rowspan="2">Sensórica</td><td>La lectura de la LDR depende de la alineación con el LED, de la luz ambiental y de la saturación del ADC en 4095.</td><td>Por encima de la saturación no hay gradiente; con la misma pose se registraron lecturas por encima y por debajo del umbral.</td></tr>
+<tr><td>Umbrales distintos por objetivo (P2 = 3700) fijados con la caracterización.</td><td>El criterio óptico no es igual de exigente en los tres objetivos.</td></tr>
+<tr><td rowspan="2">Modelo</td><td>Distancias nominales por cinemática directa con L₁ = L₂ = 100 mm, sin calibración metrológica.</td><td>d ≤ 30 mm es una condición sobre la pose comandada, no sobre la posición medida.</td></tr>
+<tr><td>El estado solo incluye las consignas; la lectura óptica no forma parte del estado.</td><td>El proceso no es exactamente de Markov: la recompensa de una misma transición varía.</td></tr>
+<tr><td rowspan="2">Aprendizaje</td><td>Pocos episodios (decenas) frente a 9240 pares estado-acción; ε constante.</td><td>Cobertura baja del espacio; Q no convergida; política indefinida en los estados no visitados.</td></tr>
+<tr><td>La política greedy oscila entre estados vecinos cerca del objetivo.</td><td>El éxito puede depender de una lectura favorable en una de las oscilaciones.</td></tr>
+<tr><td rowspan="2">Validación</td><td>Una única validación greedy exitosa por objetivo, desde una sola pose inicial.</td><td>No se demuestra repetibilidad ni generalización a otras poses.</td></tr>
+<tr><td>Firmware final sin ensayo físico; confirmación visual de la llegada no documentada.</td><td>La cadena tabla → firmware final → robot está pendiente de validación.</td></tr>
+</tbody></table>
+<h4>Conclusiones</h4>
+<div id="conclusiones-lista"></div>
+<h4>Trabajo pendiente</h4>
+<ul>
+<li>Ejecutar <code>RUN P1</code>, <code>RUN P2</code> y <code>RUN P3</code> con <code>BrazoQLearningFinal.ino</code>, varias veces por objetivo, y guardar los registros en <code>07_validacion/resultados/</code> (la consola de §7 los descarga en el formato que esta página analiza).</li>
+<li>Repetir las validaciones desde otras poses iniciales visitadas para evaluar la generalización de la política.</li>
+<li>Medir la posición real de la punta en la llegada (fotografía o plantilla) para contrastar la distancia nominal.</li>
+</ul>
 </section>
 
 <!-- ======================= SIMULACIÓN ======================= -->

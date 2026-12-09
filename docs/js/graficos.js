@@ -20,9 +20,10 @@
   function marco(cont, opc) {
     cont.innerHTML = ''; cont.classList.add('grafica');
     if (opc.titulo) { const h = document.createElement('h4'); h.textContent = opc.titulo; cont.appendChild(h); }
-    if (opc.leyenda && opc.leyenda.length > 1) {
+    if (opc.leyenda && (opc.leyenda.length > 1 || opc.leyendaSiempre)) {
       const l = document.createElement('div'); l.className = 'leyenda';
-      l.innerHTML = opc.leyenda.map(s => `<span><i style="background:${s.color}"${s.hueco ? ' class="hueco"' : ''}></i>${s.nombre}</span>`).join('');
+      const ic = (s) => s.forma || s.puntos || s.trazo ? `<svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">${s.linea !== false && !s.soloPuntos ? `<line x1="1" x2="21" y1="6" y2="6" stroke="${rc(s.color)}" stroke-width="2"${s.trazo ? ` stroke-dasharray="${s.trazo}"` : ''}/>` : ''}${s.puntos ? (s.forma === 'rombo' ? `<path d="M11,1L16,6L11,11L6,6Z"` : s.forma === 'cuadro' ? `<rect x="7" y="2" width="8" height="8"` : s.forma === 'cruz' ? `<path d="M7,2L15,10M7,10L15,2"` : `<circle cx="11" cy="6" r="4"`) + ` fill="${s.hueco ? 'none' : rc(s.color)}" stroke="${rc(s.color)}" stroke-width="2"/>` : ''}</svg>` : `<i style="background:${s.color}"${s.hueco ? ' class="hueco"' : ''}></i>`;
+      l.innerHTML = opc.leyenda.filter(s => !s.sinLeyenda).map(s => `<span>${ic(s)}${s.nombre}</span>`).join('');
       cont.appendChild(l);
     }
     const W = opc.ancho || (cont.closest('.dos, .multiples') ? 440 : 720), H = opc.alto || 260, m = { t: 12, r: 16, b: 42, l: 58, ...(opc.margen || {}) };
@@ -48,7 +49,14 @@
     f.tip.style.left = Math.max(0, x) + 'px'; f.tip.style.top = (py * k + (f.svg.offsetTop || 0)) + 'px';
   }
 
-  // series: [{nombre, color, pts:[{x,y,...}], puntos:bool, ancho}]; refs: [{y, etq}]
+  // Marcadores: círculo (por omisión), rombo, cuadro o cruz
+  function marca(svg, forma, x, y, relleno, borde) {
+    if (forma === 'rombo') return el('path', { d: `M${x},${y - 6}L${x + 6},${y}L${x},${y + 6}L${x - 6},${y}Z`, fill: relleno, stroke: borde, 'stroke-width': 2 }, svg);
+    if (forma === 'cuadro') return el('rect', { x: x - 4.5, y: y - 4.5, width: 9, height: 9, fill: relleno, stroke: borde, 'stroke-width': 2 }, svg);
+    if (forma === 'cruz') return el('path', { d: `M${x - 5},${y - 5}L${x + 5},${y + 5}M${x - 5},${y + 5}L${x + 5},${y - 5}`, stroke: borde, 'stroke-width': 2.4 }, svg);
+    return el('circle', { cx: x, cy: y, r: 4.5, fill: relleno, stroke: borde, 'stroke-width': 2 }, svg);
+  }
+  // series: [{nombre, color, pts:[{x,y,...}], puntos:bool, ancho, forma, trazo, linea:false}]; refs: [{y, etq}]
   function lineas(cont, opc) {
     resolver(opc);
     const f = marco(cont, { ...opc, leyenda: opc.series });
@@ -61,8 +69,8 @@
     const sx = (v) => f.m.l + (x1 === x0 ? f.iw / 2 : (v - x0) / (x1 - x0) * f.iw), sy = (v) => f.m.t + f.ih - (v - y0) / (y1 - y0 || 1) * f.ih;
     ejes(f, sx, sy, ticks(x0, x1, 6).filter(v => v >= x0 && v <= x1), yt.filter(v => v >= y0 && v <= y1), opc);
     (opc.refs || []).forEach(r => {
-      el('line', { x1: f.m.l, x2: f.W - f.m.r, y1: sy(r.y), y2: sy(r.y), class: 'ref' }, f.svg);
-      el('text', { x: f.W - f.m.r - 4, y: sy(r.y) - 5, 'text-anchor': 'end', class: 'eje' }, f.svg).textContent = r.etq;
+      el('line', { x1: f.m.l, x2: f.W - f.m.r, y1: sy(r.y), y2: sy(r.y), class: 'ref', ...(r.color ? { stroke: rc(r.color) } : {}) }, f.svg);
+      el('text', { x: r.izq ? f.m.l + 4 : f.W - f.m.r - 4, y: sy(r.y) + (r.abajo ? 13 : -5), 'text-anchor': r.izq ? 'start' : 'end', class: 'eje' }, f.svg).textContent = r.etq;
     });
     (opc.vrefs || []).forEach(r => {
       el('line', { x1: sx(r.x), x2: sx(r.x), y1: f.m.t, y2: f.H - f.m.b, class: 'ref' }, f.svg);
@@ -70,8 +78,8 @@
     });
     opc.series.forEach(s => {
       if (s.pts.length > 1 && s.linea !== false)
-        el('polyline', { points: s.pts.map(p => `${sx(p.x)},${sy(p.y)}`).join(' '), fill: 'none', stroke: s.color, 'stroke-width': s.ancho || 2, 'stroke-linejoin': 'round', opacity: s.opacidad ?? 1 }, f.svg);
-      if (s.puntos) s.pts.forEach(p => el('circle', { cx: sx(p.x), cy: sy(p.y), r: 4.5, fill: p.hueco ? css('--superficie') : s.color, stroke: s.color, 'stroke-width': 2 }, f.svg));
+        el('polyline', { points: s.pts.map(p => `${sx(p.x)},${sy(p.y)}`).join(' '), fill: 'none', stroke: s.color, 'stroke-width': s.ancho || 2, 'stroke-linejoin': 'round', opacity: s.opacidad ?? 1, ...(s.trazo ? { 'stroke-dasharray': s.trazo } : {}) }, f.svg);
+      if (s.puntos) s.pts.forEach(p => marca(f.svg, s.forma, sx(p.x), sy(p.y), (p.hueco ?? s.hueco) ? css('--superficie') : s.color, s.color));
     });
     const guia = el('line', { y1: f.m.t, y2: f.H - f.m.b, class: 'guia', visibility: 'hidden' }, f.svg);
     const zona = el('rect', { x: f.m.l, y: f.m.t, width: f.iw, height: f.ih, fill: 'transparent' }, f.svg);
@@ -102,6 +110,7 @@
       el('text', { x: f.W - f.m.r - 4, y: sy(r.y) - 5, 'text-anchor': 'end', class: 'eje' }, f.svg).textContent = r.etq; });
     const tot = opc.series.length * w + gap * (opc.series.length - 1);
     opc.series.forEach((s, k) => s.vals.forEach((v, i) => {
+      if (opc.ocultarCero && !v) return;
       const x = cx(i) - tot / 2 + k * (w + gap), y = sy(Math.max(0, v)), h = Math.abs(sy(v) - sy(0));
       const b = el('path', { d: `M${x},${y + h}V${y + Math.min(3, h)}q0,-3 3,-3h${w - 6}q3,0 3,3V${y + h}Z`, fill: s.color }, f.svg);
       const hit = el('rect', { x: x - 2, y: f.m.t, width: w + 4, height: f.ih, fill: 'transparent' }, f.svg);
@@ -124,7 +133,8 @@
       el('text', { x: f.W - f.m.r - 4, y: sy(r.y) - 5, 'text-anchor': 'end', class: 'eje' }, f.svg).textContent = r.etq; });
     const k = opc.series.length;
     opc.series.forEach((s, j) => s.vals.forEach((arr, i) => {
-      const xc = cx(i) + (j - (k - 1) / 2) * Math.min(60, bw / (k + 1));
+      if (!arr || !arr.length) return;
+      const xc = cx(i) + (opc.sinDesplazar ? 0 : (j - (k - 1) / 2) * Math.min(60, bw / (k + 1)));
       const media = arr.reduce((a, b) => a + b, 0) / arr.length;
       el('line', { x1: xc - 16, x2: xc + 16, y1: sy(media), y2: sy(media), stroke: css('--texto'), 'stroke-width': 2 }, f.svg);
       arr.forEach((v, q) => {
@@ -153,6 +163,7 @@
       const v = opc.z[i][j], x = f.m.l + j * cw, y = f.m.t + (nf - 1 - i) * ch;
       const vacio = v == null || Number.isNaN(v);
       const r = el('rect', { x: x + 1, y: y + 1, width: cw - 2, height: ch - 2, rx: 3, fill: vacio ? css('--fondo') : colorSec((v - vmin) / (vmax - vmin)), stroke: opc.resalta && opc.resalta(i, j) ? css('--texto') : 'none', 'stroke-width': 2 }, g);
+      if (opc.punto && opc.punto(i, j)) el('circle', { cx: x + cw - 3.6, cy: y + 3.6, r: Math.max(1.6, Math.min(cw, ch) * .11), fill: css('--texto'), opacity: .75 }, g);
       const oscuro = !vacio && (v - vmin) / (vmax - vmin) > 0.45;
       const txt = opc.texto ? opc.texto(i, j, v) : (vacio ? '' : num(v, 0));
       if (txt && cw > (opc.minTexto || 26)) el('text', { x: x + cw / 2, y: y + ch / 2 + (cw < 26 ? 3.5 : 4), 'text-anchor': 'middle', class: 'celda', 'font-size': cw < 26 ? 10 : 12, fill: oscuro ? '#fff' : '#1d2329' }, g).textContent = txt;

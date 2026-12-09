@@ -174,6 +174,7 @@ def extraer_fisico(readme: Path, objetivo: str) -> dict:
                 q_actual.append(v)
         if q_actual:
             q_exportaciones.append({"registro": r_i, "filas": q_actual})
+    q_todas = list(q_exportaciones)
 
     # Comprobación de la convención de acciones con los propios registros (cambio de consigna por acción)
     deltas: dict[int, dict[str, int]] = {}
@@ -187,7 +188,53 @@ def extraer_fisico(readme: Path, objetivo: str) -> dict:
             deltas[b["accion"]][d] += 1
     return {"episodios": episodios, "q_final": q_exportaciones[-1] if q_exportaciones else None,
             "n_exportaciones_q": len(q_exportaciones), "lineas_descartadas": descartadas, "lineas_otro_objetivo": ajenas,
-            "deltas_por_accion": {str(k): v for k, v in sorted(deltas.items())}}
+            "deltas_por_accion": {str(k): v for k, v in sorted(deltas.items())}, "_q_todas": q_todas}
+
+
+def verificar_tabla_q(v: dict) -> None:
+    """Comprueba de qué episodios sale la tabla Q final repitiendo, con la regla de Q-Learning del firmware
+    (α = 0,1; γ = 0,99; aritmética float32; estado terminal sin término futuro; acción inválida: s' = s),
+    las transiciones PASO registradas, y compara el resultado con cada exportación EXPORT (o con tablas_q.h).
+    No modifica ningún dato: solo agrega v["verificacion_q"] y v["registros_politica"]."""
+    import numpy as np
+    alfa, gamma = np.float32(0.1), np.float32(0.99)
+    tabla = lambda filas: (lambda q: ([q.__setitem__(((int(f[0]) - 5) // 5, (int(f[1]) - 5) // 5), f[2:]) for f in filas], q)[1])(np.zeros((33, 35, 8), np.float32))
+    def repetir(q, eps):
+        q = q.copy()
+        for e in eps:
+            b1, b2 = 90, 90
+            for p in e["trayectoria"]:
+                i, j, n1, n2 = (b1 - 5) // 5, (b2 - 5) // 5, int(p["b1"]), int(p["b2"])
+                fut = np.float32(0) if p["terminal"] else gamma * q[(n1 - 5) // 5, (n2 - 5) // 5].max()
+                q[i, j, p["accion"]] = q[i, j, p["accion"]] + alfa * (np.float32(p["r"]) + fut - q[i, j, p["accion"]])
+                b1, b2 = n1, n2
+        return q
+    tr = [e for e in v["episodios"] if e["entrenar"]]
+    regs = sorted({e["registro"] for e in tr})
+    refs = [(x["registro"], f"exportación EXPORT del registro {x['registro']}", tabla(x["filas"])) for x in v.pop("_q_todas")]
+    if not refs and v["q_final"]:
+        refs = [(10 ** 6, "tabla de tablas_q.h (firmware de validación final)", tabla(v["q_final"]["filas"]))]
+    comp, origen = [], {}
+    for k, nombre, qref in refs:
+        cand = []
+        for d in regs:
+            sub = [e for e in tr if d <= e["registro"] <= k]
+            if sub and all(e["trayectoria"] for e in sub):
+                cand.append((f"tabla en cero + entrenamiento de los registros {d}–{min(k, regs[-1])}", repetir(np.zeros((33, 35, 8), np.float32), sub), {e["registro"] for e in sub}))
+        for k0, n0, q0 in refs:
+            sub = [e for e in tr if k0 < e["registro"] <= k]
+            if k0 < k and sub and all(e["trayectoria"] for e in sub):
+                cand.append((f"{n0} + entrenamiento de los registros {min(x['registro'] for x in sub)}–{max(x['registro'] for x in sub)}", repetir(q0, sub),
+                             origen.get(k0, {e["registro"] for e in tr if e["registro"] <= k0}) | {e["registro"] for e in sub}))
+        for desc, q, usados in cand:
+            dif = float(np.abs(q - qref).max())
+            comp.append({"referencia": nombre, "reconstruccion": desc, "max_dif": dif, "coincide": dif < 1e-5})
+            if dif < 1e-5 and k not in origen:
+                origen[k] = usados
+        if k not in origen:
+            origen[k] = {e["registro"] for e in tr if e["registro"] <= k}
+    v["verificacion_q"] = comp
+    v["registros_politica"] = sorted(origen[refs[-1][0]]) if refs else regs
 
 
 def main() -> None:
@@ -213,13 +260,21 @@ def main() -> None:
         n1, n2, na = 33, 35, 8
         if len(vals) == 3 * n1 * n2 * na:
             for k, nombre in enumerate(("P1", "P2", "P3")):
+                base = k * n1 * n2 * na
+                filas = [[5 + 5 * i, 5 + 5 * j] + vals[base + (i * n2 + j) * na: base + (i * n2 + j + 1) * na]
+                         for i in range(n1) for j in range(n2)]
+                if nombre in fisico and fisico[nombre]["q_final"]:
+                    # Comparación de la tabla del firmware final con la última exportación del informe
+                    ref = {(f[0], f[1]): f[2:] for f in fisico[nombre]["q_final"]["filas"]}
+                    fisico[nombre]["tablas_q_h_max_dif"] = max(abs(a - b) for f in filas for a, b in zip(f[2:], ref.get((f[0], f[1]), [0] * na)))
                 if nombre in fisico and not fisico[nombre]["q_final"]:
-                    base = k * n1 * n2 * na
-                    filas = [[5 + 5 * i, 5 + 5 * j] + vals[base + (i * n2 + j) * na: base + (i * n2 + j + 1) * na]
-                             for i in range(n1) for j in range(n2)]
                     fisico[nombre]["q_final"] = {"registro": None, "filas": filas,
                                                  "origen": "reconstruida a partir de las transiciones registradas (tablas_q.h)"}
                     print(f"{nombre}: tabla Q tomada de tablas_q.h (reconstruida)")
+    for nombre, v in fisico.items():
+        verificar_tabla_q(v)
+        print(f"{nombre}: tabla Q final explicada por los registros {v['registros_politica']}; "
+              + "; ".join(f"{c['reconstruccion']} vs {c['referencia']}: {c['max_dif']:.1e}" for c in v["verificacion_q"] if c["coincide"]))
     (destino / "fisico.json").write_text(json.dumps(fisico, ensure_ascii=False))
 
 
