@@ -1,0 +1,3 @@
+# Validación final
+
+P1: reconstrucción float32 de 1079 transiciones de 15 episodios, recompensas redondeadas. P2 y P3: últimas exportaciones completas de 1155 filas por objetivo. Las tres tablas se almacenan como constantes y se copian a SRAM al seleccionar objetivo. RUN P1, RUN P2 y RUN P3 recargan la política original y ejecutan greedy desde 90,90. ARM antes de RUN. Monitor 115200, nueva línea. No requiere entrenamiento adicional. Verificar visualmente cada llegada; no se garantiza éxito ni convergencia. Firmware no compilado ni probado físicamente. Mantener supervisión y corte de alimentación accesible; el arranque mueve a HOME como en el original.
