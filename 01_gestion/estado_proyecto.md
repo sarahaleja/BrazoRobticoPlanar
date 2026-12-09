@@ -18,19 +18,20 @@
 - 2026-12-09: sitio de GitHub Pages (`docs/`) reorganizado en pestañas (Teoría y proceso, Caracterización, Pruebas, Simulación, Código) con el montaje experimental vigente (`montaje_experimental`), la caracterización LED–LDR, el entrenamiento físico de P1/P2 (extraído de los registros seriales por `docs/construir_datos.py`), el Q-Learning sobre el mapa medido y un visor de código. El firmware de 8 acciones (`06_firmware/BrazoQLearningGlobal/`) y el de validación final (`06_firmware/BrazoQLearningFinal/`) se muestran en la pestaña Código.
 - 2026-12-09: pestaña Teoría reescrita a partir del firmware `BrazoQLearningGlobal.ino`: requisitos, metodología, planos (eslabón 1 desde el STL, tablero desde el DXF; eslabón 2 nominal), esquema eléctrico (circuito del LED pendiente de confirmar), cinemática directa, arquitectura agente-entorno, MDP, ε-greedy, recompensa, criterio terminal, actualización TD, ciclo de entrenamiento y explicación por función con el código extraído del archivo real. P4 retirado del montaje experimental representado.
 - 2026-12-09: pestaña Pruebas rediseñada en diez secciones (estrategia V&V, verificación del modelo, mapas LDR, hiperparámetros, entrenamiento físico, análisis por objetivo P1–P3, validación final, comparación, matriz de requisitos, conclusiones). `docs/construir_datos.py` reproduce las tablas Q a partir de las transiciones registradas: P2 = exportación r1 + registros 2 y 4 (sin CLEAR entre sesiones); P3 = solo registro 4 (confirma el CLEAR); diferencias ≤ 2·10⁻⁷. Métricas, cobertura (C_S, C_SA) y estados de requisitos calculados en `docs/js/fisico.js`. Pendiente: validación física con `BrazoQLearningFinal` y repetibilidad.
+- 2026-12-09: el equipo informa que ensayó `BrazoQLearningFinal` en el robot, sin conservar el registro serial (`07_validacion/resultados/validacion_final/README.md`); el sitio lo declara como ensayo no verificable y mantiene el requisito como pendiente de validación. Autoría confirmada (B-05).
 
 ## Bloqueos (requieren a la propietaria)
 - ~~B-01~~ **Resuelto 2026-12-01:** identidad local `Sarah Alejandra Cabeza Longo <scabeza@unicauca.edu.co>` (solo en este repo).
 - ~~B-02~~ **Resuelto 2026-12-01:** repo `sarahaleja/BrazoRobticoPlanar`, **público** por decisión de la propietaria. `gh` sigue sin token: Issues/Projects/Milestones pendientes.
 - **B-03 (parcial)** Recibidos el 2026-12-01: `Base.stl`, `Base_v2.stl`, `Eslabon_1.stl`, 3MF y G-code (ver `02_mecanica/inventario_cad.md`). DXF/SVG/PDF del tablero recibidos (consistentes con P1–P4 y con Base_v2). **Faltan:** eslabón 2, soporte del LED, botón con LDR, F3D, scripts de geometría, posiciones objetivo, MDP preliminar, línea de trabajo, componentes.
 - **B-04** Material faltante: PDF de las unidades 2_2 y 2_4.
-- **B-05** Integrantes del equipo (autoría del informe).
+- ~~**B-05** Integrantes del equipo (autoría del informe).~~ Resuelto 2026-12-09: Sarah Alejandra Cabeza Longo y Laura Daniela Torres Artunduaga.
 - ~~B-06~~ **Resuelto 2026-12-01:** ESP32 DevKit V1 y LED rojo (150 Ω, sin transistor).
 
 ## Decisiones pendientes
 D-02 (tolerancia definitiva, tras PROT-03), D-05 (convención de q2: medir).
 
 ## Siguiente
-1. Resolver B-03 (archivos de diseño) y B-04/B-05.
+1. Resolver B-03 (archivos de diseño) y B-04.
 2. Auditar los archivos de diseño y cerrar G0.
 3. G1 ∥ G2: ejecutar PROT-01..03 (servos, LDR) y decidir D-01..D-05. En electrónica: P-0..P-7 de `03_electronica/README.md` §10 (prioridad: P-3 espera de la LDR, P-4 R_on/R_off, P-5 umbral).

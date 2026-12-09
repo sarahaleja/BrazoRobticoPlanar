@@ -46,7 +46,7 @@ GRUPOS_CODIGO = [
                                                 "06_firmware/test/paridad/*.cpp", "06_firmware/README.md"]),
     ("Mecánica", ["02_mecanica/inventario_cad.md", "02_mecanica/scripts/analizar_stl.py"]),
     ("Electrónica", ["03_electronica/README.md", "03_electronica/calculos_electronica.py", "03_electronica/generar_figuras.py"]),
-    ("Informes de las pruebas físicas", ["07_validacion/resultados/entrenamiento_fisico/*/README.md"]),
+    ("Informes de las pruebas físicas", ["07_validacion/resultados/entrenamiento_fisico/*/README.md", "07_validacion/resultados/validacion_final/README.md"]),
     ("Este sitio web", ["docs/construir_datos.py", "docs/js/*.js", ".github/workflows/pages.yml"]),
 ]
 

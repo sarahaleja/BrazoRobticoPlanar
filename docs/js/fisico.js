@@ -416,14 +416,14 @@
     const filas = [];
     objs.filter(o => A[o]).forEach(o => A[o].val.forEach((e, n) => filas.push([o, 'BrazoQLearningGlobal (entrenamiento)', e.registro, n === A[o].val.length - 1 ? 'final' : 'anterior', e.pasos, fmt(e.retorno, 3), fmt(e.adc_final, 1), e.dfin != null ? fmt(e.dfin, 1) + ' mm' : '—', e.invalidas,
       e.exito ? '<span class="estado ok">llegó</span>' : '<span class="estado pendiente">no llegó</span>'])));
-    objs.forEach(o => filas.push([o, 'BrazoQLearningFinal (tablas en flash)', '—', '—', '—', '—', '—', '—', '—', '<span class="estado pendiente">pendiente de validación</span>']));
+    objs.forEach(o => filas.push([o, 'BrazoQLearningFinal (tablas en flash)', 'sin registro', '—', '—', '—', '—', '—', '—', '<span class="estado pendiente">ensayado sin registro: no verificable</span>']));
     tabla('tabla-val-comp', ['Objetivo', 'Firmware', 'Registro', 'Validación', 'Pasos', 'Retorno R', 'ADC final', 'd final', 'Inválidas', 'Resultado'], filas, 'datos izq');
     const fin = objs.filter(o => A[o] && A[o].vf), ok = fin.filter(o => A[o].vf.exito);
     explicar('lect-val-comp', {
       evalua: 'si la política greedy de cada objetivo alcanza el botón sin explorar ni aprender, con el criterio óptico y geométrico del firmware.',
       observa: `con el firmware de entrenamiento, la validación final llegó en ${ok.length} de ${fin.length} objetivos (${fin.map(o => `${o}: ${A[o].vf.pasos} pasos`).join('; ')}). ${A.P2 && A.P2.val.length > 1 ? `En P2 hubo una validación anterior que no llegó en ${A.P2.val[0].pasos} pasos; se repitió después de más entrenamiento.` : ''} Todas las validaciones exitosas terminaron con ADC ≥ U y d ≤ ${TOL} mm${objs.every(o => !A[o] || A[o].exitoOk) ? ', comprobado paso a paso en las trayectorias' : ''}.`,
       interpreta: 'cada fila es una única ejecución desde la pose inicial del entrenamiento. Demuestra que la política aprendida puede llevar el brazo al objetivo, pero no cuantifica con qué probabilidad lo hace.',
-      conclusion: 'la validación física existe para los tres objetivos con el firmware de entrenamiento; con el firmware final está pendiente, y la repetibilidad no está demostrada en ninguno de los dos.' });
+      conclusion: 'la validación física documentada existe para los tres objetivos con el firmware de entrenamiento. El firmware final se ensayó en el robot según el equipo, pero sin registro serial su resultado no es evidencia verificable; la repetibilidad no está demostrada en ninguno de los dos.' });
   }
 
   // =============================================================== 8. Comparación
@@ -470,7 +470,7 @@
       ['Repetibilidad de la política greedy', 'Validaciones repetidas por objetivo', '—', 'No se repitieron las validaciones exitosas', E('pend')],
       ['Operación segura', 'Transiciones inválidas registradas; parada «!»', '<a href="#fn-revisarParada">revisarParada()</a>; registros', `${invTot - invMueve} de ${invTot} acciones inválidas sin movimiento; ${fuera} consignas fuera de la malla; ${interr.length} episodio(s) interrumpido(s) con «!»${interr.length ? ` (${interr.join('; ')})` : ''}`, invMueve === 0 && fuera === 0 ? (interr.length ? E('ok') : E('parcial')) : E('pend')],
       ['Implementación en ESP32 con Arduino', 'Compilación en CI y ejecución en la placa', '<a href="#fisico">§5</a>; flujo firmware', 'BrazoQLearningGlobal compilado y ejecutado en el robot', E('ok')],
-      ['Validación con el firmware final', 'RUN P1/P2/P3 con BrazoQLearningFinal', '<a href="#validacion-final">§7</a>', `Compila en CI; tablas de P2 y P3 idénticas a las exportadas${A.P1 && !A.P1.v.q_final.registro ? ', P1 reconstruida' : ''}; sin ensayo físico`, E('pend')]]);
+      ['Validación con el firmware final', 'RUN P1/P2/P3 con BrazoQLearningFinal', '<a href="#validacion-final">§7</a>', `Compila en CI; tablas de P2 y P3 idénticas a las exportadas${A.P1 && !A.P1.v.q_final.registro ? ', P1 reconstruida' : ''}; ensayo físico informado por el equipo, sin registro serial ni resultado por objetivo documentados`, E('pend')]]);
   }
 
   // =============================================================== 10. Discusión y conclusiones
@@ -483,12 +483,12 @@
 <p><b>Qué ocurrió.</b> En los ${os.length} objetivos el agente pasó de no llegar con la tabla vacía a llegar en parte de los episodios siguientes, y la política greedy final alcanzó el botón (${vf}) con el firmware de entrenamiento. La tabla Q de cada objetivo se explica exactamente por las transiciones registradas, lo que verifica la implementación de Q-Learning en el robot y fija de qué sesiones sale cada política.</p>
 <p><b>Por qué ocurrió.</b> La recompensa combina dos señales con escalas comparables: el acercamiento nominal, que orienta al agente cuando la LDR todavía no ve el LED, y el aumento de la lectura óptica, que domina cerca del objetivo. La recompensa terminal se propaga hacia atrás por los caminos recorridos (γ = ${GAMMA}), y las acciones de 15° permiten cruzar el espacio en pocos pasos. Con ε = 0,2 el agente sigue explorando, por eso el entrenamiento alterna episodios buenos y malos hasta el final.</p>
 <p><b>Cómo se evaluó.</b> Con cuatro niveles: verificación del modelo, entrenamiento sobre lecturas medidas, entrenamiento en el robot y validación greedy física. Las métricas se calculan con definiciones explícitas sobre los registros originales, separando entrenamiento y validación, y sin estadística inferencial, porque las muestras son pequeñas y dependientes.</p>
-<p><b>Qué limita las conclusiones.</b> La cobertura del espacio es baja (C_S: ${cs}; C_SA: ${csa}): la política es local. Las validaciones greedy muestran oscilaciones entre poses vecinas${osc ? ` — ${osc} —` : ''}, de modo que la llegada depende en parte de una lectura óptica favorable. Hay una sola validación exitosa por objetivo y el firmware final no se ha probado en el robot.</p>`;
+<p><b>Qué limita las conclusiones.</b> La cobertura del espacio es baja (C_S: ${cs}; C_SA: ${csa}): la política es local. Las validaciones greedy muestran oscilaciones entre poses vecinas${osc ? ` — ${osc} —` : ''}, de modo que la llegada depende en parte de una lectura óptica favorable. Hay una sola validación exitosa documentada por objetivo, y el ensayo del firmware final en el robot no dejó registro.</p>`;
     $('conclusiones-lista').innerHTML = `<ol>
 <li>Se implementó Q-Learning tabular en un ESP32 que controla un brazo planar de 2 GDL, sin cinemática inversa; la reproducción exacta de las tablas exportadas a partir de los registros verifica la implementación.</li>
 <li>El agente aprendió interactuando con el robot real: en ${os.filter(o => { const B = A[o].bloques, f = (x) => x.filter(e => e.exito).length / x.length; return f(B[B.length - 1]) > f(B[0]); }).length} de ${os.length} objetivos la proporción de episodios exitosos del último bloque supera a la del primero.</li>
 <li>La política greedy aprendida alcanzó ${os.filter(o => A[o].vf && A[o].vf.exito).join(', ')} desde la pose inicial, con confirmación óptica (ADC ≥ Uₖ) y geométrica nominal (d ≤ ${TOL} mm), en una ejecución por objetivo.</li>
 <li>La política es local y poco explorada (C_S ≤ ${fmt(100 * Math.max(...os.map(o => A[o].visitados / NS)), 1)} %), y su comportamiento cerca del objetivo está limitado por la resolución de la malla y la variabilidad de la lectura de la LDR.</li>
-<li>La repetibilidad de la validación y el ensayo físico del firmware final quedan pendientes; hasta entonces, esos requisitos se reportan como pendientes de validación.</li></ol>`;
+<li>El firmware final se ensayó en el robot sin conservar el registro serial; mientras no se repita con registro, ese requisito y la repetibilidad se reportan como pendientes de validación.</li></ol>`;
   }
 })();

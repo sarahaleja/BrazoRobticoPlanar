@@ -34,4 +34,4 @@ python3 04_modelado/scripts/verificar_alcanzabilidad.py
 ```
 
 ## Autoría
-La autoría corresponde exclusivamente a los integrantes del equipo. Propietaria: Sarah Alejandra Cabeza Longo; demás integrantes por confirmar (B-05).
+La autoría corresponde exclusivamente a las integrantes del equipo: Sarah Alejandra Cabeza Longo (propietaria del repositorio) y Laura Daniela Torres Artunduaga.
