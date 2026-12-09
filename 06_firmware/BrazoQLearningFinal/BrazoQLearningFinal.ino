@@ -754,7 +754,7 @@ void procesarComando(String comando) {
             ) == 2
         ) {
 
-            if (moverRobot(b1, b2)) {
+            if (perteneceMalla(b1, b2) && moverRobot(b1, b2)) {
                 imprimirEstado();
             } else {
                 Serial.println("ERROR_MOVIMIENTO");
