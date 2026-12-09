@@ -262,7 +262,7 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
 </div>
 <h3 id="validacion-final">C. Validación final en el robot <span class="et exp">EXPERIMENTAL</span></h3>
 <p>El firmware <a href="#codigo=06_firmware/BrazoQLearningFinal/BrazoQLearningFinal.ino"><code>BrazoQLearningFinal.ino</code></a> trae guardadas las tres tablas Q aprendidas (<a href="#codigo=06_firmware/BrazoQLearningFinal/tablas_q.h"><code>tablas_q.h</code></a>) y ejecuta la política de cada objetivo sin volver a entrenar: <code>RUN P1</code>, <code>RUN P2</code> y <code>RUN P3</code>. Las tablas se verificaron contra los datos: las de P2 y P3 son idénticas a las últimas exportaciones de los informes, y la de P1 coincide exactamente con la que se obtiene al repetir sus 1079 transiciones registradas.</p>
-<p class="aviso">Según su <a href="#codigo=06_firmware/BrazoQLearningFinal/README.md">README</a>, este firmware todavía no se ha compilado ni probado en la placa. Supervisa el brazo en todo momento y deja a mano el corte de alimentación de los servos. Al conectar el puerto, la placa se reinicia y el brazo salta a (90°, 90°).</p>
+<p class="aviso">Este firmware compila sin errores para ESP32 en la integración continua del repositorio (flujo <code>firmware</code>: RAM estática 60&nbsp;780&nbsp;B, flash 448&nbsp;147&nbsp;B, valores del compilador y no medidos en la placa). Compilar no garantiza que funcione: aún no se ha probado en el robot. Supervisa el brazo en todo momento y deja a mano el corte de alimentación de los servos. Al conectar el puerto, la placa se reinicia y el brazo salta a (90°, 90°).</p>
 
 <h4>1. Cargar el firmware en el ESP32</h4>
 <ol>
