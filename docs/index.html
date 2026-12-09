@@ -121,18 +121,7 @@
   <li>Actualizar \(Q(s,a)\) y repetir hasta llegar o cumplir 100 pasos.</li>
 </ol></details>
 
-<h3 id="proceso">8. Evolución del entrenamiento</h3>
-<ol class="linea">
-  <li><b>1 dic. Requisitos y modelo de diseño.</b> Enunciado consolidado, MDP formalizado, entorno y agente en Python con pruebas, simulación de los cuatro objetivos y firmware para ESP32, que compila en integración continua. Ver la pestaña <a href="#simulacion">Simulación</a>.</li>
-  <li><b>2 dic. Electrónica.</b> Memoria técnica con cálculos del divisor de la LDR, el LED y la alimentación, y figuras generadas por código.</li>
-  <li><b>3–4 dic. Servos sobre el tablero.</b> Calibración del pulso PWM de cada servo por tramos (D-14) y sketch de prueba con offsets e inversión para recorrer P1–P4.</li>
-  <li><b>7 dic. Caracterización de la LDR y convención cinemática.</b> 174 lecturas ADC en P1, P2 y P3: fondo, LED encendido, barridos de cada servo, mapas 5 × 5 y repetibilidad. Ver <a href="#caracterizacion">Caracterización</a>.</li>
-  <li><b>8 dic. Q-Learning sobre el mapa medido.</b> Entrenamiento y validación del agente usando como entorno las lecturas reales, análisis de sensibilidad de α, γ y ε y estabilización numérica de la tabla Q. Ver <a href="#ql-local">Pruebas</a> y <a href="#estudios">Simulación</a>.</li>
-  <li><b>8 dic. Entrenamiento en el robot.</b> El ESP32 entrenó P1 y P2 interactuando con el brazo real, y la política greedy final alcanzó ambos objetivos. Ver <a href="#fisico">Pruebas</a>.</li>
-  <li><b>9 dic. Entrenamiento en el robot de P3.</b> Tras una desconexión del servo 1 y un reinicio de la tabla, un bloque de 10 episodios y la validación greedy final alcanzaron P3.</li>
-</ol>
-
-<h3>9. Referencias</h3>
+<h3>8. Referencias</h3>
 <ul>
 <li>R. S. Sutton y A. G. Barto, <i>Reinforcement Learning: An Introduction</i>, 2.ª ed., MIT Press, 2018.</li>
 <li>A. Y. Ng, D. Harada y S. Russell, «Policy invariance under reward transformations: theory and application to reward shaping», <i>ICML</i>, 1999.</li>
