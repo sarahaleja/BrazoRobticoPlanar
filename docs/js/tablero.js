@@ -11,7 +11,7 @@ window.crearTablero = (canvas, params) => {
   const esc = Math.min(W / (xmax - xmin), H / (ymax - ymin)), dx = (W - (xmax - xmin) * esc) / 2;
   const P = (x, y) => [dx + (x - xmin) * esc, H - (y - ymin) * esc];
   const col = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const huecos = params ? Object.entries(params.objetivos_mm).filter(([k]) => /^P\d$/.test(k)) : [];
+  const huecos = Object.entries(me ? me.objetivos_nominales_mm : {}).filter(([k]) => /^P[123]$/.test(k));
   const nominales = me ? me.objetivos_nominales_mm : {};
 
   function base(activo) {
