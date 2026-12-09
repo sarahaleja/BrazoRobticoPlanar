@@ -105,3 +105,11 @@ ol.linea li::before{content:"";position:absolute;left:-7px;top:.45em;width:12px;
 .lectura{background:var(--superficie);border:1px solid var(--borde);border-left:4px solid var(--acento);border-radius:6px;padding:.5em 1em;margin:.2em 0 1.2em;font-size:.95em}
 .lectura p{margin:.35em 0}.lectura b{font-family:system-ui,sans-serif;font-size:.92em;color:var(--acento)}
 .lectura-tit{font:600 13px system-ui,sans-serif;color:var(--tenue);margin-bottom:.2em}
+.con-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:.5em 0;font-family:system-ui,sans-serif}.con-barra .boton{margin-left:0}
+.con-barra input{flex:1;min-width:180px;font:14px ui-monospace,monospace;padding:4px 8px;border:1px solid var(--borde);border-radius:4px;background:var(--superficie);color:var(--texto)}
+.boton.parar{margin-left:auto;background:var(--malo);border-color:var(--malo);color:#fff;font-weight:700;padding:5px 16px}
+.boton.run{border-color:var(--acento);font-weight:600}
+.boton:disabled{opacity:.45;cursor:not-allowed}
+.con-log{height:440px;overflow:auto;background:var(--superficie);border:1px solid var(--borde);border-radius:6px;padding:.5em .7em;font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap}
+.con-log .tx{color:var(--acento);font-weight:700}.con-log .err{color:var(--malo)}.con-log .info{color:var(--tenue)}
+#con-lienzo{width:100%;max-width:520px;height:auto}

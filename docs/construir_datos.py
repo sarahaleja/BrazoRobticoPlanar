@@ -203,6 +203,22 @@ def main() -> None:
                   f"{fisico[d.name]['n_exportaciones_q']} exportaciones Q, "
                   f"{fisico[d.name]['lineas_descartadas']} líneas descartadas, "
                   f"{fisico[d.name]['lineas_otro_objetivo']} de otro objetivo")
+    # Tablas Q que carga el firmware de validación final (06_firmware/BrazoQLearningFinal/tablas_q.h).
+    # Si un objetivo no tiene exportación EXPORT en su informe, se usa esta tabla y se marca su origen.
+    tq = RAIZ / "06_firmware" / "BrazoQLearningFinal" / "tablas_q.h"
+    if tq.exists():
+        import re
+        vals = [float(x.rstrip("f")) for x in re.findall(r"[-+]?\d\.\d+e[-+]\d+f", tq.read_text())]
+        n1, n2, na = 33, 35, 8
+        if len(vals) == 3 * n1 * n2 * na:
+            for k, nombre in enumerate(("P1", "P2", "P3")):
+                if nombre in fisico and not fisico[nombre]["q_final"]:
+                    base = k * n1 * n2 * na
+                    filas = [[5 + 5 * i, 5 + 5 * j] + vals[base + (i * n2 + j) * na: base + (i * n2 + j + 1) * na]
+                             for i in range(n1) for j in range(n2)]
+                    fisico[nombre]["q_final"] = {"registro": None, "filas": filas,
+                                                 "origen": "reconstruida a partir de las transiciones registradas (tablas_q.h)"}
+                    print(f"{nombre}: tabla Q tomada de tablas_q.h (reconstruida)")
     (destino / "fisico.json").write_text(json.dumps(fisico, ensure_ascii=False))
 
 

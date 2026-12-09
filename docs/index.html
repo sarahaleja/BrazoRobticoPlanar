@@ -22,6 +22,7 @@
 <script defer src="js/trayectorias.js"></script>
 <script defer src="js/curvas.js"></script>
 <script defer src="js/estudios.js"></script>
+<script defer src="js/consola.js"></script>
 <script defer src="js/codigo.js"></script>
 <script defer src="js/pestanas.js"></script>
 </head>
@@ -238,7 +239,7 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
 
 <h4>Política aprendida</h4>
 <div id="g-fis-pol"></div>
-<p class="nota">Cada celda es un estado (β₁, β₂). La flecha es la acción greedy (simple = 5°, doble = 15°; ↑/↓ cambian β₁ y →/← cambian β₂) y el color, el mayor valor Q del estado. Celdas con borde: la pose inicial y la consigna del objetivo. Fuente: última exportación <code>EXPORT</code> de la tabla Q.</p>
+<p class="nota">Cada celda es un estado (β₁, β₂). La flecha es la acción greedy (simple = 5°, doble = 15°; ↑/↓ cambian β₁ y →/← cambian β₂) y el color, el mayor valor Q del estado. Celdas con borde: la pose inicial y la consigna del objetivo. Fuente: última exportación <code>EXPORT</code> de la tabla Q; en P1, la tabla reconstruida a partir de las transiciones registradas, que es la misma que carga el firmware de validación final.</p>
 
 <details><summary>Ver todos los episodios en tabla</summary><table id="tabla-fis" class="datos"></table></details>
 <p><b>Qué muestran los datos:</b> en los tres objetivos el agente pasa de no llegar en los primeros episodios a llegar en parte de los siguientes, y la validación greedy final alcanza el objetivo. Sin embargo, en las validaciones de P1 y P2 la política oscila cerca del objetivo entre dos estados vecinos hasta que la lectura supera el umbral, porque la misma consigna no siempre da la misma lectura de la LDR. Son pocos episodios dependientes entre sí: muestran aprendizaje en el robot, no convergencia ni reproducibilidad.</p>
@@ -259,6 +260,72 @@ python 07_validacion/analizar_caracterizacion_ldr.py</code></pre><button type="b
 <table id="tabla-ql-val" class="datos"></table>
 <p class="nota">Eficiencia: pasos mínimos entre pasos del agente. Código: <a href="#codigo=05_simulacion/entorno_experimental.py"><code>entorno_experimental.py</code></a>, <a href="#codigo=05_simulacion/q_learning_experimental.py"><code>q_learning_experimental.py</code></a>, <a href="#codigo=05_simulacion/entrenamiento_local.py"><code>entrenamiento_local.py</code></a>, <a href="#codigo=05_simulacion/validacion_local.py"><code>validacion_local.py</code></a>.</p>
 </div>
+<h3 id="validacion-final">C. Validación final en el robot <span class="et exp">EXPERIMENTAL</span></h3>
+<p>El firmware <a href="#codigo=06_firmware/BrazoQLearningFinal/BrazoQLearningFinal.ino"><code>BrazoQLearningFinal.ino</code></a> trae guardadas las tres tablas Q aprendidas (<a href="#codigo=06_firmware/BrazoQLearningFinal/tablas_q.h"><code>tablas_q.h</code></a>) y ejecuta la política de cada objetivo sin volver a entrenar: <code>RUN P1</code>, <code>RUN P2</code> y <code>RUN P3</code>. Las tablas se verificaron contra los datos: las de P2 y P3 son idénticas a las últimas exportaciones de los informes, y la de P1 coincide exactamente con la que se obtiene al repetir sus 1079 transiciones registradas.</p>
+<p class="aviso">Según su <a href="#codigo=06_firmware/BrazoQLearningFinal/README.md">README</a>, este firmware todavía no se ha compilado ni probado en la placa. Supervisa el brazo en todo momento y deja a mano el corte de alimentación de los servos. Al conectar el puerto, la placa se reinicia y el brazo salta a (90°, 90°).</p>
+
+<h4>1. Cargar el firmware en el ESP32</h4>
+<ol>
+  <li>En Arduino IDE, abre <code>06_firmware/BrazoQLearningFinal/BrazoQLearningFinal.ino</code>. El archivo <code>tablas_q.h</code> debe estar en la misma carpeta (el IDE lo abre como otra pestaña).</li>
+  <li>Placa: <b>ESP32 Dev Module</b>. Librería: <b>ESP32Servo</b>. Las versiones verificadas están en la <a href="#codigo=06_firmware/README.md">guía del firmware</a>.</li>
+  <li>Elige el puerto, pulsa <b>Subir</b> y espera «Hard resetting via RTS pin…».</li>
+  <li><b>Cierra el Monitor Serie del IDE</b>: el puerto solo lo puede usar un programa a la vez.</li>
+</ol>
+
+<h4>2. Consola del robot (desde esta página)</h4>
+<p>Con el ESP32 conectado por USB, pulsa <b>Conectar</b> y elige su puerto. Funciona en Google Chrome o Microsoft Edge en un computador. Secuencia sugerida para la sustentación: <b>ARM → RUN P1</b>, cambia el LED/LDR de objetivo, <b>HOME → RUN P2</b>, y lo mismo con P3.</p>
+<div id="consola">
+  <p id="con-aviso" class="aviso"></p>
+  <div class="con-barra">
+    <button type="button" class="boton primario" id="con-conectar">Conectar</button>
+    <button type="button" class="boton" id="con-desconectar">Desconectar</button>
+    <span id="con-estado" class="nota">Desconectado</span>
+    <button type="button" class="boton parar" id="con-parar" title="Envía «!»: detiene el robot">PARAR (!)</button>
+  </div>
+  <div class="con-barra">
+    <button type="button" class="boton" data-cmd="ARM">ARM</button>
+    <button type="button" class="boton" data-cmd="HOME">HOME</button>
+    <button type="button" class="boton" data-cmd="READ">READ</button>
+    <button type="button" class="boton run" data-cmd="RUN P1">RUN P1</button>
+    <button type="button" class="boton run" data-cmd="RUN P2">RUN P2</button>
+    <button type="button" class="boton run" data-cmd="RUN P3">RUN P3</button>
+    <button type="button" class="boton" data-cmd="HELP">HELP</button>
+    <input id="con-texto" type="text" placeholder="Otro comando (p. ej. MOVE 80 20)" aria-label="Comando">
+    <button type="button" class="boton" id="con-enviar">Enviar</button>
+  </div>
+  <div class="dos">
+    <div><canvas id="con-lienzo" width="520" height="440" aria-label="Pose del brazo reportada por la placa"></canvas><p id="con-pose" class="mono"></p></div>
+    <div><div id="con-log" class="con-log" aria-live="polite"></div>
+      <div class="con-barra"><button type="button" class="boton" id="con-descargar">Descargar registro (.txt)</button><button type="button" class="boton" id="con-limpiar">Limpiar</button></div></div>
+  </div>
+  <div id="con-adc"></div>
+  <div id="con-resultados-caja" hidden>
+    <h4>Episodios de esta sesión</h4>
+    <table class="datos"><thead><tr><th>Hora</th><th>Objetivo</th><th>Tipo</th><th>Pasos</th><th>¿Llegó?</th><th>Retorno</th><th>Inválidas</th><th>ADC final</th><th>Duración [s]</th><th>Interrumpido</th></tr></thead><tbody id="con-resultados"></tbody></table>
+  </div>
+  <p class="nota">El brazo se dibuja con cinemática directa a partir de las líneas <code>PASO</code> y <code>ESTADO</code> que envía la placa. Guarda el registro con «Descargar registro» y súbelo a <code>07_validacion/resultados/</code> para que forme parte de la evidencia.</p>
+</div>
+
+<h4>3. Comandos del firmware</h4>
+<p>También se pueden enviar desde el Monitor Serie de Arduino IDE, a 115200 baudios y con fin de línea «Nueva línea».</p>
+<table class="datos izq">
+<tr><th>Comando</th><th>Qué hace</th><th></th></tr>
+<tr><td><code>ARM</code></td><td>Habilita el movimiento y lleva el brazo a (90°, 90°). Obligatorio antes de mover; también después de una parada.</td><td><button type="button" class="boton copiar" data-texto="ARM">Copiar</button></td></tr>
+<tr><td><code>RUN P1</code></td><td>Carga la política aprendida de P1 y la ejecuta en modo greedy (ε = 0, sin aprender) desde (90°, 90°).</td><td><button type="button" class="boton copiar" data-texto="RUN P1">Copiar</button></td></tr>
+<tr><td><code>RUN P2</code></td><td>Igual, con la política de P2. Coloca antes el LED/LDR en el objetivo P2.</td><td><button type="button" class="boton copiar" data-texto="RUN P2">Copiar</button></td></tr>
+<tr><td><code>RUN P3</code></td><td>Igual, con la política de P3.</td><td><button type="button" class="boton copiar" data-texto="RUN P3">Copiar</button></td></tr>
+<tr><td><code>!</code></td><td>Parada: detiene el movimiento de inmediato (también durante un episodio). Para seguir hay que enviar ARM.</td><td><button type="button" class="boton copiar" data-texto="!">Copiar</button></td></tr>
+<tr><td><code>HOME</code></td><td>Lleva el brazo a la pose inicial (90°, 90°).</td><td><button type="button" class="boton copiar" data-texto="HOME">Copiar</button></td></tr>
+<tr><td><code>READ</code></td><td>Lee la LDR y muestra el estado (pose, ADC, posición de la punta y distancia al objetivo).</td><td><button type="button" class="boton copiar" data-texto="READ">Copiar</button></td></tr>
+<tr><td><code>P1 / P2 / P3</code></td><td>Selecciona el objetivo. Solo recarga la tabla aprendida si cambias de objetivo; no mueve el brazo.</td><td><button type="button" class="boton copiar" data-texto="P1">Copiar</button></td></tr>
+<tr><td><code>MOVE b1 b2</code></td><td>Movimiento manual a una pose de la malla de 5° (por ejemplo, MOVE 80 20).</td><td><button type="button" class="boton copiar" data-texto="MOVE b1 b2">Copiar</button></td></tr>
+<tr><td><code>RUN</code></td><td>Ejecuta en greedy la tabla que esté cargada en ese momento.</td><td><button type="button" class="boton copiar" data-texto="RUN">Copiar</button></td></tr>
+<tr><td><code>EXPORT</code></td><td>Imprime la tabla Q activa (1155 filas) entre Q_BEGIN y Q_END.</td><td><button type="button" class="boton copiar" data-texto="EXPORT">Copiar</button></td></tr>
+<tr><td><code>TRAIN n</code></td><td>Entrena n episodios y modifica la tabla activa. No hace falta para la validación final.</td><td><button type="button" class="boton copiar" data-texto="TRAIN n">Copiar</button></td></tr>
+<tr><td><code>CLEAR</code></td><td>Pone la tabla activa en cero. No usar antes de RUN P1/P2/P3 (esos ya recargan la política original).</td><td><button type="button" class="boton copiar" data-texto="CLEAR">Copiar</button></td></tr>
+<tr><td><code>HELP</code></td><td>Muestra la lista de comandos.</td><td><button type="button" class="boton copiar" data-texto="HELP">Copiar</button></td></tr>
+</table>
+<p class="nota">Cada paso imprime <code>PASO,objetivo,episodio,paso,acción,β₁,β₂,ADC,distancia,recompensa,terminal,inválida</code> y cada episodio termina con <code>EPISODIO,objetivo,episodio,entrenar,pasos,retorno,éxito,inválidas,ADC_final,duración_ms,interrumpido</code>. Es el mismo formato de los registros de los informes, así que esta página puede analizarlos igual.</p>
 </section>
 
 <!-- ======================= SIMULACIÓN ======================= -->
